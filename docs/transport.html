@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=69912f78da4e" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=e45d0b795458" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Animation transport — tosijs-3d-ensemble</title>
   <meta name="description" content="The editor&#39;s play / pause / speed / scrub for the animation groups its pieces carry (board #3355). A view setting: it never touches the document." />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=a5d4c81ad75c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=930705537d86" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="transport.ts">
 <h1 id="animation-transport">Animation transport</h1>
 <p>The editor&#39;s play / pause / speed / scrub for the animation groups its
@@ -45,14 +45,17 @@ groups onto each instance (<code>instance.metadata.animationGroups</code>) and s
 none of them. An editor that leaves them stopped shows a frozen rig and hides
 the moving parts it exists to judge (Manta&#39;s pump and radar), so the
 transport starts them, and pause and scrub are how you check a pose.</p>
-<p>A group flagged <code>__wreckStopped</code> (a destroyed piece&#39;s clip) is left alone: a
-dead rig stays dead.</p>
-<p><strong>Sim speed is the scene&#39;s, not ours.</strong> Since tosijs-3d 0.11.5 (#128)
-<code>&lt;tosi-b3d&gt;</code>&#39;s <code>timeScale</code> slows Babylon&#39;s animation groups itself
-(<code>scene.animationTimeScale</code>), so a group&#39;s <code>speedRatio</code> is the transport&#39;s
-speed alone. Up to 0.11.4 this multiplied in <code>timeScale</code> by hand; kept with
-0.11.5 that would slow a rig twice. Pause needs nothing: a paused scene
-disables animations.</p>
+<p><strong>Groups the transport leaves alone.</strong> A piece whose feature drives its own
+clips (the world preset&#39;s <code>animation</code>, or any registration with
+<code>ownsAnimations: true</code>) is not handed to the transport at all: the editor
+shows the clip, loop and speed the game will. A single group can opt out too:
+code that sets <code>__wreckStopped</code> on it (a destroyed piece&#39;s clip, by
+convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
+so a dead rig stays dead.</p>
+<p><strong>Sim speed is the scene&#39;s, not ours.</strong> <code>&lt;tosi-b3d&gt;</code>&#39;s <code>timeScale</code> slows
+Babylon&#39;s animation groups itself (<code>scene.animationTimeScale</code>, tosijs-3d
+0.11.5, #128), so a group&#39;s <code>speedRatio</code> is the transport&#39;s speed alone.
+Pause needs nothing: a paused scene disables animations.</p>
 
   </article>
   <nav class="doc-nav" aria-label="Documentation">
@@ -63,11 +66,11 @@ disables animations.</p>
       <li><a class="doc-link" href="storage/">Saving and loading ensembles</a></li>
       <li><a class="doc-link" href="store/">Where the editor opens and saves</a></li>
     </ul></li>
-    <li><a class="doc-link current" href="transport/" aria-current="page">Animation transport</a></li>
-    <li class="nav-branch"><div class="nav-branch-head"><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="tosi-nav-editing" aria-label="Editing"></button><a class="doc-link" href="editing/">Editing</a></div>
+    <li class="nav-branch -open"><div class="nav-branch-head"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="tosi-nav-editing" aria-label="Editing"></button><a class="doc-link" href="editing/">Editing</a></div>
     <ul id="tosi-nav-editing">
       <li><a class="doc-link" href="ensemble-editor/">&lt;tosi-ensemble-editor&gt;</a></li>
       <li><a class="doc-link" href="tool-registry/">Tools and commands</a></li>
+      <li><a class="doc-link current" href="transport/" aria-current="page">Animation transport</a></li>
       <li><a class="doc-link" href="built-in/">The built-in tools</a></li>
       <li><a class="doc-link" href="transform/">The select-and-transform tool</a></li>
       <li><a class="doc-link" href="history/">Undo</a></li>
@@ -131,6 +134,6 @@ disables animations.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-frr32t7a.js"></script>
+  <script type="module" src="hydrate-8bp55ayd.js"></script>
 </body>
 </html>

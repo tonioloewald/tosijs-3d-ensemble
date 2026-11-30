@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=69912f78da4e" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=e45d0b795458" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>tosijs-3d-ensemble</title>
   <meta name="description" content="The tosijs-3d ensemble format, and a graphical editor for authoring it." />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=a5d4c81ad75c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=930705537d86" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="README.md">
 <h1 id="tosijs-3d-ensemble">tosijs-3d-ensemble</h1>
 <!--{"pin":"top","order":1}--><p><strong>The tosijs-3d ensemble format, and a graphical editor for authoring it.</strong></p>
@@ -96,6 +96,14 @@ of tosijs-3d, and what it got.</li>
 <li>In the repository: <code>CLAUDE.md</code> / <code>AGENTS.md</code>, agent guidance (read the
 ecosystem practices first).</li>
 </ul>
+<h2 id="install">Install</h2>
+<pre><code class="language-bash" data-highlighted><span class="token function">npm</span> i tosijs-3d-ensemble tosijs tosijs-3d <span class="token punctuation">\</span>
+  @babylonjs/core @babylonjs/gui @babylonjs/loaders @babylonjs/materials
+</code></pre>
+<p><code>tosijs</code> and <code>tosijs-3d</code> are peers. Babylon&#39;s four packages are tosijs-3d&#39;s
+<strong>optional</strong> peers since its 0.12.5, so nothing installs them for you, and
+<code>&lt;tosi-b3d&gt;</code> imports all four: leave one out and the bundler fails to resolve
+it. See <code>MIGRATING.md</code> when upgrading.</p>
 <h2 id="one-package-tree-shakeable">One package, tree-shakeable</h2>
 <p>The format, the instantiator and the editor ship as <strong>one package</strong>. A game
 imports the first two; the editor is never reached and tree-shakes away.</p>
@@ -151,11 +159,11 @@ before being extracted. <code>PLAN.md</code> §&quot;Prior art&quot; lists what 
       <li><a class="doc-link" href="storage/">Saving and loading ensembles</a></li>
       <li><a class="doc-link" href="store/">Where the editor opens and saves</a></li>
     </ul></li>
-    <li><a class="doc-link" href="transport/">Animation transport</a></li>
     <li class="nav-branch"><div class="nav-branch-head"><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="tosi-nav-editing" aria-label="Editing"></button><a class="doc-link" href="editing/">Editing</a></div>
     <ul id="tosi-nav-editing">
       <li><a class="doc-link" href="ensemble-editor/">&lt;tosi-ensemble-editor&gt;</a></li>
       <li><a class="doc-link" href="tool-registry/">Tools and commands</a></li>
+      <li><a class="doc-link" href="transport/">Animation transport</a></li>
       <li><a class="doc-link" href="built-in/">The built-in tools</a></li>
       <li><a class="doc-link" href="transform/">The select-and-transform tool</a></li>
       <li><a class="doc-link" href="history/">Undo</a></li>
@@ -219,6 +227,6 @@ before being extracted. <code>PLAN.md</code> §&quot;Prior art&quot; lists what 
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-frr32t7a.js"></script>
+  <script type="module" src="hydrate-8bp55ayd.js"></script>
 </body>
 </html>

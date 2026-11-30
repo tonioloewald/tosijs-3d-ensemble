@@ -76,10 +76,17 @@ export default defineConfig({
   ],
   webServer: {
     // Built into .test-site/, not the committed docs/ (#3442).
-    command: `SITE_OUT=.test-site PORT=${PORT} bun bin/site.ts`,
+    /*
+      THE LANE OWNS ITS SERVER (0.10.0 review m4). `HALTIJA_DEV=0`: the
+      config's `haltijaDev: true` otherwise joins whatever haltija is on
+      8700/8701 (another project's) or spawns one, for nobody to look at.
+      And never reuse a server already on the port: a stray one would be
+      tested, and attested, instead of a fresh build of this tree.
+    */
+    command: `HALTIJA_DEV=0 SITE_OUT=.test-site PORT=${PORT} bun bin/site.ts`,
     url: `https://localhost:${PORT}/`,
     ignoreHTTPSErrors: true,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     // A cold start builds the site AND fetches library glbs from a CDN.
     timeout: 120_000,
   },

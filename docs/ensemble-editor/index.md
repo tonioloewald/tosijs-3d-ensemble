@@ -54,7 +54,9 @@ closed: its clock button on the system bar opens it.
   the editor's only slow-motion control: tosijs-3d 0.13.0 removed the
   settings panel's Slow motion button.
 - **Animate**, **Speed** and **Scrub** drive every animation group the pieces
-  carry, except a destroyed piece's (`__wreckStopped`). Scrubbing pauses
+  carry, except those of a piece whose feature plays its own clips (the
+  world preset's `animation`, or any feature registered with
+  `ownsAnimations: true`), which play as the game plays them. Scrubbing pauses
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
@@ -73,8 +75,10 @@ The component owns no persistence; its host does, one of two ways:
   failure dispatches `error`.
 - **No store**: the editor keeps a local draft, and the panel's New,
   Download and Open file… (there either way) are the whole of it. A host
-  that wants the document calls `editor.save()`, which hands it to
-  `handleSave(ensemble)`.
+  that wants the document calls `editor.save()`, which hands a copy to
+  `handleSave(ensemble)`. `editor.dirty` compares against how the document
+  arrived, and a Download, a browser save or a `handleSave` that resolves
+  each count as keeping it, so they clear the mark.
 
 `src` loads a document by url; `loaded` (`{ src, storeId }`) fires when it
 lands and `error` (`{ error, src }`) when it fails, leaving the current

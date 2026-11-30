@@ -261,6 +261,9 @@ function registerAnimation(): void {
   registerFeature<AnimationHandle>({
     name: "animation",
     icon: "🎞️",
+    // Its clip, loop and speed are the game's; the editor's transport keeps
+    // its hands off (0.10.0 review M4).
+    ownsAnimations: true,
     schema: {
       type: "object",
       title: "Animation",

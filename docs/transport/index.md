@@ -9,12 +9,15 @@ none of them. An editor that leaves them stopped shows a frozen rig and hides
 the moving parts it exists to judge (Manta's pump and radar), so the
 transport starts them, and pause and scrub are how you check a pose.
 
-A group flagged `__wreckStopped` (a destroyed piece's clip) is left alone: a
-dead rig stays dead.
+**Groups the transport leaves alone.** A piece whose feature drives its own
+clips (the world preset's `animation`, or any registration with
+`ownsAnimations: true`) is not handed to the transport at all: the editor
+shows the clip, loop and speed the game will. A single group can opt out too:
+code that sets `__wreckStopped` on it (a destroyed piece's clip, by
+convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
+so a dead rig stays dead.
 
-**Sim speed is the scene's, not ours.** Since tosijs-3d 0.11.5 (#128)
-`<tosi-b3d>`'s `timeScale` slows Babylon's animation groups itself
-(`scene.animationTimeScale`), so a group's `speedRatio` is the transport's
-speed alone. Up to 0.11.4 this multiplied in `timeScale` by hand; kept with
-0.11.5 that would slow a rig twice. Pause needs nothing: a paused scene
-disables animations.
+**Sim speed is the scene's, not ours.** `<tosi-b3d>`'s `timeScale` slows
+Babylon's animation groups itself (`scene.animationTimeScale`, tosijs-3d
+0.11.5, #128), so a group's `speedRatio` is the transport's speed alone.
+Pause needs nothing: a paused scene disables animations.

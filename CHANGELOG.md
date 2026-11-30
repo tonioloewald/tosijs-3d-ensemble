@@ -13,7 +13,9 @@ All notable changes to this project are documented here, in
   mirrored: every library piece now looks as its model was authored, not as
   its mirror image. A document's numbers are unchanged; an asymmetric piece
   placed by eye against the mirrored picture may need turning. See
-  MIGRATING.md "Upgrading from 0.9 to 0.10".
+  MIGRATING.md "Upgrading from 0.9 to 0.10". manta-recon pins 0.9.0 and
+  tosijs-3d 0.11.4, so taking this release (and the Time panel it asked
+  for) means re-checking its four ensembles' asymmetric pieces.
 - **Property-panel sections open one at a time**, tosijs-3d 0.11.5's
   `foldSections` default. The piece list keeps several open, so no piece is
   hidden behind another category.
@@ -27,8 +29,16 @@ All notable changes to this project are documented here, in
   Slow motion slows the clips too (tosijs-3d#128, applied by tosijs-3d
   0.11.5 itself, so Speed is never multiplied twice). A view setting: nothing
   is written to the document. From script: `setTimeScale`,
-  `playAnimations`, `setAnimationSpeed`, `scrubAnimations`, `editor.time`.
-  It starts closed; its clock button on the system bar opens it.
+  `playAnimations`, `setAnimationSpeed`, `scrubAnimations`, `editor.time`;
+  each applies at once, including before mount and when called with the
+  value it already has. A scrub holds groups that arrive later (a rebuild,
+  an inserted piece) at the same place. It starts closed; its clock button
+  on the system bar opens it.
+- **`ownsAnimations` on a feature registration**: the Time panel's
+  transport leaves alone the groups of a piece whose feature plays its own
+  clips, so the editor shows the clip, speed and looping the game will. The
+  world preset's `animation` sets it; a consumer's clip-playing feature
+  sets it the same way.
 - **A feature can say what it stands in for: `provides`** (board #4210,
   for pod-3d). The editor's fallback backdrop drops its light, sky, sea or
   grid ground when an enabled piece provides one, where it used to look for
@@ -39,7 +49,9 @@ All notable changes to this project are documented here, in
   `["light"]` and `terrain` `["ground"]`, so no built-in behaves differently.
   `featureProvides(name)` reads it.
 - **New tosijs-3d fields on features we have** (board #2798). Ranges and
-  sections are tosijs-3d's, as for every scene field:
+  sections are tosijs-3d's, as for every scene field. Picked, not
+  render-verified: a browser check saw `sunSize` and a moon's `gas` reach
+  their elements and `sunBrightness` light the scene, and nothing more:
   - `skybox`: `sunSize` and `sunBrightness` (the sun as seen from this
     world), `nebulaSize`, and `lightPollution` (a town's washed-out sky);
   - `light`: `groundColor`, and `nightIntensity`, the fill a day/night sky
@@ -54,18 +66,20 @@ All notable changes to this project are documented here, in
 ### Changed
 
 - **Dependencies** (weekly maintenance #3715): tosijs-schema ^1.14.0, tosijs
-  ^1.10.11; dev: Babylon 9.37, tosijs-ui 1.17.8, Playwright 1.65.1. The
+  ^1.10.11; dev: Babylon 9.37, tosijs-ui 1.17.8 (1.16.31 or later is
+  needed to edit through dev.tosijs.net since its key was rotated,
+  board #3503), Playwright 1.65.1. The
   publish workflow is the shared template's again (its actions on their
   Node 24 releases, setup-node's cache off where the npm credential lives),
   and CI's checkout moved off Node 20.
-- **tosijs-ui ^1.16.41** (board #3503): the dev tunnel's edit key was
-  rotated 2026-10-25, and editing through dev.tosijs.net needs 1.16.31 or
-  later. Dev-only; the shipped package does not depend on it at run time.
 - **`editor.dirty` is true for an edited document the store has never
   seen** (board #3495): after New, Open file… or a `src` the store cannot
   name, it read `false` however much was edited, so a host guarding unload
   let the work go. Such a document is clean until edited, as one from the
-  store is.
+  store is, and a Download, a browser save or a `handleSave` that resolves
+  clears it again. `save()` hands `handleSave` a copy of the document.
+- **`NestBounds.measure` takes its children as a function**, called only
+  when a measurement is due (the `./*` subpath `editor/nest-bounds`).
 - **`registerFeature` warns about a schema that accepts no keys** (neither
   `properties` nor `x-accepts`, or an `x-accepts` list containing `"*"`).
   Since 0.9.0 such a feature receives an empty config, and until now the
@@ -76,6 +90,18 @@ All notable changes to this project are documented here, in
   above and the url fix), and the ceiling in `src/tree-shaking.test.ts` is
   raised 16 → 16.8 kB for it, deliberately. The test now also fails when the
   ceiling has more than 8% slack, asking for it to come down.
+
+### Security
+
+- **Urls inside a consumer feature's structured data could pass unchecked**
+  (0.10.0 review M6). **0.8.0 through 0.9.0 are affected**, for a consumer
+  feature whose `x-data` schema nests recursively past 32 levels, uses a
+  draft-07 `#/definitions/` ref, has a `$ref` that resolves to nothing, or
+  chains refs more than 16 deep: the walker stopped there and passed the
+  value through, so a `javascript:` or plain-http url reached the element
+  with no `validate` problem. It now refuses what it cannot follow, follows
+  `#/definitions/`, and `registerFeature` warns about a dangling ref. No
+  built-in feature has such a schema.
 
 ### Fixed
 

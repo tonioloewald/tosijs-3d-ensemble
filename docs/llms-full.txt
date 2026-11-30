@@ -73,6 +73,18 @@ On the site (these pages are not in the npm package):
 - In the repository: `CLAUDE.md` / `AGENTS.md`, agent guidance (read the
   ecosystem practices first).
 
+## Install
+
+```bash
+npm i tosijs-3d-ensemble tosijs tosijs-3d \
+  @babylonjs/core @babylonjs/gui @babylonjs/loaders @babylonjs/materials
+```
+
+`tosijs` and `tosijs-3d` are peers. Babylon's four packages are tosijs-3d's
+**optional** peers since its 0.12.5, so nothing installs them for you, and
+`<tosi-b3d>` imports all four: leave one out and the bundler fails to resolve
+it. See `MIGRATING.md` when upgrading.
+
 ## One package, tree-shakeable
 
 The format, the instantiator and the editor ship as **one package**. A game
@@ -281,31 +293,6 @@ Source: /store/
 
 ---
 
-# Animation transport
-
-The editor's play / pause / speed / scrub for the animation groups its
-pieces carry (board #3355). A view setting: it never touches the document.
-
-Library animation groups arrive **stopped** — tosijs-3d clones a model's
-groups onto each instance (`instance.metadata.animationGroups`) and starts
-none of them. An editor that leaves them stopped shows a frozen rig and hides
-the moving parts it exists to judge (Manta's pump and radar), so the
-transport starts them, and pause and scrub are how you check a pose.
-
-A group flagged `__wreckStopped` (a destroyed piece's clip) is left alone: a
-dead rig stays dead.
-
-**Sim speed is the scene's, not ours.** Since tosijs-3d 0.11.5 (#128)
-`<tosi-b3d>`'s `timeScale` slows Babylon's animation groups itself
-(`scene.animationTimeScale`), so a group's `speedRatio` is the transport's
-speed alone. Up to 0.11.4 this multiplied in `timeScale` by hand; kept with
-0.11.5 that would slow a rig twice. Pause needs nothing: a paused scene
-disables animations.
-
-Source: /transport/
-
----
-
 # Editing
 
 The editor as a **component**, not an application — drop it on a page, give it a
@@ -322,6 +309,7 @@ knows nothing about the content it is showing. Point `src` at
 <!-- toc -->
 - [<tosi-ensemble-editor>](/ensemble-editor/)
 - [Tools and commands](/tool-registry/)
+- [Animation transport](/transport/)
 - [The built-in tools](/built-in/)
 - [The select-and-transform tool](/transform/)
 - [Undo](/history/)
@@ -387,7 +375,9 @@ closed: its clock button on the system bar opens it.
   the editor's only slow-motion control: tosijs-3d 0.13.0 removed the
   settings panel's Slow motion button.
 - **Animate**, **Speed** and **Scrub** drive every animation group the pieces
-  carry, except a destroyed piece's (`__wreckStopped`). Scrubbing pauses
+  carry, except those of a piece whose feature plays its own clips (the
+  world preset's `animation`, or any feature registered with
+  `ownsAnimations: true`), which play as the game plays them. Scrubbing pauses
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
@@ -406,8 +396,10 @@ The component owns no persistence; its host does, one of two ways:
   failure dispatches `error`.
 - **No store**: the editor keeps a local draft, and the panel's New,
   Download and Open file… (there either way) are the whole of it. A host
-  that wants the document calls `editor.save()`, which hands it to
-  `handleSave(ensemble)`.
+  that wants the document calls `editor.save()`, which hands a copy to
+  `handleSave(ensemble)`. `editor.dirty` compares against how the document
+  arrived, and a Download, a browser save or a `handleSave` that resolves
+  each count as keeping it, so they clear the mark.
 
 `src` loads a document by url; `loaded` (`{ src, storeId }`) fires when it
 lands and `error` (`{ error, src }`) when it fails, leaving the current
@@ -483,6 +475,34 @@ written — the same renderer the piece property panel uses. A tool with a
 bespoke panel would drift from the rest of the editor within a week.
 
 Source: /tool-registry/
+
+---
+
+# Animation transport
+
+The editor's play / pause / speed / scrub for the animation groups its
+pieces carry (board #3355). A view setting: it never touches the document.
+
+Library animation groups arrive **stopped** — tosijs-3d clones a model's
+groups onto each instance (`instance.metadata.animationGroups`) and starts
+none of them. An editor that leaves them stopped shows a frozen rig and hides
+the moving parts it exists to judge (Manta's pump and radar), so the
+transport starts them, and pause and scrub are how you check a pose.
+
+**Groups the transport leaves alone.** A piece whose feature drives its own
+clips (the world preset's `animation`, or any registration with
+`ownsAnimations: true`) is not handed to the transport at all: the editor
+shows the clip, loop and speed the game will. A single group can opt out too:
+code that sets `__wreckStopped` on it (a destroyed piece's clip, by
+convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
+so a dead rig stays dead.
+
+**Sim speed is the scene's, not ours.** `<tosi-b3d>`'s `timeScale` slows
+Babylon's animation groups itself (`scene.animationTimeScale`, tosijs-3d
+0.11.5, #128), so a group's `speedRatio` is the transport's speed alone.
+Pause needs nothing: a paused scene disables animations.
+
+Source: /transport/
 
 ---
 
@@ -753,6 +773,38 @@ Structured data a feature accepts but the panel has no form for (an effect's
 `recipe`) is declared in `x-data: { key: schema }`, and the urls inside it
 are found by walking that schema (`deepFetchedProblems`): mark them the same
 way, `format: 'uri-reference'`, wherever they sit.
+The walk follows `$ref` into the schema's `$defs` (or draft-07
+`definitions`) and refuses what it cannot follow: data nested more than 32
+levels deep, or under a `$ref` that resolves to nothing, is refused whole
+rather than passed unchecked, and `registerFeature` warns about such a ref.
+
+## What your feature stands in for: `provides`
+
+An editor lays a fallback backdrop (a light, a sky, a grid ground and, when
+aquatic, a sea) under a document that has none, and drops each part when an
+enabled piece provides it. A feature provides the part it is NAMED for
+(`light`, `skybox`, `water`, `ground`); one with another name says so:
+
+```js:static
+import { registerFeature } from "tosijs-3d-ensemble";
+
+registerFeature({
+  name: "podFloor",
+  schema: { type: "object", "x-accepts": "*" },
+  provides: ["ground"], // the grid no longer lies on top of this floor
+});
+```
+
+`sun` declares `["light"]` and `terrain` `["ground"]`. A part named here that
+no backdrop has is warned about at registration. `featureProvides(name)`
+reads it.
+
+## A feature that plays its own clips: `ownsAnimations`
+
+The editor's Time panel plays, speeds and scrubs every animation group the
+pieces carry. A feature that chooses a piece's clip, speed or looping (the
+world preset's `animation`) sets `ownsAnimations: true`, and the transport
+leaves that piece's groups alone, so the editor shows what the game will.
 
 ## What your feature ACCEPTS is what it declares
 
@@ -2005,10 +2057,10 @@ places:
   `npm i @babylonjs/core @babylonjs/gui @babylonjs/loaders @babylonjs/materials`.
   tosijs-3d 0.13.0 also removed the settings panel's Slow motion button; the
   editor's Time panel sets `timeScale` itself.
-- **Models are no longer drawn mirrored** (tosijs-3d 0.12.0). It reaches every
-  library piece: models loaded through a `<tosi-b3d-library>` are **no longer
-  drawn mirrored** (0.11 drew each as its mirror image: text backwards, left
-  and right swapped). Positions, rotations and scales in a document are
+- **Models are no longer drawn mirrored** (tosijs-3d 0.12.0). Every model
+  loaded through a `<tosi-b3d-library>` is affected: tosijs-3d 0.11 drew each
+  as its mirror image (text backwards, left and right swapped). Positions,
+  rotations and scales in a document are
   unchanged, so a symmetric piece looks the same; an asymmetric one now looks
   as its model was authored. If you turned or placed a piece by eye to suit
   the mirrored picture, check it. Skinned models were never mirrored.

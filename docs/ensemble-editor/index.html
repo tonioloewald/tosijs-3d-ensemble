@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="../doc-system.css?v=69912f78da4e" data-tosi-doc-system />
+  <link rel="stylesheet" href="../doc-system.css?v=e45d0b795458" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>&lt;tosi-ensemble-editor&gt; — tosijs-3d-ensemble</title>
   <meta name="description" content="The editor is a component, not an application. Drop it on a page, give it a library and an ensemble, and it edits — the doc site&#39;s /editor/ is one such…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=a5d4c81ad75c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=930705537d86" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="ensemble-editor.ts">
 <h1><tosi-ensemble-editor></h1>
 <p>The editor is a <strong>component</strong>, not an application. Drop it on a page, give it a
@@ -83,7 +83,9 @@ closed: its clock button on the system bar opens it.</p>
 the editor&#39;s only slow-motion control: tosijs-3d 0.13.0 removed the
 settings panel&#39;s Slow motion button.</li>
 <li><strong>Animate</strong>, <strong>Speed</strong> and <strong>Scrub</strong> drive every animation group the pieces
-carry, except a destroyed piece&#39;s (<code>__wreckStopped</code>). Scrubbing pauses
+carry, except those of a piece whose feature plays its own clips (the
+world preset&#39;s <code>animation</code>, or any feature registered with
+<code>ownsAnimations: true</code>), which play as the game plays them. Scrubbing pauses
 them that far through each clip. A clip&#39;s speed is Speed times the sim
 speed (see <a href="/transport/">the transport</a>).</li>
 </ul>
@@ -100,8 +102,10 @@ for one the store has never seen, from how it arrived). A
 failure dispatches <code>error</code>.</li>
 <li><strong>No store</strong>: the editor keeps a local draft, and the panel&#39;s New,
 Download and Open file… (there either way) are the whole of it. A host
-that wants the document calls <code>editor.save()</code>, which hands it to
-<code>handleSave(ensemble)</code>.</li>
+that wants the document calls <code>editor.save()</code>, which hands a copy to
+<code>handleSave(ensemble)</code>. <code>editor.dirty</code> compares against how the document
+arrived, and a Download, a browser save or a <code>handleSave</code> that resolves
+each count as keeping it, so they clear the mark.</li>
 </ul>
 <p><code>src</code> loads a document by url; <code>loaded</code> (<code>{ src, storeId }</code>) fires when it
 lands and <code>error</code> (<code>{ error, src }</code>) when it fails, leaving the current
@@ -139,11 +143,11 @@ these grips is an open comparison (board #2794).</p>
       <li><a class="doc-link" href="../storage/">Saving and loading ensembles</a></li>
       <li><a class="doc-link" href="../store/">Where the editor opens and saves</a></li>
     </ul></li>
-    <li><a class="doc-link" href="../transport/">Animation transport</a></li>
     <li class="nav-branch -open"><div class="nav-branch-head"><button type="button" class="nav-toggle" aria-expanded="true" aria-controls="tosi-nav-editing" aria-label="Editing"></button><a class="doc-link" href="../editing/">Editing</a></div>
     <ul id="tosi-nav-editing">
       <li><a class="doc-link current" href="../ensemble-editor/" aria-current="page">&lt;tosi-ensemble-editor&gt;</a></li>
       <li><a class="doc-link" href="../tool-registry/">Tools and commands</a></li>
+      <li><a class="doc-link" href="../transport/">Animation transport</a></li>
       <li><a class="doc-link" href="../built-in/">The built-in tools</a></li>
       <li><a class="doc-link" href="../transform/">The select-and-transform tool</a></li>
       <li><a class="doc-link" href="../history/">Undo</a></li>
@@ -207,6 +211,6 @@ these grips is an open comparison (board #2794).</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="../hydrate-frr32t7a.js"></script>
+  <script type="module" src="../hydrate-8bp55ayd.js"></script>
 </body>
 </html>

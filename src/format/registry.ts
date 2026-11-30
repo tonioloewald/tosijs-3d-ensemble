@@ -49,6 +49,38 @@ Structured data a feature accepts but the panel has no form for (an effect's
 `recipe`) is declared in `x-data: { key: schema }`, and the urls inside it
 are found by walking that schema (`deepFetchedProblems`): mark them the same
 way, `format: 'uri-reference'`, wherever they sit.
+The walk follows `$ref` into the schema's `$defs` (or draft-07
+`definitions`) and refuses what it cannot follow: data nested more than 32
+levels deep, or under a `$ref` that resolves to nothing, is refused whole
+rather than passed unchecked, and `registerFeature` warns about such a ref.
+
+## What your feature stands in for: `provides`
+
+An editor lays a fallback backdrop (a light, a sky, a grid ground and, when
+aquatic, a sea) under a document that has none, and drops each part when an
+enabled piece provides it. A feature provides the part it is NAMED for
+(`light`, `skybox`, `water`, `ground`); one with another name says so:
+
+```js:static
+import { registerFeature } from "tosijs-3d-ensemble";
+
+registerFeature({
+  name: "podFloor",
+  schema: { type: "object", "x-accepts": "*" },
+  provides: ["ground"], // the grid no longer lies on top of this floor
+});
+```
+
+`sun` declares `["light"]` and `terrain` `["ground"]`. A part named here that
+no backdrop has is warned about at registration. `featureProvides(name)`
+reads it.
+
+## A feature that plays its own clips: `ownsAnimations`
+
+The editor's Time panel plays, speeds and scrubs every animation group the
+pieces carry. A feature that chooses a piece's clip, speed or looping (the
+world preset's `animation`) sets `ownsAnimations: true`, and the transport
+leaves that piece's groups alone, so the editor shows what the game will.
 
 ## What your feature ACCEPTS is what it declares
 
@@ -122,7 +154,11 @@ per-frame work must guard itself.
 */
 /*{"parent":"Format","order":3}*/
 import type { Ensemble, Link, Piece, Vec3 } from "./types.js";
-import { deepFetchedProblems, fetchedValueProblem } from "./url-policy.js";
+import {
+  deepFetchedProblems,
+  fetchedValueProblem,
+  unresolvableRefs,
+} from "./url-policy.js";
 
 /** The scene element (`<tosi-b3d>`), structurally typed so the format layer
  *  does not import the framework. */
@@ -360,6 +396,15 @@ export interface FeatureRegistration<Handle = unknown> {
    * editor's `seabed`, measured from the providing piece's height.
    */
   provides?: readonly BackdropPart[];
+  /**
+   * This feature DRIVES its piece's animation groups: which clip plays, at
+   * what speed, looping or not. An editor's own play/scrub transport then
+   * leaves that piece's groups alone, so the editor shows what the game
+   * shows (0.10.0 review M4: the transport restarted every group each frame
+   * and undid the world preset's `animation` feature). A consumer's feature
+   * that plays clips sets it the same way.
+   */
+  ownsAnimations?: boolean;
 }
 
 /** The parts of an editor's fallback backdrop a feature can stand in for. */
@@ -407,6 +452,16 @@ export function registerFeature<Handle>(
       `registerFeature("${reg.name}"): provides ${JSON.stringify(
         unknownParts
       )}, which no backdrop has; the parts are ${BACKDROP_PARTS.join(", ")}`
+    );
+  const dangling = unresolvableRefs(
+    (reg.schema as { "x-data"?: unknown } | undefined)?.["x-data"],
+    reg.schema
+  );
+  if (dangling.length)
+    console.warn(
+      `registerFeature("${reg.name}"): x-data refers to ${dangling.join(
+        ", "
+      )}, which resolve to nothing in its $defs or definitions; data under them is refused`
     );
   if (acceptsProblem(reg.schema))
     console.warn(

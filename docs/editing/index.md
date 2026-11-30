@@ -14,6 +14,7 @@ knows nothing about the content it is showing. Point `src` at
 <!-- toc -->
 - [<tosi-ensemble-editor>](/ensemble-editor/)
 - [Tools and commands](/tool-registry/)
+- [Animation transport](/transport/)
 - [The built-in tools](/built-in/)
 - [The select-and-transform tool](/transform/)
 - [Undo](/history/)

@@ -161,8 +161,55 @@ type Node = Record<string, unknown>;
  * rebases. They were two copies of this, and the copies had drifted: the
  * rewrite ignored `x-keywords`, so a keyword would have been rebased as if it
  * were a url.
+ *
+ * ⚠️ WHERE IT CANNOT FOLLOW THE SCHEMA, IT REFUSES (0.10.0 review M6). It
+ * used to stop and pass the value through unchecked: a recursive `$defs`
+ * tree nested past the depth cap, a `#/definitions/` ref, a dangling ref
+ * and a ref chain past 16 each let `javascript:` and plain-http urls reach
+ * a consumer's element, with no `validate` problem, from 0.8.0 to 0.9.0.
+ * Each is now an "unfollowable" leaf: refused like a string that matches
+ * none of a field's forms. `#/definitions/` (draft-07) is followed.
  */
-type Leaf = { keywords: ReadonlySet<string> } | "unmatched";
+type Leaf = { keywords: ReadonlySet<string> } | "unmatched" | "unfollowable";
+
+/** The deepest a value is walked; deeper, it is refused rather than passed. */
+const MAX_DEPTH = 32;
+/** The longest `$ref` chain followed. */
+const MAX_REFS = 16;
+
+/** A local ref's target in `root`: `#/$defs/x` or draft-07 `#/definitions/x`. */
+function refTarget(root: unknown, ref: string): unknown {
+  for (const prefix of ["#/$defs/", "#/definitions/"]) {
+    if (!ref.startsWith(prefix)) continue;
+    const table = (root as Node | undefined)?.[prefix.slice(2, -1)] as
+      | Node
+      | undefined;
+    return table?.[ref.slice(prefix.length)];
+  }
+  return undefined;
+}
+
+/**
+ * The `$ref`s in `schema` that point at nothing the walker can follow, so
+ * a feature can be told at registration rather than at its first document.
+ */
+export function unresolvableRefs(
+  schema: unknown,
+  root: unknown = schema
+): string[] {
+  const out = new Set<string>();
+  const seen = new Set<unknown>();
+  const visit = (node: unknown): void => {
+    if (!node || typeof node !== "object" || seen.has(node)) return;
+    seen.add(node);
+    const ref = (node as Node).$ref;
+    if (typeof ref === "string" && refTarget(root, ref) === undefined)
+      out.add(ref);
+    for (const child of Object.values(node as Node)) visit(child);
+  };
+  visit(schema);
+  return [...out];
+}
 
 function walkFetched(
   schema: unknown,
@@ -170,17 +217,16 @@ function walkFetched(
   visit: (value: unknown, path: string, leaf: Leaf) => unknown,
   root: unknown = schema
 ): unknown {
-  const defs = ((root as Node)?.$defs ?? {}) as Record<string, unknown>;
-  const resolve = (s: unknown, seen = 0): Node | null => {
-    if (!s || typeof s !== "object" || seen > 16) return null;
+  /** The schema node, refs followed; "unfollowable" if one leads nowhere. */
+  const resolve = (s: unknown, seen = 0): Node | "unfollowable" | null => {
+    if (!s || typeof s !== "object") return null;
     const ref = (s as Node).$ref;
-    if (typeof ref === "string" && ref.startsWith("#/$defs/")) {
-      const target = defs[ref.slice("#/$defs/".length)];
-      return target
-        ? resolve({ ...(target as Node), ...omitRef(s as Node) }, seen + 1)
-        : (s as Node);
-    }
-    return s as Node;
+    if (typeof ref !== "string") return s as Node;
+    if (seen >= MAX_REFS) return "unfollowable";
+    const target = refTarget(root, ref);
+    return target && typeof target === "object"
+      ? resolve({ ...(target as Node), ...omitRef(s as Node) }, seen + 1)
+      : "unfollowable";
   };
   const matches = (branch: Node, text: string): boolean => {
     const own =
@@ -200,8 +246,11 @@ function walkFetched(
     path: string,
     depth: number
   ): unknown => {
+    if (v === undefined || v === null) return v;
     const s = resolve(raw);
-    if (!s || depth > 32 || v === undefined || v === null) return v;
+    if (s === "unfollowable" || depth > MAX_DEPTH)
+      return visit(v, path, "unfollowable");
+    if (!s) return v;
     let out: unknown = v;
     if (s.format === "uri-reference") {
       out = visit(out, path, {
@@ -211,12 +260,16 @@ function walkFetched(
       // or a rebase runs twice (`/child//child/a.png`, #3495).
       if (typeof out === "string") return out;
     }
-    const union = [
+    const branches = [
       ...((s.anyOf as unknown[]) ?? []),
       ...((s.oneOf as unknown[]) ?? []),
-    ]
-      .map((b) => resolve(b))
-      .filter((b): b is Node => !!b);
+    ].map((b) => resolve(b));
+    // A branch that leads nowhere might have said "uri": strict, as unions are.
+    if (branches.includes("unfollowable"))
+      return visit(out, path, "unfollowable");
+    const union = branches.filter(
+      (b): b is Node => !!b && b !== "unfollowable"
+    );
     if (typeof out === "string" && union.length) {
       const forms = union.filter(
         (b) =>
@@ -279,6 +332,11 @@ export function deepFetchedProblems(
                 40
               )}" is none of the forms this field takes`,
             }
+          : leaf === "unfollowable"
+          ? {
+              code: "unsupported-feature-url",
+              message: `refused: the schema cannot be followed here (nested past ${MAX_DEPTH} levels, or a $ref that resolves to nothing), so any url inside is unchecked`,
+            }
           : fetchedValueProblem(v, leaf.keywords);
       if (problem) out.push({ ...problem, path });
       return v;
@@ -307,7 +365,10 @@ export function rewriteFetched(
     schema,
     value,
     (v, _path, leaf) =>
-      typeof v === "string" && leaf !== "unmatched" && !leaf.keywords.has(v)
+      typeof v === "string" &&
+      leaf !== "unmatched" &&
+      leaf !== "unfollowable" &&
+      !leaf.keywords.has(v)
         ? fn(v)
         : v,
     root

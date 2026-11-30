@@ -340,10 +340,10 @@ places:
   `npm i @babylonjs/core @babylonjs/gui @babylonjs/loaders @babylonjs/materials`.
   tosijs-3d 0.13.0 also removed the settings panel's Slow motion button; the
   editor's Time panel sets `timeScale` itself.
-- **Models are no longer drawn mirrored** (tosijs-3d 0.12.0). It reaches every
-  library piece: models loaded through a `<tosi-b3d-library>` are **no longer
-  drawn mirrored** (0.11 drew each as its mirror image: text backwards, left
-  and right swapped). Positions, rotations and scales in a document are
+- **Models are no longer drawn mirrored** (tosijs-3d 0.12.0). Every model
+  loaded through a `<tosi-b3d-library>` is affected: tosijs-3d 0.11 drew each
+  as its mirror image (text backwards, left and right swapped). Positions,
+  rotations and scales in a document are
   unchanged, so a symmetric piece looks the same; an asymmetric one now looks
   as its model was authored. If you turned or placed a piece by eye to suit
   the mirrored picture, check it. Skinned models were never mirrored.

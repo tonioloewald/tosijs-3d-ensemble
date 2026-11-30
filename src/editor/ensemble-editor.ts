@@ -55,7 +55,9 @@ closed: its clock button on the system bar opens it.
   the editor's only slow-motion control: tosijs-3d 0.13.0 removed the
   settings panel's Slow motion button.
 - **Animate**, **Speed** and **Scrub** drive every animation group the pieces
-  carry, except a destroyed piece's (`__wreckStopped`). Scrubbing pauses
+  carry, except those of a piece whose feature plays its own clips (the
+  world preset's `animation`, or any feature registered with
+  `ownsAnimations: true`), which play as the game plays them. Scrubbing pauses
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
@@ -74,8 +76,10 @@ The component owns no persistence; its host does, one of two ways:
   failure dispatches `error`.
 - **No store**: the editor keeps a local draft, and the panel's New,
   Download and Open file… (there either way) are the whole of it. A host
-  that wants the document calls `editor.save()`, which hands it to
-  `handleSave(ensemble)`.
+  that wants the document calls `editor.save()`, which hands a copy to
+  `handleSave(ensemble)`. `editor.dirty` compares against how the document
+  arrived, and a Download, a browser save or a `handleSave` that resolves
+  each count as keeping it, so they clear the mark.
 
 `src` loads a document by url; `loaded` (`{ src, storeId }`) fires when it
 lands and `error` (`{ error, src }`) when it fails, leaving the current
@@ -2083,6 +2087,8 @@ export class EnsembleEditor extends withAttributes({
     this._unobserveTime = this._time.tosi.observe((path) =>
       this._onTimeWrite(String(path))
     );
+    // A sim speed set before mount had no scene to reach (review M3).
+    this._applySceneTime();
 
     /*
       THE INPUT LOOP IS NOT THE RENDER LOOP.
@@ -2244,9 +2250,32 @@ export class EnsembleEditor extends withAttributes({
   /** Bumped by every `load()`; an older one that finishes late is discarded. */
   private _loadGeneration = 0;
 
-  /** Hand the current ensemble to the host's `onSave`. */
+  /**
+   * Hand the current ensemble to the host's `handleSave`. When it resolves,
+   * that document is the saved one and `dirty` reads false; if it rejects,
+   * the document stays dirty, which is the truth.
+   */
   async save(): Promise<void> {
-    await this.handleSave?.(this._ensemble);
+    if (!this.handleSave) return;
+    // Serialized ONCE, before the await, as `saveToStore` does: an edit made
+    // while the host is saving must stay unsaved.
+    const json = JSON.stringify(this._ensemble);
+    await this.handleSave(JSON.parse(json) as Ensemble);
+    this._markSaved(json);
+  }
+
+  /*
+    EVERY WAY OF KEEPING THE DOCUMENT CLEARS THE MARK (0.10.0 review M1).
+    Since #3495 an editor with no store compares against how the document
+    arrived, but only the store's Save refreshed that baseline, so on a site
+    with no store (ensemble.tosijs.net) the "•" came on at the first edit
+    and nothing could take it off, and a host guarding unload on `dirty`
+    asked again right after a successful `handleSave`. A host save, a
+    browser save and a Download each keep the document, so each is a save.
+  */
+  private _markSaved(json: string): void {
+    this._savedJson = json;
+    this._syncDirty();
   }
 
   /**
@@ -3931,14 +3960,18 @@ export class EnsembleEditor extends withAttributes({
   /** Keep it in this browser: survives a reload, and nothing else. */
   saveLocal(): void {
     if (typeof localStorage === "undefined") return;
-    writeSaved(localStorage, this._saveName(), this._ensemble);
+    const json = JSON.stringify(this._ensemble);
+    writeSaved(localStorage, this._saveName(), JSON.parse(json) as Ensemble);
+    this._markSaved(json);
     // The Load picker only exists once there is something to load.
     this._renderChrome();
   }
 
   /** Keep it properly: `[name].ensemble.json`, which outlives the browser. */
   saveFile(): void {
+    const json = JSON.stringify(this._ensemble);
     download(fileNameFor(this._saveName()), serialise(this._ensemble));
+    this._markSaved(json);
   }
 
   /** Replace the ensemble from a file the author picks. */
@@ -4790,10 +4823,20 @@ export class EnsembleEditor extends withAttributes({
   /** How many animation groups the chrome was last drawn for. */
   private _animationCount = 0;
 
-  /** The built pieces' animation groups (each instance carries its own). */
+  /**
+   * The built pieces' animation groups (each instance carries its own),
+   * leaving out a piece whose feature drives its own clips
+   * (`ownsAnimations`, 0.10.0 review M4).
+   */
   private _animationGroups() {
     const bodies: unknown[] = [];
     for (const piece of this._built?.pieces.values() ?? []) {
+      if (
+        [...piece.handles.keys()].some(
+          (name) => featureRegistration(name)?.ownsAnimations
+        )
+      )
+        continue;
       bodies.push(
         (piece.element as { mesh?: unknown } | undefined)?.mesh ?? piece.node
       );
@@ -4801,24 +4844,54 @@ export class EnsembleEditor extends withAttributes({
     return groupsOf(bodies);
   }
 
+  /*
+    A SETTER APPLIES ITS VALUE ITSELF (0.10.0 review M3). They used to write
+    only the panel's box and leave the rest to its observer, and tosijs
+    raises no change for a write that leaves a value as it was, nor for one
+    made before mount (the observer is not there yet). So `scrubAnimations(0)`
+    on a fresh editor, a second `scrubAnimations(0.5)` after Play, and any
+    setter called before mount were dropped while `editor.time` reported
+    them applied. The box write stays, for the panel.
+  */
+
   /** Sim speed: `<tosi-b3d>`'s `timeScale` (1 real time, 0 stopped). A view setting. */
   setTimeScale(scale: number): void {
-    this._timeBox("timeScale").value = Math.max(0, scale);
+    const value = Math.max(0, scale);
+    this._timeBox("timeScale").value = value;
+    this._applySceneTime();
   }
 
   /** Play or pause the pieces' animations. A view setting. */
   playAnimations(on = true): void {
     this._timeBox("playing").value = on;
+    this._transport.setPlaying(on);
   }
 
   /** Animation playback speed, before the sim speed. A view setting. */
   setAnimationSpeed(speed: number): void {
-    this._timeBox("speed").value = Math.max(0, speed);
+    const value = Math.max(0, speed);
+    this._timeBox("speed").value = value;
+    this._transport.speed = value;
   }
 
   /** Pause every animation `t` (0 to 1) of the way through its clip. */
   scrubAnimations(t: number): void {
-    this._timeBox("scrub").value = Math.min(1, Math.max(0, t));
+    const value = Math.min(1, Math.max(0, t));
+    this._timeBox("scrub").value = value;
+    this._timeBox("playing").value = false;
+    this._transport.scrub(value);
+  }
+
+  /**
+   * Put the panel's sim speed on the scene. Called by `setTimeScale` and at
+   * mount, so a value set before the scene existed reaches it.
+   */
+  private _applySceneTime(): void {
+    const scene = this._scene as unknown as { timeScale?: number } | null;
+    const value = Number(
+      (this._time.tosi.value as unknown as { timeScale: number }).timeScale
+    );
+    if (scene && scene.timeScale !== value) scene.timeScale = value;
   }
 
   /** What the Time panel shows: sim speed and the transport. */

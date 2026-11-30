@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=69912f78da4e" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=e45d0b795458" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>The feature registry — tosijs-3d-ensemble</title>
   <meta name="description" content="A feature is a registration, not a case in a switch. That is what makes the format open: a consumer&#39;s feature is indistinguishable from a shipped one in…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=a5d4c81ad75c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=930705537d86" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="registry.ts">
 <h1 id="the-feature-registry">The feature registry</h1>
 <p>A feature is a <strong>registration</strong>, not a case in a switch. That is what makes the
@@ -77,7 +77,32 @@ went unchecked until 0.4.0&#39;s review.</p>
 <p>Structured data a feature accepts but the panel has no form for (an effect&#39;s
 <code>recipe</code>) is declared in <code>x-data: { key: schema }</code>, and the urls inside it
 are found by walking that schema (<code>deepFetchedProblems</code>): mark them the same
-way, <code>format: &#39;uri-reference&#39;</code>, wherever they sit.</p>
+way, <code>format: &#39;uri-reference&#39;</code>, wherever they sit.
+The walk follows <code>$ref</code> into the schema&#39;s <code>$defs</code> (or draft-07
+<code>definitions</code>) and refuses what it cannot follow: data nested more than 32
+levels deep, or under a <code>$ref</code> that resolves to nothing, is refused whole
+rather than passed unchecked, and <code>registerFeature</code> warns about such a ref.</p>
+<h2 id="what-your-feature-stands-in-for-provides">What your feature stands in for: <code>provides</code></h2>
+<p>An editor lays a fallback backdrop (a light, a sky, a grid ground and, when
+aquatic, a sea) under a document that has none, and drops each part when an
+enabled piece provides it. A feature provides the part it is NAMED for
+(<code>light</code>, <code>skybox</code>, <code>water</code>, <code>ground</code>); one with another name says so:</p>
+<pre data-example-mode="static"><code class="language-js" data-highlighted><span class="token keyword">import</span> <span class="token punctuation">{</span> registerFeature <span class="token punctuation">}</span> <span class="token keyword">from</span> <span class="token string">"tosijs-3d-ensemble"</span><span class="token punctuation">;</span>
+
+<span class="token function">registerFeature</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  <span class="token literal-property property">name</span><span class="token operator">:</span> <span class="token string">"podFloor"</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">schema</span><span class="token operator">:</span> <span class="token punctuation">{</span> <span class="token literal-property property">type</span><span class="token operator">:</span> <span class="token string">"object"</span><span class="token punctuation">,</span> <span class="token string-property property">"x-accepts"</span><span class="token operator">:</span> <span class="token string">"*"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  <span class="token literal-property property">provides</span><span class="token operator">:</span> <span class="token punctuation">[</span><span class="token string">"ground"</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token comment">// the grid no longer lies on top of this floor</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre>
+<p><code>sun</code> declares <code>[&quot;light&quot;]</code> and <code>terrain</code> <code>[&quot;ground&quot;]</code>. A part named here that
+no backdrop has is warned about at registration. <code>featureProvides(name)</code>
+reads it.</p>
+<h2 id="a-feature-that-plays-its-own-clips-ownsanimations">A feature that plays its own clips: <code>ownsAnimations</code></h2>
+<p>The editor&#39;s Time panel plays, speeds and scrubs every animation group the
+pieces carry. A feature that chooses a piece&#39;s clip, speed or looping (the
+world preset&#39;s <code>animation</code>) sets <code>ownsAnimations: true</code>, and the transport
+leaves that piece&#39;s groups alone, so the editor shows what the game will.</p>
 <h2 id="what-your-feature-accepts-is-what-it-declares">What your feature ACCEPTS is what it declares</h2>
 <p>A document&#39;s config reaches your <code>bind</code> narrowed to the keys your schema
 declares: <code>x-accepts</code> when present (a full property list, as the scene
@@ -162,11 +187,11 @@ it. A link handler owns the link, gets both ends, and disposes once.</p>
       <li><a class="doc-link" href="storage/">Saving and loading ensembles</a></li>
       <li><a class="doc-link" href="store/">Where the editor opens and saves</a></li>
     </ul></li>
-    <li><a class="doc-link" href="transport/">Animation transport</a></li>
     <li class="nav-branch"><div class="nav-branch-head"><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="tosi-nav-editing" aria-label="Editing"></button><a class="doc-link" href="editing/">Editing</a></div>
     <ul id="tosi-nav-editing">
       <li><a class="doc-link" href="ensemble-editor/">&lt;tosi-ensemble-editor&gt;</a></li>
       <li><a class="doc-link" href="tool-registry/">Tools and commands</a></li>
+      <li><a class="doc-link" href="transport/">Animation transport</a></li>
       <li><a class="doc-link" href="built-in/">The built-in tools</a></li>
       <li><a class="doc-link" href="transform/">The select-and-transform tool</a></li>
       <li><a class="doc-link" href="history/">Undo</a></li>
@@ -230,6 +255,6 @@ it. A link handler owns the link, gets both ends, and disposes once.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-frr32t7a.js"></script>
+  <script type="module" src="hydrate-8bp55ayd.js"></script>
 </body>
 </html>

@@ -7,10 +7,19 @@ import { allPanelTexts } from "./panel-locate.js";
 
   ocean-rig's `reactor` is the sample library's `cube`, which carries an
   animation group. Library groups arrive STOPPED, so the first assertion is
-  that the editor starts it. The rest MEASURE playback, frames advanced in a
-  wall-clock interval, rather than reading `speedRatio` back: slow motion
-  that leaves a rig at full speed is exactly what tosijs-3d#128 found, with
-  every attribute reading correct.
+  that the editor starts it. The rest MEASURE playback, the clip's frame
+  rate, rather than reading `speedRatio` back: slow motion that leaves a rig
+  at full speed is exactly what tosijs-3d#128 found, with every attribute
+  reading correct.
+
+  ⚠️ MEASURED AT THE RENDERS, NOT ACROSS A TIMER (0.10.0 review M5). This
+  compared frames advanced in two 1000 ms `setTimeout` windows, and failed 3
+  runs in 11: under SwiftShader the scene renders ~13 times a second with
+  gaps of 250-600 ms, `masterFrame` moves only on a render, so each window's
+  ends landed up to one gap off and a 2.0x speed read as 1.34-1.5x. Babylon
+  advances animation time by wall time x `animationTimeScale` between
+  renders, so frames per millisecond BETWEEN TWO RENDERS is exact; the
+  samples are taken in `onAfterAnimationsObservable` and timed there.
 */
 
 type Ed = HTMLElement & {
@@ -55,31 +64,63 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
     )
     .toBeGreaterThan(0);
 
-  /** Frames the reactor's clip advances in `ms` of wall time. */
+  /**
+   * The reactor's clip over at least `ms` and 4 renders: whether it plays,
+   * frames advanced (summed per render, so a loop's wrap is counted), its
+   * RATE in frames per second between the first and last render, and where
+   * it ended up (0 to 1 through the clip).
+   */
   const advance = (ms: number) =>
     page.evaluate(async (ms) => {
+      type Group = {
+        isPlaying: boolean;
+        from: number;
+        to: number;
+        animatables: Array<{ masterFrame: number }>;
+      };
       const ed = document.querySelector("tosi-ensemble-editor") as unknown as {
         _built: { pieces: Map<string, { element?: { mesh?: unknown } }> };
-      };
-      const body = ed._built.pieces.get("reactor")!.element!.mesh as {
-        metadata: {
-          animationGroups: Array<{
-            isPlaying: boolean;
-            from: number;
-            to: number;
-            animatables: Array<{ masterFrame: number }>;
-          }>;
+        _scene: {
+          scene: {
+            onAfterAnimationsObservable: {
+              add(fn: () => void): unknown;
+              remove(o: unknown): void;
+            };
+          };
         };
       };
-      const g = body.metadata.animationGroups[0]!;
-      const frame = () => g.animatables[0]?.masterFrame ?? 0;
-      const a = frame();
-      await new Promise((r) => setTimeout(r, ms));
+      const group = (): Group | undefined =>
+        (
+          ed._built.pieces.get("reactor")?.element?.mesh as
+            | { metadata?: { animationGroups?: Group[] } }
+            | undefined
+        )?.metadata?.animationGroups?.[0];
+      const g = group()!;
       const span = g.to - g.from;
+      const frame = () => g.animatables[0]?.masterFrame ?? g.from;
+      let last = frame();
+      let frames = 0;
+      let first = 0;
+      let lastAt = 0;
+      let renders = 0;
+      const obs = ed._scene.scene.onAfterAnimationsObservable.add(() => {
+        const now = performance.now();
+        const f = frame();
+        if (renders === 0) first = now;
+        else frames += (f - last + span) % span;
+        last = f;
+        lastAt = now;
+        renders++;
+      });
+      const started = performance.now();
+      while (performance.now() - started < ms || renders < 5)
+        await new Promise((r) => setTimeout(r, 50));
+      ed._scene.scene.onAfterAnimationsObservable.remove(obs);
       return {
         playing: g.isPlaying,
-        frames: (frame() - a + span) % span,
-        at: (frame() - g.from) / span,
+        frames,
+        rate: lastAt > first ? (frames / (lastAt - first)) * 1000 : 0,
+        at: (last - g.from) / span,
       };
     }, ms);
 
@@ -87,7 +128,7 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
   await expect
     .poll(async () => (await advance(100)).playing, { timeout: 10_000 })
     .toBe(true);
-  const full = await advance(1000);
+  const full = await advance(1500);
   expect(full.frames, "the rig never moved").toBeGreaterThan(10);
 
   // Closed at first; its button on the system bar opens it, and it says
@@ -115,11 +156,13 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
     (document.querySelector("tosi-ensemble-editor") as Ed).setTimeScale(0.25)
   );
   await advance(200); // let a frame apply it
-  const slow = await advance(1000);
-  expect(
-    slow.frames / full.frames,
-    `full ${full.frames}, slow ${slow.frames}`
-  ).toBeLessThan(0.5);
+  const slow = await advance(1500);
+  // 0.25 expected; the bounds are wide enough for frame quantization only.
+  const slowRatio = slow.rate / full.rate;
+  expect(slowRatio, `full ${full.rate}/s, slow ${slow.rate}/s`).toBeLessThan(
+    0.4
+  );
+  expect(slowRatio).toBeGreaterThan(0.15);
 
   // So does the transport's own speed, on top of the sim's.
   await page.evaluate(() => {
@@ -128,11 +171,13 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
     ed.setAnimationSpeed(2);
   });
   await advance(200);
-  const fast = await advance(1000);
-  expect(
-    fast.frames / full.frames,
-    `full ${full.frames}, fast ${fast.frames}`
-  ).toBeGreaterThan(1.5);
+  const fast = await advance(1500);
+  // 2 expected. Speed pinned at 1 reads 1 and fails.
+  const fastRatio = fast.rate / full.rate;
+  expect(fastRatio, `full ${full.rate}/s, fast ${fast.rate}/s`).toBeGreaterThan(
+    1.7
+  );
+  expect(fastRatio).toBeLessThan(2.3);
 
   // A scrub pauses the clip where it was put, and turns Play off.
   await page.evaluate(() =>
@@ -148,6 +193,54 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
       () => (document.querySelector("tosi-ensemble-editor") as Ed).time.playing
     )
   ).toBe(false);
+
+  /*
+    A REBUILD WHILE SCRUBBED (0.10.0 review M2). The rebuild makes new
+    groups, never started, and Babylon's `goToFrame` does nothing to a group
+    that has not played: the new rig sat at rest while the panel said 0.5.
+  */
+  const before = await page.evaluate(() => {
+    const ed = document.querySelector("tosi-ensemble-editor") as unknown as {
+      _built: { pieces: Map<string, { element?: { mesh?: unknown } }> };
+      rebuild(o?: { chrome?: boolean }): void;
+    };
+    const g = (
+      ed._built.pieces.get("reactor")!.element!.mesh as {
+        metadata: { animationGroups: unknown[] };
+      }
+    ).metadata.animationGroups[0];
+    (window as unknown as { __oldGroup: unknown }).__oldGroup = g;
+    ed.rebuild({ chrome: false });
+    return !!g;
+  });
+  expect(before).toBe(true);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const ed = document.querySelector(
+            "tosi-ensemble-editor"
+          ) as unknown as {
+            _built: { pieces: Map<string, { element?: { mesh?: unknown } }> };
+          };
+          const g = (
+            ed._built.pieces.get("reactor")?.element?.mesh as
+              | { metadata?: { animationGroups?: unknown[] } }
+              | undefined
+          )?.metadata?.animationGroups?.[0];
+          return (
+            !!g &&
+            g !== (window as unknown as { __oldGroup: unknown }).__oldGroup
+          );
+        }),
+      { message: "the rebuild made no new group", timeout: 30_000 }
+    )
+    .toBe(true);
+  await advance(300);
+  const rebuilt = await advance(500);
+  expect(rebuilt.playing).toBe(false);
+  expect(rebuilt.frames).toBe(0);
+  expect(Math.abs(rebuilt.at - 0.5), `at ${rebuilt.at}`).toBeLessThan(0.02);
 
   // Play resumes it.
   await page.evaluate(() =>

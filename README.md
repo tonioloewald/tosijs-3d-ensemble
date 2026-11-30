@@ -69,6 +69,18 @@ On the site (these pages are not in the npm package):
 - In the repository: `CLAUDE.md` / `AGENTS.md`, agent guidance (read the
   ecosystem practices first).
 
+## Install
+
+```bash
+npm i tosijs-3d-ensemble tosijs tosijs-3d \
+  @babylonjs/core @babylonjs/gui @babylonjs/loaders @babylonjs/materials
+```
+
+`tosijs` and `tosijs-3d` are peers. Babylon's four packages are tosijs-3d's
+**optional** peers since its 0.12.5, so nothing installs them for you, and
+`<tosi-b3d>` imports all four: leave one out and the bundler fails to resolve
+it. See `MIGRATING.md` when upgrading.
+
 ## One package, tree-shakeable
 
 The format, the instantiator and the editor ship as **one package**. A game

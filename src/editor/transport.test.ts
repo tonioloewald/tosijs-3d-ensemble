@@ -5,11 +5,22 @@ import {
   type TransportGroup,
 } from "./transport.js";
 
-/** A stand-in for a Babylon AnimationGroup, recording what was done to it. */
+/**
+ * A stand-in for a Babylon AnimationGroup, recording what was done to it.
+ *
+ * It keeps Babylon's guard: until the group has been played, `goToFrame`
+ * and `pause` do nothing (`_isStarted`, undefined until then). The fake used to seek whatever its
+ * state, which is how a scrub that never reached a fresh group passed here
+ * (0.10.0 review M2).
+ */
 function group(extra: Partial<TransportGroup> = {}) {
   const calls: string[] = [];
   const g: TransportGroup & { calls: string[]; frame: number } = {
     isPlaying: false,
+    // UNDEFINED, as Babylon leaves it: `_isStarted` is not initialised until
+    // the first play. The fake first said `false`, the fix tested for
+    // `=== false`, and both passed here while the browser failed.
+    isStarted: undefined,
     speedRatio: 1,
     from: 0,
     to: 100,
@@ -18,13 +29,16 @@ function group(extra: Partial<TransportGroup> = {}) {
     play() {
       calls.push("play");
       g.isPlaying = true;
+      g.isStarted = true;
     },
     pause() {
       calls.push("pause");
+      if (!g.isStarted) return;
       g.isPlaying = false;
     },
     goToFrame(frame: number) {
       calls.push(`goTo ${frame}`);
+      if (!g.isStarted) return;
       g.frame = frame;
     },
     ...extra,
@@ -87,6 +101,22 @@ describe("animation transport", () => {
     t.scrub(2);
     t.sync([a]);
     expect(a.frame).toBe(30);
+  });
+
+  test("a group never started is started, paused and put at the scrub (M2)", () => {
+    const t = new AnimationTransport();
+    t.scrub(0.25);
+    // Arrives after the scrub, as a rebuild's groups do, never played.
+    const fresh = group({ from: 0, to: 40 });
+    t.sync([fresh]);
+    expect(fresh.isStarted).toBe(true);
+    expect(fresh.isPlaying).toBe(false);
+    expect(fresh.frame).toBe(10);
+    // Placed once: the next frame does not seek it again.
+    t.sync([fresh]);
+    expect(fresh.calls.filter((c) => c.startsWith("goTo"))).toEqual([
+      "goTo 10",
+    ]);
   });
 
   test("a group seeking throws on is skipped, not fatal", () => {

@@ -48,6 +48,38 @@ Structured data a feature accepts but the panel has no form for (an effect's
 `recipe`) is declared in `x-data: { key: schema }`, and the urls inside it
 are found by walking that schema (`deepFetchedProblems`): mark them the same
 way, `format: 'uri-reference'`, wherever they sit.
+The walk follows `$ref` into the schema's `$defs` (or draft-07
+`definitions`) and refuses what it cannot follow: data nested more than 32
+levels deep, or under a `$ref` that resolves to nothing, is refused whole
+rather than passed unchecked, and `registerFeature` warns about such a ref.
+
+## What your feature stands in for: `provides`
+
+An editor lays a fallback backdrop (a light, a sky, a grid ground and, when
+aquatic, a sea) under a document that has none, and drops each part when an
+enabled piece provides it. A feature provides the part it is NAMED for
+(`light`, `skybox`, `water`, `ground`); one with another name says so:
+
+```js:static
+import { registerFeature } from "tosijs-3d-ensemble";
+
+registerFeature({
+  name: "podFloor",
+  schema: { type: "object", "x-accepts": "*" },
+  provides: ["ground"], // the grid no longer lies on top of this floor
+});
+```
+
+`sun` declares `["light"]` and `terrain` `["ground"]`. A part named here that
+no backdrop has is warned about at registration. `featureProvides(name)`
+reads it.
+
+## A feature that plays its own clips: `ownsAnimations`
+
+The editor's Time panel plays, speeds and scrubs every animation group the
+pieces carry. A feature that chooses a piece's clip, speed or looping (the
+world preset's `animation`) sets `ownsAnimations: true`, and the transport
+leaves that piece's groups alone, so the editor shows what the game will.
 
 ## What your feature ACCEPTS is what it declares
 

@@ -32,6 +32,11 @@ on:
   pull_request:
     branches: [main]
 
+# Read-only, said rather than inherited: the drift job installs an unpinned
+# tosijs-3d@latest (0.10.0 review n4).
+permissions:
+  contents: read
+
 jobs:
   # Everything that does not need a browser.
   unit:

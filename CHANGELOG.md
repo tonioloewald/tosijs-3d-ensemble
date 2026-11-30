@@ -107,7 +107,12 @@ All notable changes to this project are documented here, in
   value through, so a `javascript:` or plain-http url reached the element
   with no `validate` problem. It now refuses what it cannot follow, follows
   `#/definitions/`, and `registerFeature` warns about a dangling ref. No
-  built-in feature has such a schema.
+  built-in feature has such a schema. **No GHSA advisory or npm
+  deprecation**, sized to the measured population (practices, "the
+  security case"): about 30 downloads a week, 13 of them 0.9.0 and the
+  rest a one-per-version mirror floor, with zero-download days; the named
+  consumers were told directly (manta-recon declares no `x-data`; pod-3d
+  was asked on its board).
 
 ### Fixed
 

@@ -350,3 +350,12 @@ places:
 - **Property-panel sections open one at a time** (tosijs-3d 0.11.5's
   `foldSections` default): opening one shuts the others. The piece list
   keeps several open. Nothing in a document changes.
+
+## Upgrading from 0.10.0
+
+- **Peer `tosijs-3d` is `^0.13.3`** (was `^0.13.1`). The editor asks its
+  `isTyping`, so ⌘Z typed into a field drawn in the scene stays the field's
+  instead of undoing the scene. Nothing in a document changes. tosijs-3d
+  0.13.2 changed the biped's gamepad layout (A attacks, B uses, the D-pad no
+  longer zooms); the editor uses no biped, but a game that does should read
+  that version's notes.

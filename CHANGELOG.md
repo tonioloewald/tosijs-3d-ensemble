@@ -5,6 +5,17 @@ All notable changes to this project are documented here, in
 
 ## [Unreleased]
 
+### ⚠️ Breaking
+
+- **Peer `tosijs-3d` is `^0.13.3`** (board #4411). See MIGRATING.md
+  "Upgrading from 0.10.0".
+
+### Fixed
+
+- **⌘Z typed into a property field undid the scene under it** (board
+  #4411). The shortcut stepped aside only for a DOM input; a field drawn in
+  the scene is not one. It now asks tosijs-3d's `isTyping`.
+
 ## [0.10.0] — 2026-11-30
 
 ### ⚠️ Breaking

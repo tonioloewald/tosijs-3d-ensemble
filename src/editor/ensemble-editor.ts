@@ -145,6 +145,7 @@ import {
   vector3d,
   sceneSchemas,
   effectPreset,
+  isTyping,
 } from "tosijs-3d";
 import type { EffectRecipe } from "tosijs-3d";
 import { mountEffectTool } from "tosijs-3d/effect-tool";
@@ -6131,17 +6132,14 @@ export class EnsembleEditor extends withAttributes({
     const onKey = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "z")
         return;
-      const target = event.target as {
-        tagName?: string;
-        isContentEditable?: boolean;
-      } | null;
-      if (
-        target?.isContentEditable ||
-        target?.tagName === "INPUT" ||
-        target?.tagName === "TEXTAREA"
-      ) {
-        return;
-      }
+      /*
+        THE FIELD BEING TYPED IN OWNS ⌘Z, wherever it is drawn. This asked
+        only whether the target was a DOM input or contentEditable, and a
+        property field drawn in the scene is neither, so ⌘Z typed while
+        editing one undid the scene under the author (board #4411).
+        tosijs-3d 0.13.3's `isTyping` asks both.
+      */
+      if (isTyping(event)) return;
       // ⇧⌘Z redoes, the convention everywhere except an editor nobody enjoys.
       if (event.shiftKey) this.redo();
       else this.undo();

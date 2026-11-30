@@ -138,7 +138,10 @@ describe("tree-shaking", () => {
     14 → 16 kB for that, 2026-10-20. 15.68 kB after 0.9.0 (#3495: the
     registration warning for a schema that accepts no keys, the remedy in
     the unknown-feature-key warning, a single url rebase); ceiling raised
-    16 → 16.8 kB for that, 2026-10-26, about 4.5% headroom.
+    16 → 16.8 kB for that, 2026-10-26. 16.20 KiB (16 589 bytes) at
+    0.10.0: the url walker failing closed, `provides`, more registration
+    warnings and the newer scene fields. 211 bytes (1.3%) under the
+    ceiling, which is stated in DECIMAL bytes while this prints KiB.
     From 0.8.1 on, each release's sizes and delta are `bin/sizes.ts`'s, printed
     by the build against `dist-sizes.json`; this stays the alarm.
   */

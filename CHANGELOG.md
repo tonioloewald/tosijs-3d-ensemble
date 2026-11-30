@@ -5,6 +5,8 @@ All notable changes to this project are documented here, in
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-11-30
+
 ### ⚠️ Breaking
 
 - **Peer `tosijs-3d` is `^0.13.1`.** Since 0.12.5 Babylon's packages are
@@ -86,10 +88,14 @@ All notable changes to this project are documented here, in
   only sign was a `validate` warning per document. That warning
   (`unknown-feature-key`) now says what to do: fix the typo, or declare the
   key in the feature's schema.
-- **A game's bundle is 15.68 kB gz** (+0.14 kB on 0.9.0, the two warnings
-  above and the url fix), and the ceiling in `src/tree-shaking.test.ts` is
-  raised 16 → 16.8 kB for it, deliberately. The test now also fails when the
-  ceiling has more than 8% slack, asking for it to come down.
+- **Size, against 0.9.0** (KiB gz, measured by the release build against
+  `dist-sizes.json`): game entry 16.20 (+0.65: the url walker refusing what
+  it cannot follow, `provides`, the registration warnings, the new scene
+  fields), format kernel 4.55 (+0.21), everything with the editor 43.21
+  (+1.95, about 1 kB of it the Time panel), `dist/**/*.js` 234.65 (+8.16).
+  The ceiling in `src/tree-shaking.test.ts` was raised 16 → 16.8 kB for
+  this release, deliberately (it now sits 211 bytes under), and the test
+  also fails when the ceiling has more than 8% slack.
 
 ### Security
 

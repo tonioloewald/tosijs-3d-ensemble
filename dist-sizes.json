@@ -1,21 +1,21 @@
 {
-  "version": "0.9.0",
+  "version": "0.10.0",
   "sizes": {
     "game (scene + loader)": {
-      "raw": 45407,
-      "gz": 15921
+      "raw": 47435,
+      "gz": 16589
     },
     "format kernel (validate)": {
-      "raw": 11946,
-      "gz": 4448
+      "raw": 12577,
+      "gz": 4663
     },
     "everything (with the editor)": {
-      "raw": 125808,
-      "gz": 42252
+      "raw": 132174,
+      "gz": 44244
     },
     "dist/**/*.js (unminified)": {
-      "raw": 668786,
-      "gz": 231919
+      "raw": 694008,
+      "gz": 240278
     }
   }
 }

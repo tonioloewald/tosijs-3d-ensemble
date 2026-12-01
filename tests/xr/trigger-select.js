@@ -28,7 +28,10 @@
   const TARGET = "watch-tower";
   const out = {};
   const expectEq = (what, got, want) => {
-    if (got !== want) throw new Error(`${what}: got ${got}, want ${want} ${JSON.stringify(out)}`);
+    if (got !== want)
+      throw new Error(
+        `${what}: got ${got}, want ${want} ${JSON.stringify(out)}`
+      );
   };
   const pickNow = () => {
     const r = t.ray("right");
@@ -81,4 +84,4 @@
   out.flatPointers = ed._hub.pointers.filter((p) => p.kind === "flat").length;
   expectEq("flat pointers in the hub", out.flatPointers, 1);
   return out;
-})()
+})();

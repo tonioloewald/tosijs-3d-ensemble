@@ -164,7 +164,9 @@ describe("xrPointers", () => {
     expect(pointers.map((p) => p.id)).toEqual(["left", "right"]);
     for (const p of pointers) {
       // Each pointer's press starts, so each asks once.
-      (p as unknown as { controller: { pull(v: number): void } }).controller.pull(1);
+      (
+        p as unknown as { controller: { pull(v: number): void } }
+      ).controller.pull(1);
       p.endPoll();
     }
     expect(asked).toEqual(["left", "right"]);

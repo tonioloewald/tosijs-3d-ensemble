@@ -11,4 +11,4 @@
   await new Promise((r) => setTimeout(r, 3000));
   ed.select(null);
   return { selection: ed.selection?.id ?? null };
-})()
+})();

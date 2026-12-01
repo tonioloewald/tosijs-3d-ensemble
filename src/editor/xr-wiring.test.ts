@@ -144,9 +144,7 @@ describe("one flat pointer however often pointers attach", () => {
     try {
       ed._attachPointers();
       ed._attachPointers();
-      expect(
-        ed._hub.pointers.filter((p) => p.kind === "flat").length
-      ).toBe(1);
+      expect(ed._hub.pointers.filter((p) => p.kind === "flat").length).toBe(1);
     } finally {
       ed._stopFrames?.();
       ed._unobserve?.();

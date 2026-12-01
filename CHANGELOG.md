@@ -15,6 +15,17 @@ All notable changes to this project are documented here, in
 - **⌘Z typed into a property field undid the scene under it** (board
   #4411). The shortcut stepped aside only for a DOM input; a field drawn in
   the scene is not one. It now asks tosijs-3d's `isTyping`.
+- **In a headset the trigger did nothing to a piece** (board #4411). The XR
+  pointer was written but nothing added it to the editor's pointer hub, while
+  its page said it was wired. The editor now adds a pointer per controller on
+  `<tosi-b3d>`'s `xrenter` and drops them on `xrexit`. A press tosijs-3d has
+  taken for a panel or an open ring stays the UI's and selects nothing behind
+  it. Checked in an emulated Quest 3 (`tests/xr/`, run with tosijs-3d's
+  emulator), not in a real headset.
+- **A flat pointer left behind on every re-mount.** Each mount added a new
+  pointer to the hub without taking out the last, and a scene rebuilt while
+  connected left the old one's window listeners attached. A pointer frozen
+  mid-press would have owned every gesture after it.
 
 ## [0.10.0] — 2026-11-30
 

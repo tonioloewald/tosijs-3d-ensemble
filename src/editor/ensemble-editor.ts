@@ -166,6 +166,9 @@ import {
   basenameOf,
 } from "../runtime/libraries.js";
 import { FlatPointer } from "./input/flat-pointer.js";
+import { xrPointers } from "./input/xr-pointer.js";
+import type { XrControllerLike } from "./input/xr-pointer.js";
+import { padMenuOwns } from "tosijs-3d/hardware-gamepad";
 import { PointerHub } from "./input/pointer.js";
 import { bodyIndex, pickPiece } from "./selection.js";
 import {
@@ -307,6 +310,12 @@ function parseFeaturePath(path: string): FeatureField | null {
 
 /** A sample world to author against. Never saved with the ensemble. */
 export type Backdrop = "none" | "land" | "aquatic";
+
+/** The two calls `_attachXr` makes on a Babylon controller observable. */
+interface XrObservable {
+  add(cb: (controller: XrControllerLike) => void): unknown;
+  remove(observer: unknown): unknown;
+}
 
 interface SceneWithCamera {
   activeCamera?: {
@@ -1404,6 +1413,10 @@ export class EnsembleEditor extends withAttributes({
   private _built: BuiltEnsemble | null = null;
   private _hub = new PointerHub();
   private _pointer: FlatPointer | null = null;
+  /** Takes `_pointer` back out of the hub. */
+  private _unhubPointer: (() => void) | null = null;
+  /** Stops listening for sessions and drops any hands (see `_attachXr`). */
+  private _detachXr: (() => void) | null = null;
   /** Node → piece id, rebuilt with the ensemble. A stale one selects nothing. */
   private _index = new Map<unknown, string>();
   private _tool = "select";
@@ -2058,6 +2071,75 @@ export class EnsembleEditor extends withAttributes({
     this.rebuild();
   }
 
+  /*
+    HANDS ARRIVE WITH A SESSION AND LEAVE WITH IT.
+
+    `<tosi-b3d>` dispatches `xrenter` and `xrexit` around every session. In
+    between, each controller with a hand is a pointer in the hub, added as
+    Babylon reports it (a controller can connect after the session starts)
+    and removed with it. Through 0.10.0 none of this existed, and a headset's
+    trigger did nothing to a piece (see the XR pointer's page).
+
+    A press tosijs-3d has taken for a panel or a ring is the UI's, read per
+    hand from `padMenuOwns`.
+  */
+  private _attachXr(): void {
+    this._detachXr?.();
+    const b3d = this._scene as unknown as HTMLElement & {
+      xrActive?: boolean;
+      xrHelper?: {
+        input?: {
+          controllers: XrControllerLike[];
+          onControllerAddedObservable: XrObservable;
+          onControllerRemovedObservable: XrObservable;
+        };
+      };
+    };
+    if (!b3d) return;
+    const claimedByUi = (hand: "left" | "right") =>
+      padMenuOwns.has(hand === "left" ? "leftTrigger" : "rightTrigger");
+    let endSession: (() => void) | null = null;
+    const enter = () => {
+      endSession?.();
+      const input = b3d.xrHelper?.input;
+      if (!input) return;
+      const hands = new Map<XrControllerLike, () => void>();
+      const add = (controller: XrControllerLike) => {
+        if (hands.has(controller)) return;
+        for (const pointer of xrPointers([controller], claimedByUi)) {
+          const remove = this._hub.add(pointer);
+          hands.set(controller, () => {
+            // A drag in flight with this hand ends now, not on a dead read.
+            if (this._hub.current?.primary === pointer) this._hub.endGesture();
+            remove();
+          });
+        }
+      };
+      const drop = (controller: XrControllerLike) => {
+        hands.get(controller)?.();
+        hands.delete(controller);
+      };
+      for (const controller of input.controllers) add(controller);
+      const added = input.onControllerAddedObservable.add(add);
+      const removed = input.onControllerRemovedObservable.add(drop);
+      endSession = () => {
+        input.onControllerAddedObservable.remove(added);
+        input.onControllerRemovedObservable.remove(removed);
+        for (const controller of [...hands.keys()]) drop(controller);
+        endSession = null;
+      };
+    };
+    const exit = () => endSession?.();
+    b3d.addEventListener("xrenter", enter);
+    b3d.addEventListener("xrexit", exit);
+    if (b3d.xrActive) enter();
+    this._detachXr = () => {
+      b3d.removeEventListener("xrenter", enter);
+      b3d.removeEventListener("xrexit", exit);
+      exit();
+    };
+  }
+
   private _attachPointers(): void {
     const scene = (
       this._scene as unknown as {
@@ -2070,8 +2152,18 @@ export class EnsembleEditor extends withAttributes({
     ).scene;
     const canvas = scene?.getEngine?.()?.getRenderingCanvas?.();
     if (!scene || !canvas) return;
+    /*
+      ONE FLAT POINTER, HOWEVER OFTEN THIS RUNS. It runs on every mount, and
+      a re-adopted scene that rebuilds runs it again while connected. The
+      pointer it replaced stayed in the hub, and undisposed its listeners
+      stayed on the window: an emulated session counted two in the hub. One
+      frozen mid-press would own every gesture after it.
+    */
+    this._unhubPointer?.();
+    this._pointer?.dispose();
     this._pointer = new FlatPointer(canvas, scene as never);
-    this._hub.add(this._pointer);
+    this._unhubPointer = this._hub.add(this._pointer);
+    this._attachXr();
     this._attachShortcuts();
 
     /*
@@ -2171,8 +2263,12 @@ export class EnsembleEditor extends withAttributes({
     this._unobserve = null;
     this._unobserveTime?.();
     this._unobserveTime = null;
+    this._unhubPointer?.();
+    this._unhubPointer = null;
     this._pointer?.dispose();
     this._pointer = null;
+    this._detachXr?.();
+    this._detachXr = null;
     this._detachShortcuts?.();
     this._detachShortcuts = null;
     super.disconnectedCallback?.();

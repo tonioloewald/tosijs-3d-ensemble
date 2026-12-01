@@ -4,10 +4,18 @@
 A WebXR controller adapted to [[pointer|Editor pointers]]. Like the flat pointer this is
 an **adapter**: it knows about controllers so that no tool has to.
 
-Written now, not later, and not stubbed. A stub would compile and let a tool
+Written before any tool, and not stubbed. A stub would compile and let a tool
 quietly assume a mouse — which is exactly the "we'll add VR after" failure this
-project decided to avoid. It is **wired but unverified in a headset**; say so
-rather than implying otherwise.
+project decided to avoid.
+
+⚠️ **Written is not wired.** Through 0.10.0 nothing called `xrPointers`, while
+this page said it was "wired but unverified in a headset": in a session the
+panels answered (they are tosijs-3d's) and the trigger did nothing to a
+piece. Found by pointing an emulated Quest's controller at a piece and pulling
+the trigger (board #4411). The editor now adds a pointer per controller on
+`<tosi-b3d>`'s `xrenter` and drops them on `xrexit`. Checked in an emulated
+headset (tosijs-3d's `bin/xr-emulate.ts`, Meta's `iwer`); **not in a real
+one**.
 
 ## Where each part comes from
 
@@ -22,6 +30,23 @@ The ray comes from `pointer` and the near-grab position from `grip` because they
 are genuinely different poses: aim runs from the knuckles forward, while the
 hand is a few centimetres back and lower. Using one for both is why some apps
 feel like you are grabbing with a stick.
+
+## A press on a panel is the panel's
+
+The flat pointer asks `pointerClaimedByPanel` of each DOM event. A controller
+has no event to ask about, so the question is put to tosijs-3d per press:
+`<tosi-b3d>` decides, each XR frame, whether a hand's trigger is on a panel or
+an open ring, and if it is it withholds that trigger from the game
+(`padMenuOwns`, from `tosijs-3d/hardware-gamepad`). Without the check a press
+on a button would also select whatever was behind the panel.
+
+**The UI is given a frame to claim the press.** A press becomes the editor's
+only after it has been down for one poll with nothing claiming it. Which of
+the two runs first in a frame depends on the order their callbacks were
+registered in. In a headset, `<tosi-b3d>`'s check runs first. In the
+emulator, the editor's runs first. The one-frame wait makes the answer the
+same either way. Once a press is the editor's, it stays the editor's until the
+trigger is let go, so a drag is never handed to a panel halfway through.
 */
 /*{"parent":"Internals","order":3}*/
 import type { EditorPointer, EditorRay, PointerId } from "./pointer.js";
@@ -57,12 +82,24 @@ const positionOf = (node: TransformLike | undefined): Vec3 | null => {
   return p ? [p.x, p.y, p.z] : null;
 };
 
+/**
+ * Whose the trigger's press is. `pending`: down for one poll, unclaimed so
+ * far. `null`: the trigger is up.
+ */
+type Press = "pending" | "ours" | "ui" | null;
+
 export class XrPointer implements EditorPointer {
   readonly kind = "xr" as const;
+  private press: Press = null;
 
+  /**
+   * @param claimedByUi whether the UI holds this hand's trigger now (a press
+   *   on a panel, or an open ring). Omitted, nothing ever claims it.
+   */
   constructor(
     readonly id: Exclude<PointerId, "primary">,
-    private readonly controller: XrControllerLike
+    private readonly controller: XrControllerLike,
+    private readonly claimedByUi: () => boolean = () => false
   ) {}
 
   private component(id: string): number {
@@ -72,7 +109,18 @@ export class XrPointer implements EditorPointer {
   }
 
   get active(): boolean {
-    return this.component(TRIGGER) >= PRESS_THRESHOLD;
+    return this.press === "ours";
+  }
+
+  /** The hub calls this after every poll: the press advances a step. */
+  endPoll(): void {
+    if (this.component(TRIGGER) < PRESS_THRESHOLD) {
+      this.press = null;
+      return;
+    }
+    if (this.press === "ours" || this.press === "ui") return;
+    if (this.claimedByUi()) this.press = "ui";
+    else this.press = this.press === "pending" ? "ours" : "pending";
   }
 
   get secondary(): boolean {
@@ -100,13 +148,18 @@ export class XrPointer implements EditorPointer {
  * hands. The editor adds these to its `PointerHub` when a session starts and
  * drops them when it ends, so tools see hands appear and disappear rather than
  * needing to ask whether XR is running.
+ *
+ * A controller with no hand (a gaze or screen input source) is left out.
  */
-export function xrPointers(controllers: XrControllerLike[]): XrPointer[] {
+export function xrPointers(
+  controllers: XrControllerLike[],
+  claimedByUi: (hand: "left" | "right") => boolean = () => false
+): XrPointer[] {
   return controllers
     .map((controller) => {
       const hand = controller.inputSource?.handedness;
       if (hand !== "left" && hand !== "right") return null;
-      return new XrPointer(hand, controller);
+      return new XrPointer(hand, controller, () => claimedByUi(hand));
     })
     .filter((p): p is XrPointer => p !== null);
 }

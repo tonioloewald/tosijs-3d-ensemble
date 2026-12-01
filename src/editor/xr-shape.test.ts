@@ -17,6 +17,12 @@ import { join } from "node:path";
 
   Same discipline as `tree-shaking.test.ts`. That boundary has held for exactly
   one reason: something fails when it is crossed.
+
+  ⚠️ This closes the TOOL layer's half only. The other half is that a hand
+  reaches the hub at all, and through 0.10.0 none did: the XR pointer was
+  written and never added, so the editor was flat-only in fact while this
+  test passed. `xr-wiring.test.ts` checks that half, and `tests/xr/` drives an
+  emulated headset.
 */
 
 /** Files whose job IS to know about a specific input device. */

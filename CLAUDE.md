@@ -307,6 +307,13 @@ about which claims have been checked:
   working; add a `.pw.ts` instead.
 - **NOT checked:** the headset. The whole reason the chrome is the SVG UI is
   that it should run in one, and nobody has put it in one yet.
+- **Checked in an EMULATED headset only** (`tests/xr/`, run from a tosijs-3d
+  checkout with its `bin/xr-emulate.ts`: Meta's `iwer` in headless Chrome, a
+  fake Quest 3): a controller's trigger selects the piece its ray is on, and a
+  press on an open ring selects nothing behind it. That emulator found the XR
+  pointer had never been wired at all (through 0.10.0), behind a doc comment
+  saying it was. **Written is not wired**: a device adapter needs a check that
+  drives the device, not a test of its shape.
 
 ## Working style that this project's history argues for
 

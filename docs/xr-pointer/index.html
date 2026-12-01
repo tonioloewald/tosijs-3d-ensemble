@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="../doc-system.css?v=b596104c4606" data-tosi-doc-system />
+  <link rel="stylesheet" href="../doc-system.css?v=4d3fef765bf2" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>The XR pointer — tosijs-3d-ensemble</title>
   <meta name="description" content="A WebXR controller adapted to Editor pointers. Like the flat pointer this is an adapter: it knows about controllers so that no tool has to." />
@@ -35,15 +35,22 @@
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=eba609088b77" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=db2f4c67f113" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="xr-pointer.ts">
 <h1 id="the-xr-pointer">The XR pointer</h1>
 <p>A WebXR controller adapted to <a href="/pointer/" class="wikilink">Editor pointers</a>. Like the flat pointer this is
 an <strong>adapter</strong>: it knows about controllers so that no tool has to.</p>
-<p>Written now, not later, and not stubbed. A stub would compile and let a tool
+<p>Written before any tool, and not stubbed. A stub would compile and let a tool
 quietly assume a mouse — which is exactly the &quot;we&#39;ll add VR after&quot; failure this
-project decided to avoid. It is <strong>wired but unverified in a headset</strong>; say so
-rather than implying otherwise.</p>
+project decided to avoid.</p>
+<p>⚠️ <strong>Written is not wired.</strong> Through 0.10.0 nothing called <code>xrPointers</code>, while
+this page said it was &quot;wired but unverified in a headset&quot;: in a session the
+panels answered (they are tosijs-3d&#39;s) and the trigger did nothing to a
+piece. Found by pointing an emulated Quest&#39;s controller at a piece and pulling
+the trigger (board #4411). The editor now adds a pointer per controller on
+<code>&lt;tosi-b3d&gt;</code>&#39;s <code>xrenter</code> and drops them on <code>xrexit</code>. Checked in an emulated
+headset (tosijs-3d&#39;s <code>bin/xr-emulate.ts</code>, Meta&#39;s <code>iwer</code>); <strong>not in a real
+one</strong>.</p>
 <h2 id="where-each-part-comes-from">Where each part comes from</h2>
 <table>
 <thead>
@@ -73,6 +80,20 @@ rather than implying otherwise.</p>
 are genuinely different poses: aim runs from the knuckles forward, while the
 hand is a few centimetres back and lower. Using one for both is why some apps
 feel like you are grabbing with a stick.</p>
+<h2 id="a-press-on-a-panel-is-the-panels">A press on a panel is the panel&#39;s</h2>
+<p>The flat pointer asks <code>pointerClaimedByPanel</code> of each DOM event. A controller
+has no event to ask about, so the question is put to tosijs-3d per press:
+<code>&lt;tosi-b3d&gt;</code> decides, each XR frame, whether a hand&#39;s trigger is on a panel or
+an open ring, and if it is it withholds that trigger from the game
+(<code>padMenuOwns</code>, from <code>tosijs-3d/hardware-gamepad</code>). Without the check a press
+on a button would also select whatever was behind the panel.</p>
+<p><strong>The UI is given a frame to claim the press.</strong> A press becomes the editor&#39;s
+only after it has been down for one poll with nothing claiming it. Which of
+the two runs first in a frame depends on the order their callbacks were
+registered in. In a headset, <code>&lt;tosi-b3d&gt;</code>&#39;s check runs first. In the
+emulator, the editor&#39;s runs first. The one-frame wait makes the answer the
+same either way. Once a press is the editor&#39;s, it stays the editor&#39;s until the
+trigger is let go, so a drag is never handed to a panel halfway through.</p>
 
   </article>
   <nav class="doc-nav" aria-label="Documentation">
@@ -151,6 +172,6 @@ feel like you are grabbing with a stick.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="../hydrate-txtxqhk5.js"></script>
+  <script type="module" src="../hydrate-r8wtj96f.js"></script>
 </body>
 </html>

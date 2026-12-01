@@ -3,6 +3,33 @@
 Newest first. Facts, not analysis — the whys are asked in the quarterly
 pattern review (practices/releasing.md step 10).
 
+## 0.10.0 — 2026-11-30
+
+- Went well: Tier 0 clean on both runs, every lane included; the
+  pre-minor review found six real majors (four in the never-released Time
+  panel, one regression from the 0.9.0 #3495 follow-up, one walker
+  fail-open shipped since 0.8.0) and each fix landed with a test that fails
+  without it. The publish template's upload v7 / download v8 hand-off was
+  checked against tosijs-ui's identical, already-live run instead of being
+  trusted blind.
+- Didn't: the first M2 fix passed its unit test and failed in the browser:
+  the fake said `isStarted: false`, Babylon leaves `_isStarted` undefined.
+  Written back to practices/testing.md.
+- Surprised: time-panel.pw.ts's flake was the measurement, not the speed:
+  `setTimeout` windows against renders 250-600 ms apart. Sampling at the
+  renders reads exactly 60.0 frames/s. The board-served review skill (v10)
+  could only be run from a git-excluded copy in the repo root.
+- Friction: the doc site's in-page runner logs "did not finish within 45s"
+  for pages a lane leaves early (tosijs-ui #3962); it reads like a failure
+  in a green attestation log. release-doctor's new security-entry check
+  asked for an advisory decision, sized from npm's per-version counts.
+- Cycle: Tier 0 -> pre-minor full review -> GO_WITH_FOLLOWUPS (0 blockers,
+  6 majors fixed, 9 cards filed here, 3 elsewhere, 3 practices
+  write-backs) -> sizes -> Tier 0 -> attest 50 + 1 -> publish (the
+  60-minute approval wait timed out with the version staged; approved
+  next day) -> verify_only run: registry tarball matches the attestation,
+  smoke test passed against the registry's copy.
+
 ## 0.9.0 — 2026-10-25
 
 - Went well: cut for Manta (#3486, its dependency check failing on 0.8.1's

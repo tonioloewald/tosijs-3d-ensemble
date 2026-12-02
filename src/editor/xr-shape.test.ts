@@ -21,8 +21,8 @@ import { join } from "node:path";
   ⚠️ This closes the TOOL layer's half only. The other half is that a hand
   reaches the hub at all, and through 0.10.0 none did: the XR pointer was
   written and never added, so the editor was flat-only in fact while this
-  test passed. `xr-wiring.test.ts` checks that half, and `tests/xr/` drives an
-  emulated headset.
+  test passed. `xr-wiring.test.ts` checks that half, and
+  `tests/xr-headset.pw.ts` drives an emulated headset.
 */
 
 /** Files whose job IS to know about a specific input device. */

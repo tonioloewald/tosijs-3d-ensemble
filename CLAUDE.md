@@ -307,10 +307,12 @@ about which claims have been checked:
   working; add a `.pw.ts` instead.
 - **NOT checked:** the headset. The whole reason the chrome is the SVG UI is
   that it should run in one, and nobody has put it in one yet.
-- **Checked in an EMULATED headset only** (`tests/xr/`, run from a tosijs-3d
-  checkout with its `bin/xr-emulate.ts`: Meta's `iwer` in headless Chrome, a
-  fake Quest 3): a controller's trigger selects the piece its ray is on, and a
-  press on an open ring selects nothing behind it. That emulator found the XR
+- **Checked in an EMULATED headset only** (`tests/xr-headset.pw.ts`, in the
+  scene lane and so in the release attestation: tosijs-3d's
+  `tosijs-3d/xr-emulate`, Meta's `iwer` in Chrome, a fake Quest 3): a
+  controller's trigger selects the piece its ray is on, a press on an open
+  ring selects nothing behind it, and a trigger hold on a piece opens its ring
+  and the editor stands down. That emulator found the XR
   pointer had never been wired at all (through 0.10.0), behind a doc comment
   saying it was. **Written is not wired**: a device adapter needs a check that
   drives the device, not a test of its shape.
@@ -324,7 +326,10 @@ failures**. Recorded here because they will recur:
   An attribute being set is not a camera that moved. A strategy name being
   assigned is not a strategy that ran.
 - **A test rig that removes the motion removes the bug.** Pinning a craft to
-  hold it still made a flicker unreproducible three separate times.
+  hold it still made a flicker unreproducible three separate times. The drag
+  tests pinned `worldOrigin` to `[0, 0, 0]` while the editor's is the live
+  body the drag moves; from 0.1.0 a handle drag that paused before letting go
+  committed nothing, and every drag test passed.
 - **Sample THROUGH an interval, not across it.** Two readings either side of a
   pause showed motion that was not there.
 - **A control that does nothing is worse than no control** — it invites trust in
@@ -466,6 +471,17 @@ here, because none of them fails loudly.
   value produced the GLB's baked rotation. If Manta's ensembles were authored
   against that behaviour, their `rot` values were never doing anything, and
   fixing it will MOVE things. Check before assuming a regression.
+
+## A scene test that presses must wait for the doc corpus
+
+The doc site runs every page's tests in hidden iframes on load (about 6 s).
+A `<tosi-b3d>` in one pauses because its document is hidden, and its pause
+panel takes the focus from the page: the editor's canvas blurs and Babylon
+reads that as a release. Our own pointer (DOM events) is unaffected, but
+anything tosijs-3d holds by a press is not: a `meshMenu` ring dropped its
+press on every run. `await window.__docTestResults` before driving one
+(tosijs-3d board #4611). Found the way this file recommends: a full stack
+from inside the call that went wrong, not a theory.
 
 ## Commands
 

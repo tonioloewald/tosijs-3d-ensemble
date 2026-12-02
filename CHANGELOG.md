@@ -7,11 +7,32 @@ All notable changes to this project are documented here, in
 
 ### ⚠️ Breaking
 
-- **Peer `tosijs-3d` is `^0.13.3`** (board #4411). See MIGRATING.md
+- **Peer `tosijs-3d` is `^0.13.4`** (board #4411). See MIGRATING.md
   "Upgrading from 0.10.0".
+
+### Added
+
+- **A press and hold on a piece opens its ring** (tosijs-3d's `meshMenu`;
+  board #4411): Disable or Enable, Duplicate and Delete, the actions its row
+  in the piece list has, on a ring drawn where the press landed. Delete is
+  set apart and gated. By mouse, touch or a headset's trigger; a quick press
+  still selects, a press that moves first still turns the view, and a press
+  on a handle stays the handle's however long it is held. The piece held is
+  selected as the ring opens.
+- **A tool can be told its gesture was taken from it** (`onGesture.cancel`,
+  `PointerHub.cancelGesture`). The editor cancels a gesture once tosijs-3d
+  says the UI took the press (`ringTookPress` flat, `uiHolds(hand)` in a
+  headset): the tool puts back what it moved and commits nothing.
 
 ### Fixed
 
+- **A handle drag that paused before letting go committed nothing**, and
+  left the piece where it was dragged while the document kept the old value
+  (the drag has measured this way since 0.1.0). It measured from the body it was moving, so the
+  running value went back to its start a frame after the pointer stopped.
+  It measures from where the body was at the grab now. The tests had pinned
+  the origin, which removed the bug; `tests/piece-ring.pw.ts` now drags a
+  real handle and checks the document.
 - **⌘Z typed into a property field undid the scene under it** (board
   #4411). The shortcut stepped aside only for a DOM input; a field drawn in
   the scene is not one. It now asks tosijs-3d's `isTyping`.
@@ -20,8 +41,9 @@ All notable changes to this project are documented here, in
   its page said it was wired. The editor now adds a pointer per controller on
   `<tosi-b3d>`'s `xrenter` and drops them on `xrexit`. A press tosijs-3d has
   taken for a panel or an open ring stays the UI's and selects nothing behind
-  it. Checked in an emulated Quest 3 (`tests/xr/`, run with tosijs-3d's
-  emulator), not in a real headset.
+  it. Checked in an emulated Quest 3 (`tests/xr-headset.pw.ts`, with
+  tosijs-3d's `tosijs-3d/xr-emulate`, in the scene lane), not in a real
+  headset.
 - **A flat pointer left behind on every re-mount.** Each mount added a new
   pointer to the hub without taking out the last, and a scene rebuilt while
   connected left the old one's window listeners attached. A pointer frozen

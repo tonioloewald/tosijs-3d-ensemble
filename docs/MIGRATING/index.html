@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="../doc-system.css?v=4d3fef765bf2" data-tosi-doc-system />
+  <link rel="stylesheet" href="../doc-system.css?v=7333e9f28d96" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Migrating manta-recon onto tosijs-3d-ensemble</title>
   <meta name="description" content="Manta-recon is where this format came from — src/prefab.ts and src/prefab-runtime.ts are its ancestors, extracted for the reasons in SPEC.md." />
@@ -35,7 +35,7 @@
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=db2f4c67f113" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=4ac9726eac27" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="MIGRATING.md">
 <h1 id="migrating-manta-recon-onto-tosijs-3d-ensemble">Migrating manta-recon onto <code>tosijs-3d-ensemble</code></h1>
 <p><code>manta-recon</code> is where this format came from — <code>src/prefab.ts</code> and
@@ -424,9 +424,17 @@ keeps several open. Nothing in a document changes.</li>
 </ul>
 <h2 id="upgrading-from-0100">Upgrading from 0.10.0</h2>
 <ul>
-<li><strong>Peer <code>tosijs-3d</code> is <code>^0.13.3</code></strong> (was <code>^0.13.1</code>). The editor asks its
-<code>isTyping</code>, so ⌘Z typed into a field drawn in the scene stays the field&#39;s
-instead of undoing the scene. Nothing in a document changes. tosijs-3d
+<li><strong>Peer <code>tosijs-3d</code> is <code>^0.13.4</code></strong> (was <code>^0.13.1</code>). The editor asks its
+<code>isTyping</code> (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
+field&#39;s instead of undoing the scene, and its <code>ringTookPress</code> and
+<code>uiHolds</code> (0.13.4), so a press a radial menu or a panel took selects
+nothing behind it. Nothing in a document changes.</li>
+<li><strong>A tool&#39;s gesture can now be cancelled half-way</strong> (<code>onGesture.cancel</code>). A
+press and hold on a piece opens its ring after the press has started a
+gesture, and the editor then cancels it instead of ending it: the tool&#39;s
+<code>end</code> is not called. If a tool you registered keeps state between <code>start</code>
+and <code>end</code>, give it a <code>cancel</code> that drops that state and puts back anything
+<code>move</code> changed. The editor gives the camera back either way. tosijs-3d
 0.13.2 changed the biped&#39;s gamepad layout (A attacks, B uses, the D-pad no
 longer zooms); the editor uses no biped, but a game that does should read
 that version&#39;s notes.</li>
@@ -509,6 +517,6 @@ that version&#39;s notes.</li>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="../hydrate-r8wtj96f.js"></script>
+  <script type="module" src="../hydrate-em3wsnwj.js"></script>
 </body>
 </html>

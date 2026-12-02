@@ -85,6 +85,15 @@ interface Drag {
   startAt: Vec3;
   startRot: Euler;
   startScale: Vec3;
+  /**
+   * Where its body stood in WORLD space at the grab: the origin the whole drag
+   * measures from and writes relative to, and where a cancelled drag puts it
+   * back. Read ONCE. Re-read each frame it is the body the drag is moving, so
+   * the drag reads its own movement as the pointer coming back: the running
+   * value decayed to its start a frame after the pointer stopped, and the
+   * release committed nothing while the body stayed where it was dragged.
+   */
+  startWorld: Vec3;
   /** Where the pointer started, in whatever units this grip drags in. */
   startValue: number | Vec3;
   /**
@@ -338,6 +347,7 @@ export function registerTransformTool(hooks: TransformHooks): void {
           startAt: [...piece.at] as Vec3,
           startRot: [...(piece.rot ?? [0, 0, 0])] as Euler,
           startScale,
+          startWorld: [...origin] as Vec3,
           startValue: start,
           secondary: gesture.primary.secondary === true,
           frame,
@@ -352,7 +362,8 @@ export function registerTransformTool(hooks: TransformHooks): void {
         if (!drag) return;
         const ray = gesture.primary.ray();
         if (!ray) return;
-        const origin = hooks.worldOrigin();
+        // The grab's origin, not the body's live one: see `startWorld`.
+        const origin = drag.startWorld;
         const now = measure(drag.grip, origin, ray, (a) => drag!.frame[a]);
         if (now === null) return;
         apply(
@@ -372,6 +383,25 @@ export function registerTransformTool(hooks: TransformHooks): void {
           });
         }
         void ctx;
+      },
+
+      /*
+        THE RING TOOK THE PRESS (a press and hold on a piece opened its
+        menu). Whatever the drag moved goes back, nothing is committed, and
+        nothing is selected: the release belongs to the ring.
+      */
+      cancel(_gesture, _ctx) {
+        const taken = drag;
+        drag = null;
+        if (!taken) return;
+        const body = hooks.bodyOf(taken.pieceId);
+        if (body) {
+          writeTransform(body, {
+            at: taken.startWorld,
+            rot: taken.startRot,
+            scale: taken.startScale,
+          });
+        }
       },
 
       end(gesture, ctx) {

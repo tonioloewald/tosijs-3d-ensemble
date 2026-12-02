@@ -1307,8 +1307,8 @@ panels answered (they are tosijs-3d's) and the trigger did nothing to a
 piece. Found by pointing an emulated Quest's controller at a piece and pulling
 the trigger (board #4411). The editor now adds a pointer per controller on
 `<tosi-b3d>`'s `xrenter` and drops them on `xrexit`. Checked in an emulated
-headset (tosijs-3d's `bin/xr-emulate.ts`, Meta's `iwer`); **not in a real
-one**.
+headset (`tests/xr-headset.pw.ts`, in the scene lane: tosijs-3d's
+`tosijs-3d/xr-emulate`, Meta's `iwer`); **not in a real one**.
 
 ## Where each part comes from
 
@@ -1329,17 +1329,25 @@ feel like you are grabbing with a stick.
 The flat pointer asks `pointerClaimedByPanel` of each DOM event. A controller
 has no event to ask about, so the question is put to tosijs-3d per press:
 `<tosi-b3d>` decides, each XR frame, whether a hand's trigger is on a panel or
-an open ring, and if it is it withholds that trigger from the game
-(`padMenuOwns`, from `tosijs-3d/hardware-gamepad`). Without the check a press
-on a button would also select whatever was behind the panel.
+an open ring, and if it is it withholds that trigger from the game:
+`b3d.uiHolds(hand)` (tosijs-3d 0.13.4; before it the same answer was an
+undocumented Set, `padMenuOwns`). Without the check a press on a button would
+also select whatever was behind the panel.
 
 **The UI is given a frame to claim the press.** A press becomes the editor's
 only after it has been down for one poll with nothing claiming it. Which of
 the two runs first in a frame depends on the order their callbacks were
 registered in. In a headset, `<tosi-b3d>`'s check runs first. In the
 emulator, the editor's runs first. The one-frame wait makes the answer the
-same either way. Once a press is the editor's, it stays the editor's until the
-trigger is let go, so a drag is never handed to a panel halfway through.
+same either way. Once a press is the editor's, this pointer keeps it until
+the trigger is let go: a drag that crosses a panel is not handed to it.
+
+**A hold that opens a ring is the one claim made halfway through.** A press
+and hold on a piece opens its ring (`meshMenu`) after the press is already a
+gesture, and from then `uiHolds` is true for that hand. The pointer stays
+active, since it is still pressed; the editor sees the claim each frame and
+CANCELS the gesture (the hub's `cancelGesture`), so the tool commits nothing
+and the release is the ring's.
 
 Source: /xr-pointer/
 
@@ -2095,9 +2103,17 @@ places:
 
 ## Upgrading from 0.10.0
 
-- **Peer `tosijs-3d` is `^0.13.3`** (was `^0.13.1`). The editor asks its
-  `isTyping`, so ⌘Z typed into a field drawn in the scene stays the field's
-  instead of undoing the scene. Nothing in a document changes. tosijs-3d
+- **Peer `tosijs-3d` is `^0.13.4`** (was `^0.13.1`). The editor asks its
+  `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
+  field's instead of undoing the scene, and its `ringTookPress` and
+  `uiHolds` (0.13.4), so a press a radial menu or a panel took selects
+  nothing behind it. Nothing in a document changes.
+- **A tool's gesture can now be cancelled half-way** (`onGesture.cancel`). A
+  press and hold on a piece opens its ring after the press has started a
+  gesture, and the editor then cancels it instead of ending it: the tool's
+  `end` is not called. If a tool you registered keeps state between `start`
+  and `end`, give it a `cancel` that drops that state and puts back anything
+  `move` changed. The editor gives the camera back either way. tosijs-3d
   0.13.2 changed the biped's gamepad layout (A attacks, B uses, the D-pad no
   longer zooms); the editor uses no biped, but a game that does should read
   that version's notes.
@@ -4404,8 +4420,10 @@ older than its card; when they disagree, the card wins.
 | 67 | **`foldSections` drops a folded section's rows without disposing them**: rows are built (and bound) before folding, so every repaint leaked the folded rows' subscriptions. Worked around by `foldDisposing` (#3262) | [#127](https://github.com/tonioloewald/tosijs-3d/issues/127) |
 | 68 | **`timeScale` does not slow Babylon animation groups**: nothing sets `scene.animationTimeScale`, so in slow motion a rig kept its full tempo (measured 62.9 frames/s at 1, 74.4 at 0.25). **Shipped in 0.11.5**; the workaround (`AnimationTransport` multiplying `speedRatio` by `timeScale`) was dropped on adopting 0.12.0, before it could compound | [#128](https://github.com/tonioloewald/tosijs-3d/issues/128) |
 | 69 | **`b3d-trail` follows only the element it is nested in**, and a plain library piece is a node with no element, so a `trail` feature (board #2796) would do nothing on most pieces. Asked for a `node` property; not adopted until then rather than re-implementing the element around `attachTrail` | [#129](https://github.com/tonioloewald/tosijs-3d/issues/129) |
-| 70 | **A host cannot tell that a radial ring took the press.** The select tool selects on release, so a meshMenu hold let go over a slice would also select what is under it. In a headset `padMenuOwns` answers it per hand, and the editor's XR pointer reads it (asked to make it public). A mouse or touch hold has no equivalent, so meshMenu is not wired yet | [board #4469](https://virta.tosijs.net/?4469) |
-| 71 | **The emulated headset (`bin/xr-emulate.ts`) is not in the package**, so `tests/xr/` runs from a tosijs-3d checkout, outside CI and the attestation. It found the XR pointer had never been wired | [board #4470](https://virta.tosijs.net/?4470) |
+| 70 | ✅ **RESOLVED (tosijs-3d@0.13.4)**: `b3d.ringTookPress` (flat, read during the press), `b3d.uiHolds(hand)` (headset) and `b3d.radialOpen`. The editor cancels a gesture once the UI has the press, and `meshMenu` is wired on placed pieces | [board #4469](https://virta.tosijs.net/?4469) |
+| 71 | ✅ **RESOLVED (tosijs-3d@0.13.4)**: `tosijs-3d/xr-emulate`. The headset check is `tests/xr-headset.pw.ts`, in the scene lane and the release attestation | [board #4470](https://virta.tosijs.net/?4470) |
+| 72 | **A scene paused because it is hidden takes the focus.** A `<tosi-b3d>` in one of the doc browser's hidden test iframes pauses and its pause panel focuses itself; the editor's canvas blurs, Babylon reads that as a release, and a held `meshMenu` ring drops its press. Our scene tests wait for `window.__docTestResults` | [board #4611](https://virta.tosijs.net/?4611) |
+| 73 | **`meshMenu`'s `menu` is not told which mesh was pressed**, so one ring over every piece remembers the piece in its test (run at the press) and reads it in `menu` (run at the hold), which leans on call order | [board #4612](https://virta.tosijs.net/?4612) |
 
 ### Stopgaps we own, and what retires them
 

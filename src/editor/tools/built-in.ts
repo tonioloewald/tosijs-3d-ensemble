@@ -194,6 +194,10 @@ export function registerEditorTools(): void {
         });
         ctx.select(id);
       },
+      // The ring took the press: placing nothing on its release.
+      cancel() {
+        insertStart = null;
+      },
     },
   });
 
@@ -250,6 +254,10 @@ export function registerEditorTools(): void {
         panAnchor = null;
         panNormal = null;
         ctx.captureCamera(false);
+      },
+      cancel() {
+        panAnchor = null;
+        panNormal = null;
       },
     },
   });

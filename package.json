@@ -53,7 +53,7 @@
   },
   "peerDependencies": {
     "tosijs": "^1.10.11",
-    "tosijs-3d": "^0.13.3",
+    "tosijs-3d": "^0.13.4",
     "@babylonjs/core": "^9.0.0"
   },
   "devDependencies": {
@@ -66,9 +66,10 @@
     "@types/bun": "latest",
     "chokidar": "^5.0.0",
     "happy-dom": "^21.0.4",
+    "iwer": "^2.9.2",
     "prettier": "^2.8.8",
     "tosijs": "1.10.11",
-    "tosijs-3d": "0.13.3",
+    "tosijs-3d": "0.13.4",
     "tosijs-ui": "^1.17.8",
     "typescript": "^5.9.3"
   },

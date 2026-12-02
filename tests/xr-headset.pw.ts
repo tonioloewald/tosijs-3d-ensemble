@@ -1,0 +1,166 @@
+import { test, expect } from "@playwright/test";
+import {
+  xrEmulatorScript,
+  XR_EMULATOR_CHROME_ARGS,
+} from "tosijs-3d/xr-emulate";
+import { collectPageErrors, realErrors } from "./page-errors.js";
+
+/*
+  A HEADSET'S TRIGGER SELECTS A PIECE, AND A PRESS THE UI TOOK DOES NOT
+  (board #4411).
+
+  Through 0.10.0 the editor never added a controller to its pointer hub: the
+  right controller's ray lay on a piece, the trigger was pulled, and the
+  selection stayed null, while the XR pointer's page said it was wired. This
+  drives an emulated Quest 3: tosijs-3d's `tosijs-3d/xr-emulate` (0.13.4),
+  Meta's iwer installed before the page loads. An emulated headset is not a
+  headset: a device check is still the last word.
+
+  The target is the watch tower, a solid pillar. A hollow building's
+  bounding-box centre can sit on a line through its openings, so a ray aimed
+  there can miss its walls and find the ground.
+*/
+test.use({ launchOptions: { args: XR_EMULATOR_CHROME_ARGS } });
+
+const TARGET = "watch-tower";
+
+test("in a headset the trigger selects, and a press the UI took does not", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const errors = collectPageErrors(page);
+  await page.addInitScript({ content: await xrEmulatorScript() });
+  await page.goto("/editor/", { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(
+    () =>
+      (
+        window as unknown as { __deep(s: string): { scene?: unknown } | null }
+      ).__deep("tosi-b3d")?.scene != null,
+    undefined,
+    { timeout: 90_000 }
+  );
+
+  const out = await page.evaluate(async (TARGET) => {
+    /* eslint-disable @typescript-eslint/no-explicit-any */
+    const w = window as any;
+    const ed = document.querySelector("tosi-ensemble-editor") as any;
+    await ed.load("/ensembles/outpost.json");
+    // The doc corpus's hidden scenes take the focus while they start (see
+    // piece-ring.pw.ts); let them finish before driving anything.
+    await w.__docTestResults;
+    await new Promise((r) => setTimeout(r, 1500));
+    ed.select(null);
+    ed.setTool("select");
+
+    const t = w.__xrTest;
+    const b = t.b3d();
+    const result: Record<string, unknown> = {};
+    result.entered = await t.enter();
+    const f0 = t.frames();
+    await t.wait(500);
+    // A session that is not ticking makes every later reading a lie.
+    result.ticking = t.frames() > f0;
+
+    const pickNow = () => {
+      const r = t.ray("right");
+      return ed.pick({
+        origin: [r.origin.x, r.origin.y, r.origin.z],
+        direction: [r.direction.x, r.direction.y, r.direction.z],
+      });
+    };
+    await t.hold("right");
+    const up = b.scene.activeCamera.position.clone();
+    up.y += 50;
+    await t.aim("right", up);
+    await t.press("right"); // the first press after entry may be lost
+    const mesh = ed._built.pieces.get(TARGET).element.mesh;
+    mesh.computeWorldMatrix(true);
+    const bb = mesh.getHierarchyBoundingVectors(true);
+    const centre = bb.min.add(bb.max).scale(0.5);
+    const aim = async () => {
+      // Twice: the first turn of a controller lands near, the second on.
+      await t.aim("right", centre);
+      await t.aim("right", centre);
+      return pickNow();
+    };
+
+    // 1. Aimed at the tower, a press selects it.
+    ed.select(null);
+    result.aimedPlain = await aim();
+    await t.press("right", 120);
+    await t.wait(200);
+    result.plain = ed.selection?.id ?? null;
+
+    // 2. With a ring open the press is the UI's: nothing is selected behind it.
+    ed.select(null);
+    const close = b.openRadialMenu({
+      title: "probe",
+      items: ["a", "b", "c"].map((label: string) => ({ label })),
+    });
+    await t.wait(600);
+    result.aimedRing = await aim();
+    await t.press("right", 120);
+    await t.wait(200);
+    result.withRing = ed.selection?.id ?? null;
+    close();
+    await t.wait(600);
+
+    // 3. The ring gone, the same aim and press select again.
+    result.aimedAfter = await aim();
+    await t.press("right", 120);
+    await t.wait(200);
+    result.afterRing = ed.selection?.id ?? null;
+
+    // 4. A HOLD on the tower opens its ring, and the editor stands down: the
+    // press it had begun is cancelled, so letting go is the ring's alone.
+    ed.select(null);
+    const ids = JSON.stringify(ed.ensemble.pieces.map((p: any) => p.id));
+    const at = JSON.stringify(
+      ed.ensemble.pieces.find((p: any) => p.id === TARGET).at
+    );
+    result.aimedHold = await aim();
+    t.trigger("right", 1);
+    await t.wait(900);
+    result.held = {
+      open: b.radialOpen,
+      uiHolds: b.uiHolds("right"),
+      gesture: ed._hub.current != null,
+      selection: ed.selection?.id ?? null,
+    };
+    // Let go in the middle: in a headset, the way out without a pick.
+    t.trigger("right", 0);
+    await t.wait(900);
+    result.released = {
+      open: b.radialOpen,
+      sameIds: JSON.stringify(ed.ensemble.pieces.map((p: any) => p.id)) === ids,
+      sameAt:
+        JSON.stringify(
+          ed.ensemble.pieces.find((p: any) => p.id === TARGET).at
+        ) === at,
+    };
+
+    result.flatPointers = ed._hub.pointers.filter(
+      (p: any) => p.kind === "flat"
+    ).length;
+    return result;
+  }, TARGET);
+
+  expect(out.entered, "the emulated session did not start").toBe(true);
+  expect(out.ticking, "the session is not ticking").toBe(true);
+  for (const k of ["aimedPlain", "aimedRing", "aimedAfter", "aimedHold"])
+    expect(out[k], `${k}: the controller's ray is not on the tower`).toBe(
+      TARGET
+    );
+  expect(out.plain, "a press selects").toBe(TARGET);
+  expect(out.withRing, "a press on an open ring selected behind it").toBe(null);
+  expect(out.afterRing, "a press after the ring closed").toBe(TARGET);
+  expect(out.held).toEqual({
+    open: true,
+    uiHolds: true,
+    gesture: false,
+    selection: TARGET,
+  });
+  expect(out.released).toEqual({ open: false, sameIds: true, sameAt: true });
+  expect(out.flatPointers, "flat pointers in the hub").toBe(1);
+  expect(realErrors(errors)).toEqual([]);
+});

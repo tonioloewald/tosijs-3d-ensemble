@@ -418,10 +418,75 @@ describe("translate", () => {
     expect((body.element as { x: number }).x).toBeCloseTo(3, 6);
   });
 
+  /*
+    THE EDITOR'S ORIGIN IS THE LIVE BODY, and the drag moves the body. Every
+    other test here pins `worldOrigin` to [0,0,0], which is the rig that
+    removed the bug: measured from where the body now is, a drag reads its
+    own movement as the pointer coming back, so the running value decays to
+    where it started a frame after the pointer stops. The body stayed where
+    it was dragged and the release committed NOTHING (measured in a browser:
+    body y 1.75, document y 0). A frame with no pointer movement is every
+    frame of a pause before letting go.
+  */
+  it("measures from where the body was at the grab, not where the drag put it", () => {
+    unregisterTool("select");
+    const live = body.element as { x: number; y: number; z: number };
+    registerTransformTool({
+      nearGrip: () => null,
+      farGrip: () => ({ kind: "translate", axis: "x" }),
+      bodyOf: () => body,
+      worldOrigin: () => [live.x, live.y, live.z],
+      axisDirection: (axis) =>
+        axis === "x" ? [1, 0, 0] : axis === "y" ? [0, 1, 0] : [0, 0, 1],
+      composeRotation: (start) => start,
+    });
+    const c = ctx();
+    tool().onGesture!.start!(gestureWith(rayAtX(0)), c);
+    // Moved, then held still for a few frames before letting go.
+    for (let i = 0; i < 4; i++)
+      tool().onGesture!.move!(gestureWith(rayAtX(3)), c);
+    expect(live.x).toBeCloseTo(3, 6);
+    tool().onGesture!.end!(gestureWith(rayAtX(3)), c);
+    expect(ensemble.pieces[0]!.at).toEqual([3, 0, 0]);
+  });
+
   it("writes no rotation or scale, so a nudge cannot stamp defaults", () => {
     run([rayAtX(0), rayAtX(2)], ctx());
     expect(ensemble.pieces[0]!.rot).toBeUndefined();
     expect(ensemble.pieces[0]!.scale).toBeUndefined();
+  });
+});
+
+/*
+  THE RING TOOK THE PRESS (board #4411): a press and hold on a piece opened
+  its menu half-way through a gesture, maybe one that grabbed a handle. The
+  editor cancels it; the tool must leave nothing behind.
+*/
+describe("a cancelled drag", () => {
+  it("puts the body back, commits nothing and selects nothing", () => {
+    const c = ctx();
+    const live = body.element as { x: number };
+    tool().onGesture!.start!(gestureWith(rayAtX(0)), c);
+    tool().onGesture!.move!(gestureWith(rayAtX(3)), c);
+    expect(live.x).toBeCloseTo(3, 6);
+    tool().onGesture!.cancel!(gestureWith(rayAtX(3)), c);
+    expect(live.x).toBeCloseTo(0, 6);
+    expect(ensemble.pieces[0]!.at).toEqual([0, 0, 0]);
+    expect(editOptions).toEqual([]);
+    expect(selectedId).toBe("rock");
+  });
+
+  it("leaves no drag for the next gesture to finish", () => {
+    const c = ctx();
+    tool().onGesture!.start!(gestureWith(rayAtX(0)), c);
+    tool().onGesture!.move!(gestureWith(rayAtX(3)), c);
+    tool().onGesture!.cancel!(gestureWith(rayAtX(3)), c);
+    // A press that grabbed nothing next: a click, not the old drag's commit.
+    withGrip(null);
+    picked = null;
+    run([rayAtX(5)], c);
+    expect(ensemble.pieces[0]!.at).toEqual([0, 0, 0]);
+    expect(selectedId).toBeNull();
   });
 });
 

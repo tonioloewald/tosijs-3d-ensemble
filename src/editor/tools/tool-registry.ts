@@ -141,6 +141,13 @@ export interface ToolRegistration {
     start?(gesture: Gesture, ctx: ToolContext): void;
     move?(gesture: Gesture, ctx: ToolContext): void;
     end?(gesture: Gesture, ctx: ToolContext): void;
+    /**
+     * The press was taken from the tool mid-gesture: a radial menu opened
+     * under it (a press and hold on a piece), or a panel claimed it. Put back
+     * anything `move` changed, commit nothing, and forget the gesture. The
+     * editor gives the camera back afterwards.
+     */
+    cancel?(gesture: Gesture, ctx: ToolContext): void;
   };
 }
 

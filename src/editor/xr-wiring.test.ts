@@ -1,13 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import { ensembleEditor } from "./ensemble-editor.js";
 import type { XrControllerLike } from "./input/xr-pointer.js";
+import { registerEditorTools } from "./tools/built-in.js";
+import { registerSceneFeatures } from "../runtime/features-scene.js";
 
 /*
   HANDS JOIN THE HUB WITH A SESSION AND LEAVE WITH IT (board #4411).
 
   Through 0.10.0 nothing added a controller to the editor's pointer hub, so a
   headset's trigger did nothing to a piece while the docs said the XR pointer
-  was wired. The emulated-headset check is in the XR pointer's page; this is
+  was wired. The emulated-headset check is `tests/xr-headset.pw.ts`; this is
   the wiring without a browser: `<tosi-b3d>`'s `xrenter` / `xrexit` and
   Babylon's controller observables, faked with their real shapes.
 */
@@ -15,8 +17,17 @@ import type { XrControllerLike } from "./input/xr-pointer.js";
 interface Hub {
   pointers: Array<{ kind: string; id: string }>;
   current: unknown;
+  add(p: unknown): () => void;
+  update(): void;
+  setHandlers(h: Record<string, (g: unknown) => void>): void;
 }
 type Ed = HTMLElement & {
+  ensemble: { name: string; pieces: Array<Record<string, unknown>> };
+  selection: { id: string } | null;
+  _standDownForUi(): void;
+  _attachPieceRing(): void;
+  _detachPieceRing: (() => void) | null;
+  _pickIndex(): Map<unknown, string>;
   _scene: unknown;
   _hub: Hub;
   _attachXr(): void;
@@ -152,5 +163,217 @@ describe("one flat pointer however often pointers attach", () => {
       ed._detachShortcuts?.();
       ed._detachXr?.();
     }
+  });
+});
+
+/*
+  WHOSE A PRESS IS, HALF-WAY THROUGH (tosijs-3d 0.13.4, board #4411).
+
+  A press and hold on a piece opens its ring after the hold, when the press
+  is already the editor's gesture. Each frame the editor asks the scene, and
+  cancels the gesture once the UI has the press: flat by `ringTookPress`, in
+  a headset by `uiHolds(hand)`.
+*/
+describe("a gesture the UI took is cancelled, not ended", () => {
+  const held = (kind: "flat" | "xr", id: string) => ({
+    kind,
+    id,
+    active: true,
+    secondary: false,
+    ray: () => ({ origin: [0, 0, 0], direction: [0, 0, 1] }),
+    grip: () => null,
+  });
+  const setUp = (kind: "flat" | "xr", id: string) => {
+    const ed = ensembleEditor() as unknown as Ed;
+    const b3d = document.createElement("div") as HTMLDivElement & {
+      ringTookPress: boolean;
+      uiHolds(hand: string): boolean;
+    };
+    const holds = new Set<string>();
+    b3d.ringTookPress = false;
+    b3d.uiHolds = (hand) => holds.has(hand);
+    ed._scene = b3d;
+    const seen: string[] = [];
+    ed._hub.setHandlers({
+      onStart: () => seen.push("start"),
+      onEnd: () => seen.push("end"),
+      onCancel: () => seen.push("cancel"),
+    });
+    ed._hub.add(held(kind, id));
+    ed._hub.update();
+    return { ed, b3d, holds, seen };
+  };
+
+  it("flat: once a ring took the press", () => {
+    const { ed, b3d, seen } = setUp("flat", "primary");
+    ed._standDownForUi();
+    expect(seen).toEqual(["start"]);
+    b3d.ringTookPress = true;
+    ed._standDownForUi();
+    expect(seen).toEqual(["start", "cancel"]);
+    expect(ed._hub.current).toBeNull();
+  });
+
+  it("headset: once that hand's trigger is the UI's, and only that hand's", () => {
+    const { ed, b3d, holds, seen } = setUp("xr", "right");
+    // The flat report is not the headset's answer.
+    b3d.ringTookPress = true;
+    holds.add("left");
+    ed._standDownForUi();
+    expect(seen).toEqual(["start"]);
+    holds.add("right");
+    ed._standDownForUi();
+    expect(seen).toEqual(["start", "cancel"]);
+  });
+
+  it("a headset hand is claimed through uiHolds, not tosijs-3d's private Set", () => {
+    const ed = ensembleEditor() as unknown as Ed;
+    const { el } = fakeB3d([hand("right")]);
+    const asked: string[] = [];
+    (el as unknown as { uiHolds(h: string): boolean }).uiHolds = (h) => {
+      asked.push(h);
+      return true;
+    };
+    el.xrActive = true;
+    ed._scene = el;
+    ed._attachXr();
+    const pointer = ed._hub.pointers.find(
+      (p) => p.kind === "xr"
+    ) as unknown as {
+      claimedByUi(): boolean;
+    };
+    expect(pointer.claimedByUi()).toBe(true);
+    expect(asked).toEqual(["right"]);
+  });
+});
+
+/*
+  A PRESS AND HOLD ON A PIECE OPENS ITS RING (tosijs-3d's `meshMenu`): the
+  piece's own actions, the ones its row in the piece list has.
+*/
+describe("the piece ring", () => {
+  type Action = {
+    title?: string;
+    menu?: () => Array<Record<string, unknown>>;
+  };
+  const setUp = () => {
+    // On connect in a page; this editor is never connected.
+    registerEditorTools();
+    registerSceneFeatures();
+    const ed = ensembleEditor() as unknown as Ed;
+    ed.ensemble = {
+      name: "t",
+      pieces: [
+        { id: "rock", mesh: "Rock", at: [0, 0, 0] },
+        { id: "sky", at: [0, 0, 0], features: { skybox: {} } },
+      ],
+    };
+    const meshes = { rock: { parent: null }, sky: { parent: null } };
+    const child = { parent: meshes.rock };
+    ed._pickIndex = () =>
+      new Map<unknown, string>([
+        [meshes.rock, "rock"],
+        [meshes.sky, "sky"],
+      ]);
+    const rings: Array<{ test: (m: unknown) => boolean; action: Action }> = [];
+    let undone = 0;
+    const b3d = document.createElement("div") as HTMLDivElement & {
+      meshMenu(t: (m: unknown) => boolean, a: Action): () => void;
+    };
+    b3d.meshMenu = (test, action) => {
+      rings.push({ test, action });
+      return () => undone++;
+    };
+    ed._scene = b3d;
+    return { ed, rings, meshes, child, undone: () => undone };
+  };
+
+  it("is one ring for every piece, replaced (not stacked) on re-attach", () => {
+    const { ed, rings, undone } = setUp();
+    ed._attachPieceRing();
+    ed._attachPieceRing();
+    expect(rings.length).toBe(2);
+    expect(undone()).toBe(1);
+    ed._detachPieceRing?.();
+    expect(undone()).toBe(2);
+  });
+
+  it("opens on a piece's mesh or its children, not on scenery", () => {
+    const { ed, rings, meshes, child } = setUp();
+    ed._attachPieceRing();
+    const { test } = rings[0]!;
+    expect(test(meshes.rock)).toBe(true);
+    expect(test(child)).toBe(true);
+    expect(test({ parent: null })).toBe(false);
+  });
+
+  it("acts on the piece held: selects it, offers its row's actions, Delete set apart", () => {
+    const { ed, rings, child } = setUp();
+    ed._attachPieceRing();
+    const { test, action } = rings[0]!;
+    test(child);
+    const items = action.menu!();
+    expect(ed.selection?.id).toBe("rock");
+    expect(items.map((i) => i.label)).toEqual([
+      "Disable",
+      "Duplicate",
+      "Delete",
+    ]);
+    const del = items.find((i) => i.label === "Delete")!;
+    expect([del.apart, del.gated, del.disabled]).toEqual([
+      true,
+      true,
+      undefined,
+    ]);
+    // Picking a slice runs the piece's own action.
+    (items.find((i) => i.label === "Duplicate")!.handleSelect as () => void)();
+    expect(ed.ensemble.pieces.map((p) => p.id)).toEqual([
+      "rock",
+      "sky",
+      "rock-2",
+    ]);
+  });
+
+  it("offers nothing for a press a tool grabbed something with (a handle under it)", () => {
+    const { ed, rings, child } = setUp();
+    ed._attachPieceRing();
+    const { test, action } = rings[0]!;
+    ed._hub.add({
+      kind: "flat",
+      id: "primary",
+      active: true,
+      secondary: false,
+      ray: () => ({ origin: [0, 0, 0], direction: [0, 0, 1] }),
+      grip: () => null,
+    });
+    ed._hub.update();
+    (ed as unknown as { select(id: string | null): void }).select(null);
+    // The select tool grabbed a rotate ring: it holds the camera.
+    (ed as unknown as { captureCamera(c: boolean): void }).captureCamera(true);
+    test(child);
+    expect(action.menu!()).toEqual([]);
+    expect(ed.selection).toBeNull();
+    // Let go of the handle, and the next hold is a ring again.
+    (ed as unknown as { captureCamera(c: boolean): void }).captureCamera(false);
+    expect(action.menu!().length).toBe(3);
+  });
+
+  it("greys what a one-per-scene piece cannot do", () => {
+    const { ed, rings, meshes } = setUp();
+    ed._attachPieceRing();
+    const { test, action } = rings[0]!;
+    test(meshes.sky);
+    const items = action.menu!();
+    const disabled = Object.fromEntries(
+      items.map((i) => [i.label, i.disabled === true])
+    );
+    expect(disabled).toEqual({ Disable: false, Duplicate: true, Delete: true });
+  });
+
+  it("a scene without meshMenu (before tosijs-3d 0.13.4) is left alone", () => {
+    const ed = ensembleEditor() as unknown as Ed;
+    ed._scene = document.createElement("div");
+    ed._attachPieceRing();
+    expect(ed._detachPieceRing).toBeNull();
   });
 });

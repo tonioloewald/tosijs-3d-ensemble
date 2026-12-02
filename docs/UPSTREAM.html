@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=4d3fef765bf2" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=7333e9f28d96" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Upstream — what we're waiting on — tosijs-3d-ensemble</title>
   <meta name="description" content="An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=db2f4c67f113" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=4ac9726eac27" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -415,13 +415,23 @@ older than its card; when they disagree, the card wins.</p>
 </tr>
 <tr>
 <td>70</td>
-<td><strong>A host cannot tell that a radial ring took the press.</strong> The select tool selects on release, so a meshMenu hold let go over a slice would also select what is under it. In a headset <code>padMenuOwns</code> answers it per hand, and the editor&#39;s XR pointer reads it (asked to make it public). A mouse or touch hold has no equivalent, so meshMenu is not wired yet</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.13.4">tosijs-3d@0.13.4</a>)</strong>: <code>b3d.ringTookPress</code> (flat, read during the press), <code>b3d.uiHolds(hand)</code> (headset) and <code>b3d.radialOpen</code>. The editor cancels a gesture once the UI has the press, and <code>meshMenu</code> is wired on placed pieces</td>
 <td><a href="https://virta.tosijs.net/?4469">board #4469</a></td>
 </tr>
 <tr>
 <td>71</td>
-<td><strong>The emulated headset (<code>bin/xr-emulate.ts</code>) is not in the package</strong>, so <code>tests/xr/</code> runs from a tosijs-3d checkout, outside CI and the attestation. It found the XR pointer had never been wired</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.13.4">tosijs-3d@0.13.4</a>)</strong>: <code>tosijs-3d/xr-emulate</code>. The headset check is <code>tests/xr-headset.pw.ts</code>, in the scene lane and the release attestation</td>
 <td><a href="https://virta.tosijs.net/?4470">board #4470</a></td>
+</tr>
+<tr>
+<td>72</td>
+<td><strong>A scene paused because it is hidden takes the focus.</strong> A <code>&lt;tosi-b3d&gt;</code> in one of the doc browser&#39;s hidden test iframes pauses and its pause panel focuses itself; the editor&#39;s canvas blurs, Babylon reads that as a release, and a held <code>meshMenu</code> ring drops its press. Our scene tests wait for <code>window.__docTestResults</code></td>
+<td><a href="https://virta.tosijs.net/?4611">board #4611</a></td>
+</tr>
+<tr>
+<td>73</td>
+<td><strong><code>meshMenu</code>&#39;s <code>menu</code> is not told which mesh was pressed</strong>, so one ring over every piece remembers the piece in its test (run at the press) and reads it in <code>menu</code> (run at the hold), which leans on call order</td>
+<td><a href="https://virta.tosijs.net/?4612">board #4612</a></td>
 </tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
@@ -692,6 +702,6 @@ that is why this project&#39;s word is <strong>ensemble</strong>.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-r8wtj96f.js"></script>
+  <script type="module" src="hydrate-em3wsnwj.js"></script>
 </body>
 </html>

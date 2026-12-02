@@ -353,9 +353,17 @@ places:
 
 ## Upgrading from 0.10.0
 
-- **Peer `tosijs-3d` is `^0.13.3`** (was `^0.13.1`). The editor asks its
-  `isTyping`, so ⌘Z typed into a field drawn in the scene stays the field's
-  instead of undoing the scene. Nothing in a document changes. tosijs-3d
+- **Peer `tosijs-3d` is `^0.13.4`** (was `^0.13.1`). The editor asks its
+  `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
+  field's instead of undoing the scene, and its `ringTookPress` and
+  `uiHolds` (0.13.4), so a press a radial menu or a panel took selects
+  nothing behind it. Nothing in a document changes.
+- **A tool's gesture can now be cancelled half-way** (`onGesture.cancel`). A
+  press and hold on a piece opens its ring after the press has started a
+  gesture, and the editor then cancels it instead of ending it: the tool's
+  `end` is not called. If a tool you registered keeps state between `start`
+  and `end`, give it a `cancel` that drops that state and puts back anything
+  `move` changed. The editor gives the camera back either way. tosijs-3d
   0.13.2 changed the biped's gamepad layout (A attacks, B uses, the D-pad no
   longer zooms); the editor uses no biped, but a game that does should read
   that version's notes.

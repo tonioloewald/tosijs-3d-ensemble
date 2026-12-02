@@ -175,6 +175,79 @@ describe("PointerHub", () => {
   });
 });
 
+/*
+  A PRESS THE UI TOOK HALF-WAY THROUGH (board #4411). A press and hold on a
+  piece opens its ring after the hold, when the press is already a gesture
+  here. Cancelling takes it from the tool without the release a tool would
+  act on, and the pointer, still held, must not start a fresh gesture from
+  the same press.
+*/
+describe("cancelling a gesture", () => {
+  const counting = (hub: PointerHub) => {
+    const seen: string[] = [];
+    hub.setHandlers({
+      onStart: () => seen.push("start"),
+      onEnd: () => seen.push("end"),
+      onCancel: () => seen.push("cancel"),
+    });
+    return seen;
+  };
+
+  it("tells the tool it was cancelled, never that it ended", () => {
+    const hub = new PointerHub();
+    const p = new FakePointer("primary", "flat");
+    hub.add(p);
+    const seen = counting(hub);
+    p.active = true;
+    hub.update();
+    hub.cancelGesture();
+    expect(hub.current).toBeNull();
+    p.active = false;
+    hub.update();
+    expect(seen).toEqual(["start", "cancel"]);
+  });
+
+  it("starts nothing from the press it took until that press is let go", () => {
+    const hub = new PointerHub();
+    const p = new FakePointer("primary", "flat");
+    hub.add(p);
+    const seen = counting(hub);
+    p.active = true;
+    hub.update();
+    hub.cancelGesture();
+    for (let i = 0; i < 5; i++) hub.update();
+    expect(seen).toEqual(["start", "cancel"]);
+    p.active = false;
+    hub.update();
+    // A new press is a new gesture.
+    p.active = true;
+    hub.update();
+    expect(seen).toEqual(["start", "cancel", "start"]);
+  });
+
+  it("leaves the other hand free to start a gesture of its own", () => {
+    const hub = new PointerHub();
+    const left = new FakePointer("left");
+    const right = new FakePointer("right");
+    hub.add(left);
+    hub.add(right);
+    counting(hub);
+    right.active = true;
+    hub.update();
+    hub.cancelGesture();
+    left.active = true;
+    hub.update();
+    expect(hub.current?.primary).toBe(left);
+  });
+
+  it("is a no-op with no gesture in flight", () => {
+    const hub = new PointerHub();
+    const seen = counting(hub);
+    hub.cancelGesture();
+    expect(seen).toEqual([]);
+  });
+});
+
 describe("ray maths", () => {
   const ray: EditorRay = { origin: [0, 0, 0], direction: [0, 0, 1] };
 

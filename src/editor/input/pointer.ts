@@ -94,6 +94,11 @@ export interface GestureHandlers {
   onStart?(gesture: Gesture): void;
   onMove?(gesture: Gesture): void;
   onEnd?(gesture: Gesture): void;
+  /**
+   * The gesture was taken away mid-press (the UI claimed the press: a radial
+   * menu opened under it). Put back whatever it moved and commit nothing.
+   */
+  onCancel?(gesture: Gesture): void;
 }
 
 /**
@@ -108,12 +113,15 @@ export class PointerHub {
   private readonly pointers: EditorPointer[] = [];
   private active: Gesture | null = null;
   private handlers: GestureHandlers = {};
+  /** The pointer whose gesture was cancelled: it starts nothing until let go. */
+  private spent: EditorPointer | null = null;
 
   add(pointer: EditorPointer): () => void {
     this.pointers.push(pointer);
     return () => {
       const i = this.pointers.indexOf(pointer);
       if (i >= 0) this.pointers.splice(i, 1);
+      if (this.spent === pointer) this.spent = null;
     };
   }
 
@@ -136,8 +144,10 @@ export class PointerHub {
       this.endPoll();
       return;
     }
+    // A cancelled press is still held: it is not a new one.
+    if (this.spent && !this.spent.active) this.spent = null;
     // First pointer to go active owns the gesture; everyone else is its helper.
-    const starter = this.pointers.find((p) => p.active);
+    const starter = this.pointers.find((p) => p.active && p !== this.spent);
     if (!starter) {
       this.endPoll();
       return;
@@ -163,6 +173,20 @@ export class PointerHub {
     const gesture = this.active;
     this.active = null;
     this.handlers.onEnd?.(gesture);
+  }
+
+  /**
+   * Take the gesture in flight away from its tool: `onCancel`, never `onEnd`,
+   * so it commits nothing. Its pointer starts no new gesture until it is let
+   * go: the press it is still holding belongs to whoever took it. Safe to
+   * call when there is none.
+   */
+  cancelGesture(): void {
+    if (!this.active) return;
+    const gesture = this.active;
+    this.active = null;
+    this.spent = gesture.primary;
+    this.handlers.onCancel?.(gesture);
   }
 }
 

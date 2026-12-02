@@ -168,9 +168,8 @@ import {
 import { FlatPointer } from "./input/flat-pointer.js";
 import { xrPointers } from "./input/xr-pointer.js";
 import type { XrControllerLike } from "./input/xr-pointer.js";
-import { padMenuOwns } from "tosijs-3d/hardware-gamepad";
 import { PointerHub } from "./input/pointer.js";
-import { bodyIndex, pickPiece } from "./selection.js";
+import { bodyIndex, owningPiece, pickPiece } from "./selection.js";
 import {
   defaultOptions,
   getTool,
@@ -241,7 +240,14 @@ import {
   writeSaved,
 } from "./storage.js";
 import type { FeatureSchema, SceneElement } from "../format/registry.js";
-import type { B3dPanel, MenuAction, Panel3d, Table, TableRow } from "tosijs-3d";
+import type {
+  B3dPanel,
+  MenuAction,
+  Panel3d,
+  RadialItem,
+  Table,
+  TableRow,
+} from "tosijs-3d";
 import { BAR_HEIGHT } from "tosijs-3d/system-bar";
 
 /** Where tosijs-3d opens a system panel under its bar (its `UNDER_BAR`). */
@@ -315,6 +321,21 @@ export type Backdrop = "none" | "land" | "aquatic";
 interface XrObservable {
   add(cb: (controller: XrControllerLike) => void): unknown;
   remove(observer: unknown): unknown;
+}
+
+/**
+ * What `<tosi-b3d>` says about whose a press was (tosijs-3d 0.13.4), and the
+ * press and hold on a mesh that opens a ring.
+ */
+interface PressReports {
+  /** A radial menu opened on the latest press, or it landed on one open. */
+  readonly ringTookPress?: boolean;
+  /** In a headset: this hand's trigger is the UI's until it is let go. */
+  uiHolds?(hand: "left" | "right"): boolean;
+  meshMenu?(
+    target: (mesh: unknown) => boolean,
+    action: { title?: string; menu?: () => RadialItem[] }
+  ): () => void;
 }
 
 interface SceneWithCamera {
@@ -1417,6 +1438,9 @@ export class EnsembleEditor extends withAttributes({
   private _unhubPointer: (() => void) | null = null;
   /** Stops listening for sessions and drops any hands (see `_attachXr`). */
   private _detachXr: (() => void) | null = null;
+  private _detachPieceRing: (() => void) | null = null;
+  /** A tool has grabbed something with the press in flight (`captureCamera`). */
+  private _cameraHeld = false;
   /** Node → piece id, rebuilt with the ensemble. A stale one selects nothing. */
   private _index = new Map<unknown, string>();
   private _tool = "select";
@@ -1641,6 +1665,12 @@ export class EnsembleEditor extends withAttributes({
       onStart: (g) => tool?.onGesture?.start?.(g, this._toolContext()),
       onMove: (g) => tool?.onGesture?.move?.(g, this._toolContext()),
       onEnd: (g) => tool?.onGesture?.end?.(g, this._toolContext()),
+      onCancel: (g) => {
+        const ctx = this._toolContext();
+        tool?.onGesture?.cancel?.(g, ctx);
+        // Whatever the tool grabbed, the camera comes back with the press.
+        ctx.captureCamera(false);
+      },
     });
     this._renderChrome();
   }
@@ -1689,6 +1719,20 @@ export class EnsembleEditor extends withAttributes({
   pick(ray: EditorRay): string | null {
     const scene = (this._scene as unknown as { scene?: unknown }).scene;
     if (!scene) return null;
+    return pickPiece(
+      scene as never,
+      this._pickIndex(),
+      ray,
+      (r) =>
+        new Ray(
+          new Vector3(r.origin[0], r.origin[1], r.origin[2]),
+          new Vector3(r.direction[0], r.direction[1], r.direction[2])
+        )
+    );
+  }
+
+  /** Every pickable node, mapped to the top-level piece a hit on it selects. */
+  private _pickIndex(): Map<unknown, string> {
     /*
       Index at PICK time, not at build time.
 
@@ -1716,16 +1760,95 @@ export class EnsembleEditor extends withAttributes({
     */
     for (const [node, id] of this._index)
       this._index.set(node, this._topLevelId(id));
-    return pickPiece(
-      scene as never,
-      this._index,
-      ray,
-      (r) =>
-        new Ray(
-          new Vector3(r.origin[0], r.origin[1], r.origin[2]),
-          new Vector3(r.direction[0], r.direction[1], r.direction[2])
-        )
+    return this._index;
+  }
+
+  /*
+    A PRESS THE UI TOOK IS NOT THE TOOL'S, EVEN HALF-WAY THROUGH.
+
+    A press and hold on a piece opens its ring AFTER the hold, by which time
+    the press is already a gesture here: the select tool selects on release,
+    and a grabbed handle drags as the pointer heads for a slice. So once
+    `<tosi-b3d>` says the ring took the press, the gesture is cancelled: the
+    tool puts back what it moved and selects nothing, and the release is the
+    ring's. Flat, that is `ringTookPress`. In a headset, `uiHolds(hand)`,
+    per hand and decided by tosijs-3d's own read of the trigger, which also
+    covers a hold that opened a ring (0.13.4).
+  */
+  private _standDownForUi(): void {
+    const gesture = this._hub.current;
+    if (!gesture) return;
+    const b3d = this._scene as unknown as PressReports | null;
+    if (!b3d) return;
+    const { primary } = gesture;
+    const taken =
+      primary.kind === "xr"
+        ? b3d.uiHolds?.(primary.id as "left" | "right") === true
+        : b3d.ringTookPress === true;
+    if (taken) this._hub.cancelGesture();
+  }
+
+  /*
+    A PRESS AND HOLD ON A PIECE IS ITS MENU (tosijs-3d's `meshMenu`), by
+    mouse, touch, pad or a headset's trigger: the piece's own actions, the
+    ones its row in the piece list offers, on a ring drawn where the press
+    landed. A quick press still selects, and a press that moves first still
+    turns the view or drags a handle.
+
+    No `tap`: a quick press is left to the select tool, so selecting works
+    the same with or without the ring. The ring does not say which mesh was
+    held, so the test that matched it remembers the piece for `menu`, which
+    runs when the hold opens the ring.
+
+    A PRESS A TOOL HAS GRABBED SOMETHING WITH IS NOT A HOLD. A rotate ring
+    is thin and the piece behind it is what the scene's own pick finds, so a
+    press on the handle counted as a press on a piece: hold it still for the
+    hold time before dragging, as a hand does, and the ring opened and the
+    turn was cancelled (the scene lane's rotate drag, 3 of 3). A tool that
+    grabs captures the camera, so with the camera held `menu` offers
+    nothing, and an empty menu opens no ring.
+  */
+  private _attachPieceRing(): void {
+    this._detachPieceRing?.();
+    this._detachPieceRing = null;
+    const b3d = this._scene as unknown as PressReports | null;
+    if (!b3d?.meshMenu) return;
+    let held: string | null = null;
+    this._detachPieceRing = b3d.meshMenu(
+      (mesh) => {
+        held = owningPiece(this._pickIndex(), mesh as never);
+        return held !== null;
+      },
+      {
+        menu: () => {
+          if (held === null) return [];
+          if (this._hub.current && this._cameraHeld) return [];
+          // The piece you are holding is the one the ring acts on: show it.
+          this.select(held);
+          return this._pieceRing(held);
+        },
+      }
     );
+  }
+
+  /**
+   * A piece's actions as ring slices. One the command would refuse (a sky
+   * cannot be duplicated) is greyed; Delete is set apart and gated, since
+   * picked by accident it loses the piece.
+   */
+  private _pieceRing(id: string): RadialItem[] {
+    const ctx = this._toolContext();
+    const refuses = (name: string) => {
+      const command = registeredCommands().find((c) => c.name === name);
+      return command === undefined || command.enabled?.(ctx) === false;
+    };
+    return this._pieceActions(id).map(({ label, icon, run, command }) => ({
+      label,
+      icon,
+      handleSelect: run,
+      ...(command !== undefined && refuses(command) ? { disabled: true } : {}),
+      ...(command === "delete" ? { apart: true, gated: true } : {}),
+    }));
   }
 
   /**
@@ -1809,6 +1932,7 @@ export class EnsembleEditor extends withAttributes({
       stray second contact must not be allowed to cancel the drag.
     */
     if (this._pointer) this._pointer.exclusive = capture;
+    this._cameraHeld = capture;
     const scene = (this._scene as unknown as { scene?: SceneWithCamera }).scene;
     const camera = scene?.activeCamera;
     if (!camera) return;
@@ -2081,23 +2205,25 @@ export class EnsembleEditor extends withAttributes({
     trigger did nothing to a piece (see the XR pointer's page).
 
     A press tosijs-3d has taken for a panel or a ring is the UI's, read per
-    hand from `padMenuOwns`.
+    hand from `b3d.uiHolds(hand)` (tosijs-3d 0.13.4; before it, the same Set
+    undocumented as `padMenuOwns`).
   */
   private _attachXr(): void {
     this._detachXr?.();
-    const b3d = this._scene as unknown as HTMLElement & {
-      xrActive?: boolean;
-      xrHelper?: {
-        input?: {
-          controllers: XrControllerLike[];
-          onControllerAddedObservable: XrObservable;
-          onControllerRemovedObservable: XrObservable;
+    const b3d = this._scene as unknown as HTMLElement &
+      PressReports & {
+        xrActive?: boolean;
+        xrHelper?: {
+          input?: {
+            controllers: XrControllerLike[];
+            onControllerAddedObservable: XrObservable;
+            onControllerRemovedObservable: XrObservable;
+          };
         };
       };
-    };
     if (!b3d) return;
     const claimedByUi = (hand: "left" | "right") =>
-      padMenuOwns.has(hand === "left" ? "leftTrigger" : "rightTrigger");
+      b3d.uiHolds?.(hand) === true;
     let endSession: (() => void) | null = null;
     const enter = () => {
       endSession?.();
@@ -2164,6 +2290,7 @@ export class EnsembleEditor extends withAttributes({
     this._pointer = new FlatPointer(canvas, scene as never);
     this._unhubPointer = this._hub.add(this._pointer);
     this._attachXr();
+    this._attachPieceRing();
     this._attachShortcuts();
 
     /*
@@ -2204,6 +2331,7 @@ export class EnsembleEditor extends withAttributes({
       this._syncBeacons();
       this._followEffectTool();
       this._syncTime();
+      this._standDownForUi();
       this._hub.update();
       requestAnimationFrame(tick);
     };
@@ -2269,6 +2397,8 @@ export class EnsembleEditor extends withAttributes({
     this._pointer = null;
     this._detachXr?.();
     this._detachXr = null;
+    this._detachPieceRing?.();
+    this._detachPieceRing = null;
     this._detachShortcuts?.();
     this._detachShortcuts = null;
     super.disconnectedCallback?.();
@@ -5703,24 +5833,40 @@ export class EnsembleEditor extends withAttributes({
    * the surprise.
    */
   private _pieceMenu(id: string): MenuAction[] {
+    return this._pieceActions(id).map(({ label, icon, run }) => ({
+      label,
+      icon,
+      handleSelect: run,
+    }));
+  }
+
+  /**
+   * A piece's own actions, for its row's menu and for the ring a press and
+   * hold on it opens. `command` names the registered command an action runs,
+   * so the ring can grey one that would refuse.
+   */
+  private _pieceActions(
+    id: string
+  ): { label: string; icon: string; run: () => void; command?: string }[] {
     const piece = this._ensemble.pieces.find((p) => p.id === id);
     const off = piece?.enabled === false;
     return [
       {
         label: off ? "Enable" : "Disable",
         icon: off ? PIECE_ROW_ICONS.enable : PIECE_ROW_ICONS.disable,
-        handleSelect: () =>
-          this.update(id, { enabled: off ? undefined : false }),
+        run: () => this.update(id, { enabled: off ? undefined : false }),
       },
       {
         label: "Duplicate",
         icon: PIECE_ROW_ICONS.duplicate,
-        handleSelect: () => this._runCommandOn(id, "duplicate"),
+        command: "duplicate",
+        run: () => this._runCommandOn(id, "duplicate"),
       },
       {
         label: "Delete",
         icon: PIECE_ROW_ICONS.delete,
-        handleSelect: () => this._runCommandOn(id, "delete"),
+        command: "delete",
+        run: () => this._runCommandOn(id, "delete"),
       },
     ];
   }

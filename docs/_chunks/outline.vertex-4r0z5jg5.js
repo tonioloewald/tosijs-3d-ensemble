@@ -1,4 +1,0 @@
-import{IP}from"../hydrate-r8wtj96f.js";import"./site-3xq0fj7j.js";import"./site-txac35kq.js";import"./site-be7ffhdm.js";import"./site-t5p10hbk.js";import"./site-233zv1j4.js";export{IP as outlineVertexShader};
-
-//# debugId=1E5EC02C8AD5F24B64756E2164756E21
-//# sourceMappingURL=outline.vertex-4r0z5jg5.js.map

@@ -82,8 +82,12 @@ export default defineConfig({
       8700/8701 (another project's) or spawns one, for nobody to look at.
       And never reuse a server already on the port: a stray one would be
       tested, and attested, instead of a fresh build of this tree.
+      `DEV_CHECKLIST_DIR`: a folder nobody posts to, so a test checklist
+      posted for a person (`tosijs-checklist post`, read from the same
+      per-project store by default) puts no button on the lane's system
+      bars or rings.
     */
-    command: `HALTIJA_DEV=0 SITE_OUT=.test-site PORT=${PORT} bun bin/site.ts`,
+    command: `HALTIJA_DEV=0 SITE_OUT=.test-site DEV_CHECKLIST_DIR=.test-site/no-checklist PORT=${PORT} bun bin/site.ts`,
     url: `https://localhost:${PORT}/`,
     ignoreHTTPSErrors: true,
     reuseExistingServer: false,

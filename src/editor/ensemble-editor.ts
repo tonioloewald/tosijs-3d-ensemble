@@ -196,6 +196,7 @@ import {
   effectPreset,
   isTyping,
   barMenu,
+  registerIcons,
 } from "tosijs-3d";
 import type { EffectRecipe } from "tosijs-3d";
 import { mountEffectTool } from "tosijs-3d/effect-tool";
@@ -716,9 +717,27 @@ export interface HostAction {
 }
 
 /**
+ * The editor's own icons, for what tosijs-3d's set has no glyph for. Names
+ * start with `ensemble` so they cannot replace an icon of the host app's
+ * (`registerIcons` replaces silently, by design). Registered when an editor
+ * connects; `registerEditorIcons` may be called again.
+ */
+export const EDITOR_ICONS = {
+  // Three faders: the property panel. It was `checkSquare`, which tosijs-3d
+  // gives the dev server's test checklist (0.13.2), so a posted list put two
+  // identical buttons side by side on the bar and in the system ring.
+  ensembleProperties:
+    '<svg class="stroked" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="21"></line><line x1="12" y1="3" x2="12" y2="21"></line><line x1="18" y1="3" x2="18" y2="21"></line><line x1="3" y1="15" x2="9" y2="15"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="15" y1="13" x2="21" y2="13"></line></svg>',
+} as const;
+
+export function registerEditorIcons(): void {
+  registerIcons(EDITOR_ICONS);
+}
+
+/**
  * Each chrome panel's system-bar button and title (tosijs-3d system panels,
- * #106/#111). Names, checked against `iconData` by `icon-names.test.ts`: a
- * wrong one draws an empty square and says nothing.
+ * #106/#111). Names are checked by `icon-names.test.ts`: a wrong one draws
+ * an empty square and says nothing.
  */
 export const PANEL_ICONS = {
   tools: "mousePointer",
@@ -726,7 +745,7 @@ export const PANEL_ICONS = {
   pieces: "menu",
   library: "backpack",
   options: "settings",
-  properties: "checkSquare",
+  properties: "ensembleProperties",
   time: "clock",
 } as const;
 
@@ -1681,6 +1700,7 @@ export class EnsembleEditor extends withAttributes({
     // wants hit points registers the combat preset itself.
     registerSceneFeatures({ keepExisting: true });
     registerEditorTools();
+    registerEditorIcons();
     this._registerTransformTool();
     /*
       MOUNT OUT OF SOMEBODY ELSE'S RENDER FRAME.

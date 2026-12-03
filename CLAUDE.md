@@ -306,7 +306,9 @@ about which claims have been checked:
   element attributes and nothing has watched one work. Do not describe them as
   working; add a `.pw.ts` instead.
 - **NOT checked:** the headset. The whole reason the chrome is the SVG UI is
-  that it should run in one, and nobody has put it in one yet.
+  that it should run in one, and nobody has put it in one yet. A test
+  checklist is how it gets checked: the editor's system bar shows the list
+  in a headset (next section).
 - **Checked in an EMULATED headset only** (`tests/xr-headset.pw.ts`, in the
   scene lane and so in the release attestation: tosijs-3d's
   `tosijs-3d/xr-emulate`, Meta's `iwer` in Chrome, a fake Quest 3): a
@@ -323,6 +325,36 @@ about which claims have been checked:
   pointer had never been wired at all (through 0.10.0), behind a doc comment
   saying it was. **Written is not wired**: a device adapter needs a check that
   drives the device, not a test of its shape.
+
+## Hand features and fixes over as a test checklist
+
+A feature or fix the owner will judge goes to them as a **test checklist**
+on the dev site, not as a summary in chat (practices `testing.md`, board
+#4679). Run your own tests and look in a browser first. The list is for
+what only a person can check: a real headset, a phone, and judgement calls
+("is the menu worth the extra click?").
+
+```bash
+bun start                                  # the dev server serves /__checklist
+bunx tosijs-checklist post checks.json     # replaces any list already posted
+bunx tosijs-checklist wait --timeout=3600  # exit 0 all 👍, 1 any 👎, 2 timeout
+bunx tosijs-checklist status               # paste into the card when closing it
+```
+
+- Every page shows an "N checks waiting" badge, and the editor's scene has a
+  ☑ button on its system bar (tosijs-3d 0.13.2), so a list can be answered
+  **in a headset**.
+- One observable thing per item, worded so 👍 means it works, with the page
+  as `url` (`/editor/`) and the actions as `steps`. Build the items from the
+  CHANGELOG lines and card promises. A 👎 is a failing test; a timeout is
+  unverified, not a pass.
+- The store is per project, in the temp folder. The scene lane points at an
+  empty one (`DEV_CHECKLIST_DIR` in `playwright.config.ts`), or a posted
+  list would add a bar button and a system-ring slice to every scene test.
+- ☑ (`checkSquare`) is the checklist's on the bar, so no editor panel may
+  wear it (`icon-names.test.ts`).
+- A list belongs to one change: write it in the session scratchpad, not the
+  repo.
 
 ## Working style that this project's history argues for
 

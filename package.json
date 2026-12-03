@@ -70,7 +70,7 @@
     "prettier": "^2.8.8",
     "tosijs": "1.10.11",
     "tosijs-3d": "0.13.4",
-    "tosijs-ui": "^1.17.8",
+    "tosijs-ui": "^1.20.1",
     "typescript": "^5.9.3"
   },
   "releaseDoctor": {

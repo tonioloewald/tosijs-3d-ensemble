@@ -1,12 +1,14 @@
 import { describe, expect, it } from "bun:test";
-import { iconData } from "tosijs-3d";
+import { iconData, iconExists, isRegisteredIcon } from "tosijs-3d";
 import { registerEditorTools } from "./tools/built-in.js";
 import { registeredCommands, registeredTools } from "./tools/tool-registry.js";
 import {
+  EDITOR_ICONS,
   MENU_ICONS,
   PANEL_ICONS,
   PIECE_ROW_ICONS,
   SCENE_RING_ICONS,
+  registerEditorIcons,
 } from "./ensemble-editor.js";
 
 /*
@@ -20,17 +22,16 @@ import {
   Before: only names stored as literal markup resolved, because every mirrored
   name (`cornerUpLeft` is stored as the string `cornerUpRight0f`) failed to
   parse on the texture path. Now the icon language works, and a name is good if
-  `icon-data` knows it — whether it holds markup or redirects to a variant.
-
-  Upstream exports `iconExists()` for exactly this question, which would be
-  better than reading `iconData` ourselves, but it is not re-exported from the
-  package barrel and the `exports` map does not expose the subpath. Asked for;
-  until then this is the reachable equivalent for plain (unsuffixed) names.
+  tosijs-3d can resolve it: its own artwork, a redirect to a variant, or an
+  icon a consumer registered. `iconExists()` answers exactly that, and is in
+  the barrel now; it also sees the editor's own icons (`EDITOR_ICONS`), which
+  `iconData` never will (registering copies into a separate map).
 */
 
 const KNOWN = iconData as unknown as Record<string, string>;
 
 registerEditorTools();
+registerEditorIcons();
 
 const iconsInUse = (): Array<{ owner: string; icon: string }> => [
   ...registeredTools().map((t) => ({
@@ -76,8 +77,27 @@ describe("icon names", () => {
   it("uses only names icon-data knows", () => {
     const unknown = iconsInUse()
       .filter(({ icon }) => icon !== "")
-      .filter(({ icon }) => !(icon in KNOWN));
+      .filter(({ icon }) => !iconExists(icon));
     expect(unknown).toEqual([]);
+  });
+
+  it("registers its own icons without replacing one of tosijs-3d's", () => {
+    // `registerIcons` replaces an existing name silently, so a name of ours
+    // that upstream later ships would quietly swap its artwork everywhere.
+    for (const name of Object.keys(EDITOR_ICONS)) {
+      expect([name, name in KNOWN]).toEqual([name, false]);
+      expect([name, isRegisteredIcon(name)]).toEqual([name, true]);
+    }
+  });
+
+  it("gives every bar button its own glyph, and none the test checklist's", () => {
+    // tosijs-3d puts the dev server's test checklist on the bar as
+    // `checkSquare` (b3d-checklist, 0.13.2). Properties wore it too, so a
+    // posted list showed two identical buttons side by side, and two
+    // identical slices in the system ring.
+    const icons = Object.values(PANEL_ICONS);
+    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons).not.toContain("checkSquare");
   });
 
   it("can reach a mirrored name, which 0.7.6 fixed", () => {

@@ -18,11 +18,13 @@
       if (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
         document.documentElement.classList.add('darkmode')
       if (p.highContrast) document.documentElement.classList.add('high-contrast')
+      if (p.style && /^[a-z-]+$/.test(p.style))
+        document.documentElement.classList.add('tosi-style-' + p.style)
     } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=9c4fd6d4718c" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=eb39d1ec7273" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Internals — tosijs-3d-ensemble</title>
   <meta name="description" content="Mechanics, kept here so the pages above stay about the thing rather than its plumbing. Most of it is pure — drag maths, a door state machine, snapping" />
@@ -138,6 +140,6 @@ parts you can test without a browser.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-5tm7cv9v.js"></script>
+  <script type="module" src="hydrate-4np1rmbw.js"></script>
 </body>
 </html>

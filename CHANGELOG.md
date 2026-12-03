@@ -66,6 +66,11 @@ All notable changes to this project are documented here, in
   Animate all, greyed while no piece is stopped; Insert's first slot is the
   armed mesh's, greyed until one is placed. Before, these came and went, and
   the piece ring's Duplicate moved with them.
+- **The Properties button on the bar has its own icon**, three faders. It
+  wore `checkSquare`, which tosijs-3d gives the dev server's test
+  checklist, so with a list posted the bar and the system ring showed two
+  identical buttons. The editor registers it (`EDITOR_ICONS`) under an
+  `ensemble`-prefixed name, so it cannot replace one of the host's icons.
 
 ### Fixed
 

@@ -42,13 +42,23 @@ Panels stay open together and keep where you dragged them across edits.
 `hide-chrome` (`hideChrome: true`) takes them and their bar buttons away,
 for a host that shows the scene without the tool.
 
+Two buttons on the system bar are **menus**, as the character builder's
+Animation button is: **Time** and **Ensemble**. Each starts with its
+panel's toggle (ticked while it shows), then the commands the panel is
+reached for, so they are one press from the bar without opening the
+panel. In a headset, squeezing both grips opens the system bar as a ring,
+and each menu is a sub-ring of it. The other panels' buttons show and hide
+them.
+
 ## Time
 
 The **Time** panel runs the world slower or faster and plays the pieces'
 animations, for watching a scenario in slow motion and judging the moving
 parts a rig exists to show. Library animation groups arrive stopped; the
 editor starts them. Nothing here is written to the document. It starts
-closed: its clock button on the system bar opens it.
+closed. Its clock button on the system bar is a menu: Pause or Animate,
+the **Time panel** itself, Speed, Pause at and Sim speed presets, and
+Animate all (the scene ring's choices, as a list).
 
 - **Sim speed** is the scene's `timeScale` (1 real time, 0 stopped). It is
   the editor's only slow-motion control: tosijs-3d 0.13.0 removed the
@@ -63,7 +73,8 @@ closed: its clock button on the system bar opens it.
 - **One piece can be stopped while the rest play**, from its ring (below):
   its clips stand at their first frame, the pose a game shows a library rig
   it never starts (a nested ensemble's, every piece inside it). The panel
-  counts the pieces stopped, and its **Animate all** sets them going again.
+  counts the pieces stopped, and its **Animate all** sets them going again
+  (greyed in the rings and the menu while none is: a ring keeps its slots).
 
 From script: `setTimeScale(n)`, `playAnimations(on?)`,
 `setAnimationSpeed(n)`, `scrubAnimations(t)`, `animatePiece(id, on?)`,
@@ -80,23 +91,31 @@ still turns the view or drags a handle.
 
 - **On a piece:** its own actions, the ones its row in the piece list
   offers: Disable or Enable, Duplicate, **Stop animating** or **Animate**
-  for a piece with clips the editor plays, and Delete, set apart below the
-  rest and gated so it is not picked by accident.
+  for a piece with clips the editor plays (greyed on any other), and
+  Delete, set apart below the rest and gated so it is not picked by
+  accident. The same four slots on every piece, in the same places: a ring
+  is learned by the hand, so what cannot act is greyed, never left out.
 - **On the scene** (the ground, the water, the sky; the select tool only):
   **Insert**, and the Time panel's settings. Insert is the library palette
   as rings (kit, family, mesh, with the utilities as a kit of their own; a
   long level pages through **More**): pick a mesh and it stands where the
   press landed, selected, without leaving the select tool. Its first slice
   is what the insert tool has armed, so another of the same is one slice
-  away; a pick from the ring arms it in turn. Greyed on the sky, where
-  there is nowhere to put a piece. Then Pause or Animate, Speed, Pause at
-  (a point through every clip), Sim speed, and Animate all when a piece is
-  stopped. In a headset the sky cannot open it yet: a press there reports
-  nothing under it (see UPSTREAM.md).
+  away (greyed until something is placed); a pick from the ring arms it
+  in turn. Greyed on the sky, where there is nowhere to put a piece. Then
+  Pause or Animate, Speed, Pause at (a point through every clip), Sim
+  speed, and Animate all (greyed until a piece is stopped). In a headset
+  the sky cannot open it yet: a press there reports nothing under it (see
+  UPSTREAM.md).
 
 ## Opening and saving
 
 The component owns no persistence; its host does, one of two ways:
+
+The **Ensemble** button on the system bar is a menu with the panel's
+commands that need no typing: New, Open file…, Download, and with a store
+Open, Save and History; and the ambient-occlusion preview. Save as is in
+the panel (it needs a name).
 
 - **A store** (`editor.store`, see [the store page](/store/)): the Ensemble
   panel offers Open, Save, Save as and History, and `editor.dirty` says

@@ -18,9 +18,9 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
   the top, clockwise, an item set apart pointing down). The piece ring with
   clips is Disable, Duplicate, Stop animating, Delete (apart): Stop
   animating is to the right. The scene ring is Insert (up), Pause
-  animations, Speed, Pause at, Sim speed, and Animate all when a piece is
-  stopped: six equal slices then, so Animate all is at -60 degrees, and
-  five once none is, so Pause is at 72. The second test goes down the
+  animations, Speed, Pause at, Sim speed, and Animate all (greyed while no
+  piece is stopped: a ring keeps its slots): six equal slices, so Pause is
+  at 60 degrees and Animate all at -60. The second test goes down the
   Insert sub-rings by name, pointing where `radialLayout` puts each one.
 
   ⚠️ Waits for the doc corpus first: see piece-ring.pw.ts and CLAUDE.md.
@@ -300,7 +300,7 @@ test("a hold on a piece stops its clips; a hold on the scene is the Time panel",
 
   // 3. Pause animations, after Insert: every clip stops where it is.
   held = null;
-  const pause = (72 * Math.PI) / 180;
+  const pause = (60 * Math.PI) / 180;
   await holdAndPick(
     page,
     onScene!,
@@ -464,8 +464,13 @@ test("a hold on the ground inserts from the library where it was held", async ({
   await page.waitForTimeout(700);
   expect((await ringLevel(page))?.title).toBe("Scene");
   const levels = await pointDown(page, onScene!, ["Insert", "cube"]);
-  // The Insert level: back, then the utilities (one kit: no kit level).
-  expect(levels[1]!.slice(0, 2)).toEqual(["back", "Utilities"]);
+  // The Insert level: back, the armed slot (greyed: nothing placed yet),
+  // then the utilities (one kit: no kit level).
+  expect(levels[1]!.slice(0, 3)).toEqual([
+    "back",
+    "nothing placed yet",
+    "Utilities",
+  ]);
   await page.mouse.up();
   await page.waitForTimeout(1200);
 

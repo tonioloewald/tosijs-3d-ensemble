@@ -8,7 +8,8 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
 /*
   A HEADSET'S TRIGGER SELECTS A PIECE, AND A PRESS THE UI TOOK DOES NOT
   (board #4411). A trigger hold opens a ring: a piece's on the piece, the
-  scene's on the ground.
+  scene's on the ground. Both grips open the system ring, where a bar menu
+  (the Time button) is a sub-ring.
 
   Through 0.10.0 the editor never added a controller to its pointer hub: the
   right controller's ray lay on a piece, the trigger was pulled, and the
@@ -37,6 +38,25 @@ test("in a headset the trigger selects, and a press the UI took does not", async
       (
         window as unknown as { __deep(s: string): { scene?: unknown } | null }
       ).__deep("tosi-b3d")?.scene != null,
+    undefined,
+    { timeout: 90_000 }
+  );
+
+  /*
+    ENTER VR IS ENABLED ONCE THE SCENE HAS LOADED, and the page's own
+    document (pirate-cove) waits on a 2.5 MB kit from the CDN: 19 s on a
+    slow day, past the emulator's 10 s wait in `enter()`, which then
+    reported no session (and every controller read after it failed).
+  */
+  await page.waitForFunction(
+    () =>
+      (
+        window as unknown as {
+          __deep(s: string): {
+            parts?: { enterVrButton?: HTMLButtonElement };
+          } | null;
+        }
+      ).__deep("tosi-b3d")?.parts?.enterVrButton?.disabled === false,
     undefined,
     { timeout: 90_000 }
   );
@@ -187,6 +207,30 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     await t.wait(300);
     result.groundTap = ed.selection?.id ?? null;
 
+    /*
+      6. SQUEEZING GIVES YOU THE SYSTEM RING (both grips, held still), and
+      the Time button is a bar menu there: a sub-ring with the Time panel's
+      toggle, then the transport. Let go without pointing and it closes.
+    */
+    const grips = (v: number) => {
+      for (const hand of ["left", "right"])
+        w.__xr.controllers[hand].updateButtonValue("squeeze", v);
+    };
+    grips(1);
+    await t.wait(900);
+    {
+      const items = (b._radial?.open?.items ?? []) as any[];
+      const time = items.find((i) => i.label === "Time");
+      result.squeezed = {
+        open: b.radialOpen,
+        hasTime: time != null,
+        time: time?.items ? (time.items() as any[]).map((i) => i.label) : null,
+      };
+    }
+    grips(0);
+    await t.wait(900);
+    result.squeezeReleased = b.radialOpen;
+
     result.flatPointers = ed._hub.pointers.filter(
       (p: any) => p.kind === "flat"
     ).length;
@@ -225,6 +269,19 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     playing: true,
   });
   expect(out.groundTap, "a quick press on the ground").toBe(null);
+  expect(out.squeezed).toEqual({
+    open: true,
+    hasTime: true,
+    time: [
+      "Time panel",
+      "Pause animations",
+      "Speed",
+      "Pause at",
+      "Sim speed",
+      "Animate all",
+    ],
+  });
+  expect(out.squeezeReleased, "letting go without pointing").toBe(false);
   expect(out.flatPointers, "flat pointers in the hub").toBe(1);
   expect(realErrors(errors)).toEqual([]);
 });

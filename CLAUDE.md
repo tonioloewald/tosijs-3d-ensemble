@@ -312,8 +312,12 @@ about which claims have been checked:
   `tosijs-3d/xr-emulate`, Meta's `iwer` in Chrome, a fake Quest 3): a
   controller's trigger selects the piece its ray is on, a press on an open
   ring selects nothing behind it, a trigger hold on a piece opens its ring
-  and the editor stands down, and a trigger hold on the ground opens the
-  scene's ring and its release clears nothing. ⚠️ In a headset a hold is TIME
+  and the editor stands down, a trigger hold on the ground opens the
+  scene's ring and its release clears nothing, and both grips open the
+  system ring with the Time menu as a sub-ring. The test waits for Enter VR
+  to be enabled first: it is disabled until the scene has loaded, and the
+  page's pirate kit took 19 s from the CDN one day, past the emulator's own
+  10 s wait (every controller read after that failed). ⚠️ In a headset a hold is TIME
   alone (tosijs-3d has no screen point to measure a move from), and a press
   on the sky reports no mesh (tosijs-3d board #4637). That emulator found the XR
   pointer had never been wired at all (through 0.10.0), behind a doc comment

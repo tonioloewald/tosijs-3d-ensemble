@@ -25,6 +25,15 @@ All notable changes to this project are documented here, in
   or a sub-ring of presets with the one in force marked. The selection
   survives it; a quick press there still clears it. In a headset the sky
   cannot open it yet (tosijs-3d board #4637); the ground can.
+- **The Time and Ensemble buttons on the system bar are menus**, as the
+  character builder's Animation button is (the owner's ask): each starts
+  with its panel's toggle, then the commands the panel is reached for.
+  Time: Pause or Animate, Speed, Pause at, Sim speed, Animate all (the
+  scene ring's choices). Ensemble: New, Open file…, Download, with a store
+  Open, Save and History, and the AO preview. In a headset, squeezing both
+  grips opens the system bar as a ring and each menu is a sub-ring, so the
+  commands are reached without finding a panel. The other panels' buttons
+  still show and hide them.
 - **Insert from the scene ring**: a press and hold on the ground, a flick
   to Insert, then a kit, a family and a mesh (or a utility: a lamp, a
   terrain), and the piece stands where the press landed, selected, without
@@ -47,6 +56,16 @@ All notable changes to this project are documented here, in
   `PointerHub.cancelGesture`). The editor cancels a gesture once tosijs-3d
   says the UI took the press (`ringTookPress` flat, `uiHolds(hand)` in a
   headset): the tool puts back what it moved and commits nothing.
+
+### Changed
+
+- **A ring keeps its slots** (tosijs-3d's guidelines: a ring is learned by
+  the hand). The piece ring is Disable, Duplicate, Stop animating, Delete
+  on every piece, Stop animating greyed on one with no clips (the piece
+  list's row menu still leaves it out); the scene ring always ends with
+  Animate all, greyed while no piece is stopped; Insert's first slot is the
+  armed mesh's, greyed until one is placed. Before, these came and went, and
+  the piece ring's Duplicate moved with them.
 
 ### Fixed
 

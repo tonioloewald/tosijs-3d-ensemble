@@ -3,6 +3,7 @@ import { iconData } from "tosijs-3d";
 import { registerEditorTools } from "./tools/built-in.js";
 import { registeredCommands, registeredTools } from "./tools/tool-registry.js";
 import {
+  MENU_ICONS,
   PANEL_ICONS,
   PIECE_ROW_ICONS,
   SCENE_RING_ICONS,
@@ -50,6 +51,11 @@ const iconsInUse = (): Array<{ owner: string; icon: string }> => [
   // The system panels' bar buttons.
   ...Object.entries(PANEL_ICONS).map(([name, icon]) => ({
     owner: `panel:${name}`,
+    icon,
+  })),
+  // The bar menus' items (Time, Ensemble).
+  ...Object.entries(MENU_ICONS).map(([name, icon]) => ({
+    owner: `menu:${name}`,
     icon,
   })),
   // The scene ring's slices (a press and hold on the ground).

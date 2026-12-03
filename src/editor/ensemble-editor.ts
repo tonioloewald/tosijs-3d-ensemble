@@ -43,13 +43,23 @@ Panels stay open together and keep where you dragged them across edits.
 `hide-chrome` (`hideChrome: true`) takes them and their bar buttons away,
 for a host that shows the scene without the tool.
 
+Two buttons on the system bar are **menus**, as the character builder's
+Animation button is: **Time** and **Ensemble**. Each starts with its
+panel's toggle (ticked while it shows), then the commands the panel is
+reached for, so they are one press from the bar without opening the
+panel. In a headset, squeezing both grips opens the system bar as a ring,
+and each menu is a sub-ring of it. The other panels' buttons show and hide
+them.
+
 ## Time
 
 The **Time** panel runs the world slower or faster and plays the pieces'
 animations, for watching a scenario in slow motion and judging the moving
 parts a rig exists to show. Library animation groups arrive stopped; the
 editor starts them. Nothing here is written to the document. It starts
-closed: its clock button on the system bar opens it.
+closed. Its clock button on the system bar is a menu: Pause or Animate,
+the **Time panel** itself, Speed, Pause at and Sim speed presets, and
+Animate all (the scene ring's choices, as a list).
 
 - **Sim speed** is the scene's `timeScale` (1 real time, 0 stopped). It is
   the editor's only slow-motion control: tosijs-3d 0.13.0 removed the
@@ -64,7 +74,8 @@ closed: its clock button on the system bar opens it.
 - **One piece can be stopped while the rest play**, from its ring (below):
   its clips stand at their first frame, the pose a game shows a library rig
   it never starts (a nested ensemble's, every piece inside it). The panel
-  counts the pieces stopped, and its **Animate all** sets them going again.
+  counts the pieces stopped, and its **Animate all** sets them going again
+  (greyed in the rings and the menu while none is: a ring keeps its slots).
 
 From script: `setTimeScale(n)`, `playAnimations(on?)`,
 `setAnimationSpeed(n)`, `scrubAnimations(t)`, `animatePiece(id, on?)`,
@@ -81,23 +92,31 @@ still turns the view or drags a handle.
 
 - **On a piece:** its own actions, the ones its row in the piece list
   offers: Disable or Enable, Duplicate, **Stop animating** or **Animate**
-  for a piece with clips the editor plays, and Delete, set apart below the
-  rest and gated so it is not picked by accident.
+  for a piece with clips the editor plays (greyed on any other), and
+  Delete, set apart below the rest and gated so it is not picked by
+  accident. The same four slots on every piece, in the same places: a ring
+  is learned by the hand, so what cannot act is greyed, never left out.
 - **On the scene** (the ground, the water, the sky; the select tool only):
   **Insert**, and the Time panel's settings. Insert is the library palette
   as rings (kit, family, mesh, with the utilities as a kit of their own; a
   long level pages through **More**): pick a mesh and it stands where the
   press landed, selected, without leaving the select tool. Its first slice
   is what the insert tool has armed, so another of the same is one slice
-  away; a pick from the ring arms it in turn. Greyed on the sky, where
-  there is nowhere to put a piece. Then Pause or Animate, Speed, Pause at
-  (a point through every clip), Sim speed, and Animate all when a piece is
-  stopped. In a headset the sky cannot open it yet: a press there reports
-  nothing under it (see UPSTREAM.md).
+  away (greyed until something is placed); a pick from the ring arms it
+  in turn. Greyed on the sky, where there is nowhere to put a piece. Then
+  Pause or Animate, Speed, Pause at (a point through every clip), Sim
+  speed, and Animate all (greyed until a piece is stopped). In a headset
+  the sky cannot open it yet: a press there reports nothing under it (see
+  UPSTREAM.md).
 
 ## Opening and saving
 
 The component owns no persistence; its host does, one of two ways:
+
+The **Ensemble** button on the system bar is a menu with the panel's
+commands that need no typing: New, Open file…, Download, and with a store
+Open, Save and History; and the ambient-occlusion preview. Save as is in
+the panel (it needs a name).
 
 - **A store** (`editor.store`, see [the store page](/store/)): the Ensemble
   panel offers Open, Save, Save as and History, and `editor.dirty` says
@@ -176,6 +195,7 @@ import {
   sceneSchemas,
   effectPreset,
   isTyping,
+  barMenu,
 } from "tosijs-3d";
 import type { EffectRecipe } from "tosijs-3d";
 import { mountEffectTool } from "tosijs-3d/effect-tool";
@@ -279,6 +299,8 @@ import {
 import type { FeatureSchema, SceneElement } from "../format/registry.js";
 import type {
   B3dPanel,
+  BarMenu,
+  BarMenuOption,
   MenuAction,
   Panel3d,
   RadialItem,
@@ -715,6 +737,44 @@ interface PanelSlot {
   title: string;
   /** Start closed: its bar button opens it (the Time panel). */
   closed?: boolean;
+  /**
+   * Its bar button is a MENU (see `_barMenuFor`): this panel's toggle
+   * first, then these, the commands it is reached for.
+   */
+  menu?: () => BarMenuOption[];
+}
+
+/** The icons of the bar menus' own items (`svgIcons` names). */
+export const MENU_ICONS = {
+  /** Show or hide the panel the menu stands for. */
+  panel: "maximize",
+  new: "plus",
+  openFile: "upload",
+  download: "download",
+  openStored: "downloadCloud",
+  save: "uploadCloud",
+} as const;
+
+/**
+ * Ring slices as a bar menu's items, the same choices (a bar menu is a ring
+ * in the system ring, and a list flat).
+ */
+export function barOptions(items: RadialItem[]): BarMenuOption[] {
+  return items.map((item) => {
+    const sub = item.items;
+    return {
+      label: item.label,
+      ...(typeof item.icon === "string" ? { icon: item.icon } : {}),
+      ...(item.disabled ? { disabled: true } : {}),
+      ...(item.checked ? { checked: true } : {}),
+      ...(item.handleSelect ? { handleSelect: item.handleSelect } : {}),
+      ...(sub
+        ? {
+            items: () => barOptions(typeof sub === "function" ? sub() : sub),
+          }
+        : {}),
+    };
+  });
 }
 
 /** Row-id prefix for a feature the document does not have (never a piece id). */
@@ -1381,6 +1441,8 @@ export class EnsembleEditor extends withAttributes({
     // does not stringify it twice a frame (#3394).
     const title = this._isDirty(json) ? "Ensemble •" : "Ensemble";
     if (el && el.title !== title) el.title = title;
+    const menu = this._barMenus.get("file");
+    if (menu && menu.title !== title) menu.title = title;
   }
 
   /** Has the document changed since it was opened from or saved to the store? */
@@ -2003,13 +2065,17 @@ export class EnsembleEditor extends withAttributes({
       const command = registeredCommands().find((c) => c.name === name);
       return command === undefined || command.enabled?.(ctx) === false;
     };
-    return this._pieceActions(id).map(({ label, icon, run, command }) => ({
-      label,
-      icon,
-      handleSelect: run,
-      ...(command !== undefined && refuses(command) ? { disabled: true } : {}),
-      ...(command === "delete" ? { apart: true, gated: true } : {}),
-    }));
+    return this._pieceActions(id).map(
+      ({ label, icon, run, command, inapplicable }) => ({
+        label,
+        icon,
+        handleSelect: run,
+        ...(inapplicable || (command !== undefined && refuses(command))
+          ? { disabled: true }
+          : {}),
+        ...(command === "delete" ? { apart: true, gated: true } : {}),
+      })
+    );
   }
 
   /**
@@ -4594,6 +4660,8 @@ export class EnsembleEditor extends withAttributes({
       // drawing: take them (and their bar buttons) away.
       for (const el of this._systemPanels.values()) el.remove();
       this._systemPanels.clear();
+      for (const el of this._barMenus.values()) el.remove();
+      this._barMenus.clear();
       return;
     }
 
@@ -5080,7 +5148,12 @@ export class EnsembleEditor extends withAttributes({
   private _renderFilePanel(): void {
     this._addPanel(
       "left",
-      { key: "file", icon: PANEL_ICONS.file, title: this._fileTitle() },
+      {
+        key: "file",
+        icon: PANEL_ICONS.file,
+        title: this._fileTitle(),
+        menu: () => this._fileMenu(),
+      },
       panel3d(
         { width: PANEL_WIDTH, padding: 8, gap: 4 },
         // Into the keyboard group — see `_renderChrome`. Ungrouped, this was
@@ -5369,17 +5442,14 @@ export class EnsembleEditor extends withAttributes({
   }
 
   /*
-    THE TIME PANEL AS A RING, for a press and hold on the scene itself (see
-    `_attachRings`). Each slice says what picking it does, as the piece
-    ring's Disable / Enable do; a sub-ring marks the value in force. The
-    presets stay inside the specs' ranges (speed 0 to 4, sim 0 to 8); the
-    panel's sliders are still there for anything between.
+    THE SCENE'S RING, for a press and hold on the scene itself (see
+    `_attachRings`): Insert, at the point the press landed, then the Time
+    panel's choices (`_timeItems`). The presets stay inside the specs'
+    ranges (speed 0 to 4, sim 0 to 8); the panel's sliders are still there
+    for anything between.
   */
   private _sceneRing(drop: Vec3 | null = null): RadialItem[] {
-    const t = this.time;
-    const none = t.animations === 0;
-    const scrubbed = !t.playing && this._transport.position !== null;
-    const items: RadialItem[] = [
+    return [
       // Greyed on the sky: there is nowhere there to put a piece.
       {
         label: "Insert",
@@ -5387,6 +5457,104 @@ export class EnsembleEditor extends withAttributes({
         disabled: drop === null,
         items: () => (drop ? this._insertRing(drop) : []),
       },
+      ...this._timeItems(),
+    ];
+  }
+
+  /**
+   * The Time bar menu: play or pause, the Time panel, then the presets, the
+   * scene ring's choices (`_timeItems`) as a list.
+   */
+  private _timeMenu(): BarMenuOption[] {
+    const [play, speed, at, sim, all] = barOptions(this._timeItems());
+    return [
+      play!,
+      { separator: true },
+      speed!,
+      at!,
+      sim!,
+      { separator: true },
+      all!,
+    ];
+  }
+
+  /**
+   * The Ensemble bar menu: the file panel's commands, those a menu can hold
+   * (Save as needs its name typed, so it stays in the panel). Store items
+   * only with a store; Save greyed until there is a stored document.
+   */
+  private _fileMenu(): BarMenuOption[] {
+    const store: BarMenuOption[] = this._store_
+      ? [
+          { separator: true },
+          {
+            label: "Open",
+            icon: MENU_ICONS.openStored,
+            disabled: this._storeEntries.length === 0,
+            items: () =>
+              this._storeEntries.map((e) => ({
+                label: e.name ?? e.id,
+                checked: e.id === this._storeId,
+                handleSelect: () =>
+                  void this.openFromStore(e.id).catch(() => {}),
+              })),
+          },
+          {
+            label: "Save",
+            icon: MENU_ICONS.save,
+            disabled: !this._storeId,
+            handleSelect: () => void this.saveToStore().catch(() => {}),
+          },
+          {
+            label: "History",
+            disabled: this._storeHistory.length === 0,
+            items: () =>
+              this._storeHistory.map((h) => ({
+                label: `${h.at ?? ""} ${
+                  h.message ?? h.revision.slice(0, 7)
+                }`.trim(),
+                handleSelect: () =>
+                  void this.openRevision(h.revision).catch(() => {}),
+              })),
+          },
+        ]
+      : [];
+    return [
+      {
+        label: "New",
+        icon: MENU_ICONS.new,
+        handleSelect: () => this.newEnsemble(),
+      },
+      {
+        label: "Open file…",
+        icon: MENU_ICONS.openFile,
+        handleSelect: () => this.openFile(),
+      },
+      {
+        label: "Download",
+        icon: MENU_ICONS.download,
+        handleSelect: () => this.saveFile(),
+      },
+      ...store,
+      { separator: true },
+      {
+        label: "Ambient occlusion",
+        checked: this._aoPreview,
+        handleSelect: () => this.setAoPreview(!this._aoPreview),
+      },
+    ];
+  }
+
+  /*
+    THE TIME PANEL'S CHOICES, as slices: the scene ring's (after Insert) and
+    the Time bar menu's. Each says what picking it does; a sub-ring marks
+    the value in force.
+  */
+  private _timeItems(): RadialItem[] {
+    const t = this.time;
+    const none = t.animations === 0;
+    const scrubbed = !t.playing && this._transport.position !== null;
+    const items: RadialItem[] = [
       t.playing
         ? {
             label: "Pause animations",
@@ -5433,12 +5601,16 @@ export class EnsembleEditor extends withAttributes({
           })),
       },
     ];
-    if (t.stopped.length)
-      items.push({
-        label: `Animate all (${t.stopped.length} stopped)`,
-        icon: SCENE_RING_ICONS.all,
-        handleSelect: () => this.animateAllPieces(),
-      });
+    // Always there, greyed while no piece is stopped: a slot that came and
+    // went moved nothing else, but the hand learns where things are.
+    items.push({
+      label: t.stopped.length
+        ? `Animate all (${t.stopped.length} stopped)`
+        : "Animate all",
+      icon: SCENE_RING_ICONS.all,
+      disabled: t.stopped.length === 0,
+      handleSelect: () => this.animateAllPieces(),
+    });
     return items;
   }
 
@@ -5505,6 +5677,8 @@ export class EnsembleEditor extends withAttributes({
         handleSelect: place({ feature: armedFeature }),
       });
     else if (armedEntry) items.push({ ...meshItem(armedEntry), checked: true });
+    // The first slot is the armed one's, greyed until something is armed.
+    else items.push({ label: "nothing placed yet", disabled: true });
 
     const utilities = this._utilities();
     if (utilities.length)
@@ -5629,7 +5803,13 @@ export class EnsembleEditor extends withAttributes({
     const stopped = this._stoppedIds().length;
     this._addPanel(
       "right",
-      { key: "time", icon: PANEL_ICONS.time, title: "Time", closed: true },
+      {
+        key: "time",
+        icon: PANEL_ICONS.time,
+        title: "Time",
+        closed: true,
+        menu: () => this._timeMenu(),
+      },
       panel3d(
         { width: PANEL_WIDTH, padding: 8, gap: 4 },
         ...(schemaWidgets({
@@ -6278,11 +6458,9 @@ export class EnsembleEditor extends withAttributes({
    * the surprise.
    */
   private _pieceMenu(id: string): MenuAction[] {
-    return this._pieceActions(id).map(({ label, icon, run }) => ({
-      label,
-      icon,
-      handleSelect: run,
-    }));
+    return this._pieceActions(id)
+      .filter((action) => !action.inapplicable)
+      .map(({ label, icon, run }) => ({ label, icon, handleSelect: run }));
   }
 
   /**
@@ -6290,9 +6468,14 @@ export class EnsembleEditor extends withAttributes({
    * hold on it opens. `command` names the registered command an action runs,
    * so the ring can grey one that would refuse.
    */
-  private _pieceActions(
-    id: string
-  ): { label: string; icon: string; run: () => void; command?: string }[] {
+  private _pieceActions(id: string): {
+    label: string;
+    icon: string;
+    run: () => void;
+    command?: string;
+    /** Not this piece's to do: greyed in a ring, left out of a list. */
+    inapplicable?: boolean;
+  }[] {
     const piece = this._ensemble.pieces.find((p) => p.id === id);
     const off = piece?.enabled === false;
     return [
@@ -6307,23 +6490,25 @@ export class EnsembleEditor extends withAttributes({
         command: "duplicate",
         run: () => this._runCommandOn(id, "duplicate"),
       },
-      // Only a piece with clips the editor plays: a feature that drives its
-      // own (`ownsAnimations`) plays them as the game will.
-      ...(this._clipsOf(id).length
-        ? [
-            this._stillPieces.has(id)
-              ? {
-                  label: "Animate",
-                  icon: PIECE_ROW_ICONS.animate,
-                  run: () => this.animatePiece(id, true),
-                }
-              : {
-                  label: "Stop animating",
-                  icon: PIECE_ROW_ICONS.still,
-                  run: () => this.animatePiece(id, false),
-                },
-          ]
-        : []),
+      /*
+        Only a piece with clips the editor plays: a feature that drives its
+        own (`ownsAnimations`) plays them as the game will. Kept as a slot
+        for every other piece too, greyed, so a ring is laid out the same
+        on every piece: a ring is learned by the hand (tosijs-3d's
+        guidelines, pass 9).
+      */
+      this._stillPieces.has(id)
+        ? {
+            label: "Animate",
+            icon: PIECE_ROW_ICONS.animate,
+            run: () => this.animatePiece(id, true),
+          }
+        : {
+            label: "Stop animating",
+            icon: PIECE_ROW_ICONS.still,
+            run: () => this.animatePiece(id, false),
+            ...(this._clipsOf(id).length ? {} : { inapplicable: true }),
+          },
       {
         label: "Delete",
         icon: PIECE_ROW_ICONS.delete,
@@ -6878,6 +7063,8 @@ export class EnsembleEditor extends withAttributes({
         title: slot.title,
         exclusive: "off",
         open: !slot.closed,
+        // A panel with a menu is shown from its menu, which has its button.
+        ...(slot.menu ? { barButton: "off" } : {}),
       }) as B3dPanel;
       /*
         Opened or closed (by its button, or by a host's code): stack again,
@@ -6901,6 +7088,7 @@ export class EnsembleEditor extends withAttributes({
       if (el.title !== slot.title) el.title = slot.title;
       if (el.icon !== slot.icon) el.icon = slot.icon;
       el.svg = panel;
+      if (slot.menu) this._barMenuFor(slot, el, slot.menu);
     }
     /*
       Read the height the panel SETTLED on, not one we told it: with
@@ -6917,6 +7105,51 @@ export class EnsembleEditor extends withAttributes({
 
   /** The system panel of each chrome slot, made once (see `_addPanel`). */
   private _systemPanels = new Map<string, B3dPanel>();
+
+  /** The bar menus standing in for a panel's button, by slot (`_barMenuFor`). */
+  private _barMenus = new Map<string, BarMenu>();
+
+  /*
+    A PANEL'S BUTTON CAN BE A MENU (the owner: like the character builder's
+    Animation menu, "the system bar button launches a menu that lets you
+    toggle the view but also gets you to related commands quickly"). First
+    the panel's own toggle, ticked while it shows, then the commands the
+    panel is reached for. Flat it is a list under the bar; in a headset a
+    squeeze opens the system ring and the menu is a sub-ring there, so the
+    commands are reached without finding the panel.
+
+    Only where a panel is mostly reached for its commands (Time, Ensemble):
+    the cost is a click to show the panel flat, so a panel you mostly look
+    at keeps a plain toggle. Made once, in the panel's place on the bar
+    (just before it), with the panel's title, so a dirty mark shows on it.
+  */
+  private _barMenuFor(
+    slot: PanelSlot,
+    panel: B3dPanel,
+    commands: () => BarMenuOption[]
+  ): void {
+    let menu = this._barMenus.get(slot.key);
+    if (!menu) {
+      menu = barMenu({
+        icon: slot.icon,
+        title: slot.title,
+        layout: "list",
+        options: () => [
+          {
+            label: `${slot.title.replace(/ •$/, "")} panel`,
+            icon: MENU_ICONS.panel,
+            checked: panel.isOpen,
+            handleSelect: () => panel.toggle(),
+          },
+          { separator: true },
+          ...commands(),
+        ],
+      });
+      panel.before(menu);
+      this._barMenus.set(slot.key, menu);
+    }
+    if (menu.title !== slot.title) menu.title = slot.title;
+  }
 
   private _stackTop: { left: number; right: number } = { left: 8, right: 8 };
 

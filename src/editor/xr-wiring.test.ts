@@ -314,11 +314,15 @@ describe("the piece ring", () => {
     test(child);
     const items = action.menu!();
     expect(ed.selection?.id).toBe("rock");
+    // Stop animating keeps its slot on a piece without clips, greyed: a
+    // ring is laid out the same on every piece.
     expect(items.map((i) => i.label)).toEqual([
       "Disable",
       "Duplicate",
+      "Stop animating",
       "Delete",
     ]);
+    expect(items[2]!.disabled).toBe(true);
     const del = items.find((i) => i.label === "Delete")!;
     expect([del.apart, del.gated, del.disabled]).toEqual([
       true,
@@ -355,7 +359,7 @@ describe("the piece ring", () => {
     expect(ed.selection).toBeNull();
     // Let go of the handle, and the next hold is a ring again.
     (ed as unknown as { captureCamera(c: boolean): void }).captureCamera(false);
-    expect(action.menu!().length).toBe(3);
+    expect(action.menu!().length).toBe(4);
   });
 
   it("greys what a one-per-scene piece cannot do", () => {
@@ -367,7 +371,12 @@ describe("the piece ring", () => {
     const disabled = Object.fromEntries(
       items.map((i) => [i.label, i.disabled === true])
     );
-    expect(disabled).toEqual({ Disable: false, Duplicate: true, Delete: true });
+    expect(disabled).toEqual({
+      Disable: false,
+      Duplicate: true,
+      "Stop animating": true,
+      Delete: true,
+    });
   });
 
   it("a scene without meshMenu (before tosijs-3d 0.13.4) is left alone", () => {
@@ -454,14 +463,17 @@ describe("the scene ring", () => {
       "Speed",
       "Pause at",
       "Sim speed",
+      "Animate all",
     ]);
-    // No press in flight here, so nowhere to insert at either.
+    // No press in flight here, so nowhere to insert at either; nothing
+    // stopped, so Animate all is greyed (but there: a ring keeps its slots).
     expect(items.map((i) => i.disabled === true)).toEqual([
       true,
       true,
       true,
       true,
       false,
+      true,
     ]);
     const sim = slice(items, "Sim speed").items!();
     expect(labels(sim)).toEqual(["Stop", "¼×", "½×", "1×", "2×", "4×"]);
@@ -479,7 +491,9 @@ describe("the scene ring", () => {
     const { ed, scene } = setUp(true);
     let items = scene.action.menu!();
     expect(
-      items.filter((i) => i.label !== "Insert").every((i) => !i.disabled)
+      items
+        .filter((i) => !["Insert", "Animate all"].includes(i.label))
+        .every((i) => !i.disabled)
     ).toBe(true);
     slice(items, "Pause animations").handleSelect!();
     expect(ed.time.playing).toBe(false);
@@ -505,7 +519,7 @@ describe("the scene ring", () => {
     ed.setTool("pan");
     expect(scene.action.menu!()).toEqual([]);
     ed.setTool("select");
-    expect(scene.action.menu!().length).toBe(5);
+    expect(scene.action.menu!().length).toBe(6);
     ed._hub.add({
       kind: "flat",
       id: "primary",
@@ -521,7 +535,7 @@ describe("the scene ring", () => {
     ui.right = true;
     expect(scene.action.menu!()).toEqual([]);
     ui.right = false;
-    expect(scene.action.menu!().length).toBe(5);
+    expect(scene.action.menu!().length).toBe(6);
   });
 
   it("a piece with clips can be stopped from its ring, and the scene ring sets it going", () => {
@@ -539,10 +553,17 @@ describe("the scene ring", () => {
     piece.test(rock);
     expect(labels(piece.action.menu!())).toContain("Animate");
     const all = scene.action.menu!().at(-1)!;
-    expect(all.label).toBe("Animate all (1 stopped)");
+    expect([all.label, all.disabled]).toEqual([
+      "Animate all (1 stopped)",
+      false,
+    ]);
     all.handleSelect!();
     expect(ed.time.stopped).toEqual([]);
-    expect(scene.action.menu!().length).toBe(5);
+    expect(scene.action.menu!().at(-1)!).toMatchObject({
+      label: "Animate all",
+      disabled: true,
+    });
+    expect(scene.action.menu!().length).toBe(6);
   });
 
   describe("Insert", () => {
@@ -601,7 +622,14 @@ describe("the scene ring", () => {
       const level = insert.items!();
       // The utilities, then one kit's families (one kit: no kit level), a
       // family of one as its mesh.
-      expect(labels(level)).toEqual(["Utilities", "rock big", "tree"]);
+      expect(labels(level)).toEqual([
+        "nothing placed yet",
+        "Utilities",
+        "rock big",
+        "tree",
+      ]);
+      // The armed one's slot, greyed until something is armed.
+      expect(level[0]!.disabled).toBe(true);
       const trees = slice(level, "tree").items!();
       // Without the family's prefix.
       expect(labels(trees)).toEqual(["oak", "pine"]);
@@ -632,7 +660,12 @@ describe("the scene ring", () => {
       const { ed, scene } = setUpInsert(kit("sample", ["rock-a", "rock-b"]));
       pressAt(ed, [0, 0, 0]);
       const level = slice(scene.action.menu!(), "Insert").items!();
-      expect(labels(level)).toEqual(["Utilities", "a", "b"]);
+      expect(labels(level)).toEqual([
+        "nothing placed yet",
+        "Utilities",
+        "a",
+        "b",
+      ]);
       // Thirteen utilities: paged, a lamp on the first page.
       const utilities = slice(level, "Utilities").items!();
       expect(utilities.at(-1)!.label).toMatch(/^More/);
@@ -659,22 +692,28 @@ describe("the scene ring", () => {
       ];
       pressAt(ed, [0, 0, 0]);
       const level = slice(scene.action.menu!(), "Insert").items!();
-      expect(labels(level)).toEqual(["Utilities", "sample", "alpha"]);
+      expect(labels(level)).toEqual([
+        "nothing placed yet",
+        "Utilities",
+        "sample",
+        "alpha",
+      ]);
     });
 
     it("pages a level too long for a ring", () => {
       const meshes = Array.from({ length: 20 }, (_, i) => `crate-${i}`);
       const { ed, scene } = setUpInsert(kit("sample", meshes));
       pressAt(ed, [0, 0, 0]);
-      // Utilities and one family of 20: the family is the level, paged.
+      // The armed slot, Utilities and one family of 20: the family is the
+      // level, paged.
       const level = slice(scene.action.menu!(), "Insert").items!();
       expect(level.length).toBe(7);
-      expect(level.at(-1)!.label).toBe("More (15)");
+      expect(level.at(-1)!.label).toBe("More (16)");
       const more = level.at(-1)!.items!();
-      expect(labels(more).slice(0, 6)).toEqual(["5", "6", "7", "8", "9", "10"]);
-      expect(more.at(-1)!.label).toBe("More (9)");
+      expect(labels(more).slice(0, 6)).toEqual(["4", "5", "6", "7", "8", "9"]);
+      expect(more.at(-1)!.label).toBe("More (10)");
       const last = more.at(-1)!.items!().at(-1)!.items!();
-      expect(labels(last)).toEqual(["17", "18", "19"]);
+      expect(labels(last)).toEqual(["16", "17", "18", "19"]);
     });
   });
 });

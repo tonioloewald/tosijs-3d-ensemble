@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=06be992124e2" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=9c4fd6d4718c" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Upstream — what we're waiting on — tosijs-3d-ensemble</title>
   <meta name="description" content="An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=10ec3cc2424a" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=ce9747e09c27" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -443,6 +443,26 @@ older than its card; when they disagree, the card wins.</p>
 <td><strong><code>holdMenu</code> / <code>setDpad</code> never fire in a headset</strong>: the radial host acts on a held button only while no session runs (read in 0.13.4&#39;s <code>radial-host.js</code>, not yet driven), so a tool ring on a controller button, as #4411 suggested, cannot open where it is most wanted. A bar menu reaches a headset through the system ring instead (not wired: the owner&#39;s call)</td>
 <td><a href="https://virta.tosijs.net/?4661">board #4661</a></td>
 </tr>
+<tr>
+<td>76</td>
+<td><strong>In a headset the editor&#39;s panels collapse into one overlapping pile on the left</strong>, drawn in a different order in each eye: the right column (<code>screenAnchor</code> right) seats left, and a column&#39;s pixel tops become angles that overlap. Measured in the emulator with every panel open; the owner&#39;s layout ask (the flat layout spread round the view with a safe margin) is on the card</td>
+<td><a href="https://virta.tosijs.net/?4671">board #4671</a></td>
+</tr>
+<tr>
+<td>77</td>
+<td><strong>A moved panel forgets its place on a reload</strong>: the spot is kept per element for the session only. The owner wants it remembered (holding its button already brings it home); a panel shown from a bar menu has no button to hold</td>
+<td><a href="https://virta.tosijs.net/?4672">board #4672</a></td>
+</tr>
+<tr>
+<td>78</td>
+<td><strong>Every system bar button is a panel&#39;s</strong>, so the tools cannot be buttons on the bar that stay lit while current (the owner&#39;s ask: Select, Insert, Pan on the bar, and as slices of the system ring). The Tools panel stays until there is one</td>
+<td><a href="https://virta.tosijs.net/?4673">board #4673</a></td>
+</tr>
+<tr>
+<td>79</td>
+<td><strong>The UI guidelines say nothing yet about an authoring tool</strong>: modal tools, a panel&#39;s button as a menu, remembered panel places, a hold on empty space. Proposed text, from this editor, for the owner to accept</td>
+<td><a href="https://virta.tosijs.net/?4674">board #4674</a></td>
+</tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
 <p>Each of these is local complexity we carry <strong>because</strong> of a row above. When the
@@ -712,6 +732,6 @@ that is why this project&#39;s word is <strong>ensemble</strong>.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-m67rr19e.js"></script>
+  <script type="module" src="hydrate-5tm7cv9v.js"></script>
 </body>
 </html>

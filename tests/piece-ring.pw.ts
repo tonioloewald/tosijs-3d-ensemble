@@ -155,9 +155,10 @@ test("a hold on a piece opens its ring; the slice acts and the release selects n
   // The piece held is the one the ring acts on, and it shows.
   expect(held.selection).toBe(TARGET);
 
-  // Duplicate is the upper-right slice (Disable, Duplicate; Delete below).
+  // Duplicate is straight up (Disable left, Stop animating right, greyed
+  // on a tower with no clips, and Delete set apart below).
   for (let i = 1; i <= 12; i++) {
-    await page.mouse.move(at!.x + i * 11, at!.y - i * 7);
+    await page.mouse.move(at!.x, at!.y - i * 11);
     await page.waitForTimeout(30);
   }
   await page.waitForTimeout(200);

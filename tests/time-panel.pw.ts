@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { collectPageErrors, realErrors } from "./page-errors.js";
-import { allPanelTexts } from "./panel-locate.js";
+import { allPanelTexts, locate } from "./panel-locate.js";
 
 /*
   THE TIME PANEL (#3355): sim speed and the animation transport.
@@ -131,20 +131,49 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
   const full = await advance(1500);
   expect(full.frames, "the rig never moved").toBeGreaterThan(10);
 
-  // Closed at first; its button on the system bar opens it, and it says
-  // what there is to play.
+  /*
+    Closed at first. Its button on the system bar is a MENU (the character
+    builder's pattern): the Time panel's toggle, then the transport. Pressed,
+    then "Time panel" in the list, it opens and says what there is to play.
+  */
   const button = await page.evaluate(() => {
     const ed = document.querySelector("tosi-ensemble-editor") as unknown as {
       _systemPanels: Map<string, Element & { isOpen: boolean }>;
+      _barMenus: Map<string, Element>;
       _scene: { _systemButtonOf: Map<Element, Element> };
     };
     const panel = ed._systemPanels.get("time")!;
-    const r = ed._scene._systemButtonOf.get(panel)!.getBoundingClientRect();
-    return { open: panel.isOpen, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    const menu = ed._barMenus.get("time")!;
+    const r = ed._scene._systemButtonOf.get(menu)!.getBoundingClientRect();
+    return {
+      open: panel.isOpen,
+      // The panel's own button is off the bar (hidden): the menu has its place.
+      ownButton:
+        (ed._scene._systemButtonOf.get(panel) as HTMLElement | undefined)
+          ?.hidden === false,
+      x: r.x + r.width / 2,
+      y: r.y + r.height / 2,
+    };
   });
   expect(button.open).toBe(false);
+  expect(button.ownButton, "the Time panel still has a button").toBe(false);
   await page.mouse.click(button.x, button.y);
   await page.waitForTimeout(500);
+  const toggle = await locate(page, "Time panel");
+  expect(toggle, "the Time menu has no Time panel row").not.toBeNull();
+  await page.mouse.click(toggle!.x + toggle!.w / 2, toggle!.y + toggle!.h / 2);
+  await page.waitForTimeout(500);
+  expect(
+    await page.evaluate(
+      () =>
+        (
+          document.querySelector("tosi-ensemble-editor") as unknown as {
+            _systemPanels: Map<string, { isOpen: boolean }>;
+          }
+        )._systemPanels.get("time")!.isOpen
+    ),
+    "the menu's Time panel row did not open it"
+  ).toBe(true);
   const texts = await allPanelTexts(page);
   expect(
     texts.some((t) => /^Animations \(\d+\)/.test(t)),

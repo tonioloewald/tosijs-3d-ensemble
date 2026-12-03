@@ -103,6 +103,13 @@ const locateOnce = (
       const ed = document.querySelector("tosi-ensemble-editor") as Element & {
         shadowRoot: ShadowRoot;
       };
+      /*
+        A match in a panel that is not on screen (closed, or a bar menu's
+        list) does not stop the search: the Ensemble menu offers "Ambient
+        occlusion" too, comes first, and is closed, and it hid the panel's
+        toggle from every test that looked for it.
+      */
+      let unmapped = false;
       for (const p of Array.from(
         ed.shadowRoot.querySelectorAll("tosi-b3d-panel")
       ) as Array<
@@ -156,7 +163,10 @@ const locateOnce = (
         );
         const box = p.clientRect();
         // Found, but not mapped (the panel is closed, or in a headset).
-        if (!at || !end || !box) return "unmapped" as const;
+        if (!at || !end || !box) {
+          unmapped = true;
+          continue;
+        }
         return {
           x: at.x,
           y: at.y,
@@ -170,7 +180,7 @@ const locateOnce = (
           offCentre: local.y + local.h / 2 - vbH / 2,
         };
       }
-      return null;
+      return unmapped ? ("unmapped" as const) : null;
     },
     { match, how, tag, inPanel }
   );

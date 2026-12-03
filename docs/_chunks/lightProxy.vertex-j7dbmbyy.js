@@ -1,0 +1,4 @@
+import{EO}from"../hydrate-m67rr19e.js";import"./site-5fxhqekr.js";export{EO as lightProxyVertexShader};
+
+//# debugId=D637EB2B1DE816AA64756E2164756E21
+//# sourceMappingURL=lightProxy.vertex-j7dbmbyy.js.map

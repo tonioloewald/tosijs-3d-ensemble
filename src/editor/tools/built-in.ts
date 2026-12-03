@@ -28,7 +28,11 @@ export const isSingle = (piece: {
   );
 import { snapVec3 } from "../handles.js";
 import type { Vec3 } from "../../format/types.js";
-import { registerCommand, registerTool } from "./tool-registry.js";
+import {
+  registerCommand,
+  registerTool,
+  type ToolContext,
+} from "./tool-registry.js";
 
 let registered = false;
 
@@ -70,6 +74,77 @@ function planePoint(
     ray.origin[1] + ray.direction[1] * t,
     ray.origin[2] + ray.direction[2] * t,
   ];
+}
+
+/** What `insertAt` places: a library mesh, or a feature (sun, terrain, …). */
+export interface InsertWhat {
+  mesh?: string;
+  /** The mesh's library, written only when the ensemble declares several. */
+  library?: string;
+  feature?: string;
+}
+
+/**
+ * Place a mesh or a feature at `point` (snapped to the grid), select it, and
+ * return its id; null when there is nothing to place. The insert tool's
+ * click and the scene ring's Insert both come here, so a piece placed either
+ * way is written the same.
+ */
+export function insertAt(
+  ctx: Pick<ToolContext, "ensemble" | "edit" | "select" | "options">,
+  point: Vec3,
+  { mesh, library, feature }: InsertWhat
+): string | null {
+  if (!mesh && !feature) return null;
+  const step = Number(ctx.options.gridSnap ?? 0);
+  const at = snapVec3(point, step);
+  const id = uniqueId(
+    slugify(feature ?? mesh!),
+    ctx.ensemble.pieces.map((p) => p.id)
+  );
+
+  if (feature) {
+    /*
+      WHERE it goes is the feature's business, not the click's. A skybox
+      has no position, a terrain has only a height, and `sun`'s `at` is a
+      DIRECTION — dropping any of them at the picked point writes a
+      coordinate that means nothing and, for the sun, aims it somewhere
+      arbitrary.
+    */
+    const where = insertPosition(feature, at);
+    /*
+      An environment primitive: no mesh, and the feature IS the body.
+      Empty config, so every default in its schema applies — a `terrain`
+      with no settings is a terrain, and the property panel is where you
+      shape it. Filling in defaults here would write them into the
+      document as if the author had chosen them.
+    */
+    ctx.edit(`insert ${feature}`, (ensemble) => {
+      ensemble.pieces.push({
+        id,
+        at: where,
+        features: {
+          [feature]: structuredClone(
+            featureRegistration(feature)?.insertConfig ?? {}
+          ),
+        },
+      });
+    });
+    ctx.select(id);
+    return id;
+  }
+
+  ctx.edit(`insert ${mesh}`, (ensemble) => {
+    // Record WHICH library, when the ensemble declares more than one.
+    // With a single library it is noise, so it is omitted.
+    const declared = ensemble.libraries ?? [];
+    const qualify = library && declared.length > 1;
+    ensemble.pieces.push(
+      qualify ? { id, mesh: mesh!, library, at } : { id, mesh: mesh!, at }
+    );
+  });
+  ctx.select(id);
+  return id;
 }
 
 export function registerEditorTools(): void {
@@ -144,55 +219,11 @@ export function registerEditorTools(): void {
         }
         const point = ctx.pickPoint(ray);
         if (!point) return;
-        const step = Number(ctx.options.gridSnap ?? 0);
-        const at = snapVec3(point, step);
-        const id = uniqueId(
-          slugify(feature ?? mesh!),
-          ctx.ensemble.pieces.map((p) => p.id)
-        );
-        const library = ctx.options.library as string | undefined;
-
-        if (feature) {
-          /*
-            WHERE it goes is the feature's business, not the click's. A skybox
-            has no position, a terrain has only a height, and `sun`'s `at` is a
-            DIRECTION — dropping any of them at the picked point writes a
-            coordinate that means nothing and, for the sun, aims it somewhere
-            arbitrary.
-          */
-          const where = insertPosition(feature, at);
-          /*
-            An environment primitive: no mesh, and the feature IS the body.
-            Empty config, so every default in its schema applies — a `terrain`
-            with no settings is a terrain, and the property panel is where you
-            shape it. Filling in defaults here would write them into the
-            document as if the author had chosen them.
-          */
-          ctx.edit(`insert ${feature}`, (ensemble) => {
-            ensemble.pieces.push({
-              id,
-              at: where,
-              features: {
-                [feature]: structuredClone(
-                  featureRegistration(feature)?.insertConfig ?? {}
-                ),
-              },
-            });
-          });
-          ctx.select(id);
-          return;
-        }
-
-        ctx.edit(`insert ${mesh}`, (ensemble) => {
-          // Record WHICH library, when the ensemble declares more than one.
-          // With a single library it is noise, so it is omitted.
-          const declared = ensemble.libraries ?? [];
-          const qualify = library && declared.length > 1;
-          ensemble.pieces.push(
-            qualify ? { id, mesh: mesh!, library, at } : { id, mesh: mesh!, at }
-          );
+        insertAt(ctx, point, {
+          mesh,
+          feature,
+          library: ctx.options.library as string | undefined,
         });
-        ctx.select(id);
       },
       // The ring took the press: placing nothing on its release.
       cancel() {

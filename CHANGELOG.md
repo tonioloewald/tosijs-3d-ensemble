@@ -25,6 +25,15 @@ All notable changes to this project are documented here, in
   or a sub-ring of presets with the one in force marked. The selection
   survives it; a quick press there still clears it. In a headset the sky
   cannot open it yet (tosijs-3d board #4637); the ground can.
+- **Insert from the scene ring**: a press and hold on the ground, a flick
+  to Insert, then a kit, a family and a mesh (or a utility: a lamp, a
+  terrain), and the piece stands where the press landed, selected, without
+  switching to the insert tool or opening the palette. The levels are the
+  palette's, a family of one is its mesh, and a level past seven pages
+  through More. The first slice is the mesh the insert tool has armed, so
+  another of the same is one slice; picking from the ring arms the insert
+  tool too. Greyed on the sky. The insert tool and the ring place through
+  one function (`insertAt`), so a piece is written the same either way.
 - **One piece's animations can be stopped while the rest play**: its ring
   has Stop animating (and Animate to set it going), for a piece with clips
   the editor plays. Its clips stand at their first frame, the pose a game
@@ -41,6 +50,10 @@ All notable changes to this project are documented here, in
 
 ### Fixed
 
+- **A click on the sky with the insert tool placed the piece 5 km away.**
+  A skybox is drawn at infinite distance but picked where its box is
+  (measured on ocean-rig: `skybox_nocast`, 5000 m out). The pick for a
+  placement now skips the sky, so a click there places nothing.
 - **A handle drag that paused before letting go committed nothing**, and
   left the piece where it was dragged while the document kept the old value
   (the drag has measured this way since 0.1.0). It measured from the body it was moving, so the

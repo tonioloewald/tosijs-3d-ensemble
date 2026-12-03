@@ -83,10 +83,16 @@ still turns the view or drags a handle.
   for a piece with clips the editor plays, and Delete, set apart below the
   rest and gated so it is not picked by accident.
 - **On the scene** (the ground, the water, the sky; the select tool only):
-  the Time panel's settings. Pause or Animate, Speed, Pause at (a point
-  through every clip), Sim speed, and Animate all when a piece is stopped.
-  In a headset the sky cannot open it yet: a press there reports nothing
-  under it (see UPSTREAM.md).
+  **Insert**, and the Time panel's settings. Insert is the library palette
+  as rings (kit, family, mesh, with the utilities as a kit of their own; a
+  long level pages through **More**): pick a mesh and it stands where the
+  press landed, selected, without leaving the select tool. Its first slice
+  is what the insert tool has armed, so another of the same is one slice
+  away; a pick from the ring arms it in turn. Greyed on the sky, where
+  there is nowhere to put a piece. Then Pause or Animate, Speed, Pause at
+  (a point through every clip), Sim speed, and Animate all when a piece is
+  stopped. In a headset the sky cannot open it yet: a press there reports
+  nothing under it (see UPSTREAM.md).
 
 ## Opening and saving
 

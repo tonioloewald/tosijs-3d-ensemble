@@ -96,6 +96,7 @@ older than its card; when they disagree, the card wins.
 | 72 | **A scene paused because it is hidden takes the focus.** A `<tosi-b3d>` in one of the doc browser's hidden test iframes pauses and its pause panel focuses itself; the editor's canvas blurs, Babylon reads that as a release, and a held `meshMenu` ring drops its press. Our scene tests wait for `window.__docTestResults` | [board #4611](https://virta.tosijs.net/?4611) |
 | 73 | **`meshMenu`'s `menu` is not told which mesh was pressed**, so one ring over every piece remembers the piece in its test (run at the press) and reads it in `menu` (run at the hold), which leans on call order | [board #4612](https://virta.tosijs.net/?4612) |
 | 74 | **In a headset a press on the sky reports no mesh**, so the scene's ring (a `meshMenu` on anything that is nobody's piece) cannot open there, while flat it does: the flat pick finds `skybox_nocast`, the XR press arrives with `null` (the skybox is pickable and `infiniteDistance`). The headset test holds on the ground instead | [board #4637](https://virta.tosijs.net/?4637) |
+| 75 | **`holdMenu` / `setDpad` never fire in a headset**: the radial host acts on a held button only while no session runs (read in 0.13.4's `radial-host.js`, not yet driven), so a tool ring on a controller button, as #4411 suggested, cannot open where it is most wanted. A bar menu reaches a headset through the system ring instead (not wired: the owner's call) | [board #4661](https://virta.tosijs.net/?4661) |
 
 ### Stopgaps we own, and what retires them
 

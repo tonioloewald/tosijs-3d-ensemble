@@ -84,10 +84,16 @@ still turns the view or drags a handle.
   for a piece with clips the editor plays, and Delete, set apart below the
   rest and gated so it is not picked by accident.
 - **On the scene** (the ground, the water, the sky; the select tool only):
-  the Time panel's settings. Pause or Animate, Speed, Pause at (a point
-  through every clip), Sim speed, and Animate all when a piece is stopped.
-  In a headset the sky cannot open it yet: a press there reports nothing
-  under it (see UPSTREAM.md).
+  **Insert**, and the Time panel's settings. Insert is the library palette
+  as rings (kit, family, mesh, with the utilities as a kit of their own; a
+  long level pages through **More**): pick a mesh and it stands where the
+  press landed, selected, without leaving the select tool. Its first slice
+  is what the insert tool has armed, so another of the same is one slice
+  away; a pick from the ring arms it in turn. Greyed on the sky, where
+  there is nowhere to put a piece. Then Pause or Animate, Speed, Pause at
+  (a point through every clip), Sim speed, and Animate all when a piece is
+  stopped. In a headset the sky cannot open it yet: a press there reports
+  nothing under it (see UPSTREAM.md).
 
 ## Opening and saving
 
@@ -200,7 +206,13 @@ import {
   registeredCommands,
   registeredTools,
 } from "./tools/tool-registry.js";
-import { isSingle, registerEditorTools, uniqueId } from "./tools/built-in.js";
+import {
+  insertAt,
+  isSingle,
+  registerEditorTools,
+  uniqueId,
+  type InsertWhat,
+} from "./tools/built-in.js";
 import { slugify } from "../format/migrate.js";
 import type { EnsembleStore, StoreEntry, StoreRevision } from "./store.js";
 import { registerTransformTool, transformsOf } from "./tools/transform.js";
@@ -498,7 +510,10 @@ const SIM_SPEEDS: [string, number][] = [
 ];
 
 /** The scene ring's icons (`svgIcons` names). */
-export const TIME_RING_ICONS = {
+export const SCENE_RING_ICONS = {
+  insert: "plus",
+  utilities: "sun",
+  more: "moreVertical",
   play: "play",
   pause: "pause",
   speed: "motion",
@@ -506,6 +521,52 @@ export const TIME_RING_ICONS = {
   sim: "clock",
   all: "playCircle",
 } as const;
+
+/**
+ * Slices a ring level holds before it pages: "up to eight read well"
+ * (tosijs-3d's radial menu). A sub-ring's back slice is one of them.
+ */
+const RING_SLICES = 8;
+
+/**
+ * One ring level of at most `room` slices: past that, the first `room - 1`
+ * and a "More" sub-ring holding the rest, paged the same way.
+ */
+export function pagedRing(
+  items: RadialItem[],
+  room = RING_SLICES - 1
+): RadialItem[] {
+  if (items.length <= room) return items;
+  const rest = items.slice(room - 1);
+  return [
+    ...items.slice(0, room - 1),
+    {
+      label: `More (${rest.length})`,
+      icon: SCENE_RING_ICONS.more,
+      items: () => pagedRing(rest),
+    },
+  ];
+}
+
+/**
+ * A mesh's name without its family's prefix: every row of a family repeats
+ * it, which costs the width that would show what differs (`car_debris-a` in
+ * `car` is `debris-a`).
+ */
+export function shortMeshName(entry: { mesh: string; category: string }) {
+  return (
+    (entry.mesh.startsWith(entry.category)
+      ? entry.mesh.slice(entry.category.length).replace(/^[_-]/, "")
+      : entry.mesh) || entry.mesh
+  );
+}
+
+/** A name as a slice label: words a ring can break over two lines. */
+const ringLabel = (name: string) => name.replace(/[_-]+/g, " ").trim() || name;
+
+/** Names as a reader sorts them: `Boat` beside `boom`, `crate-2` before `crate-10`. */
+const byName = (a: string, b: string) =>
+  a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 
 /** `<tosi-b3d>`'s own specs for the recommendations we store (tosijs-3d 0.8.13). */
 const AO_RECOMMENDATION_SPECS = () => {
@@ -1861,8 +1922,9 @@ export class EnsembleEditor extends withAttributes({
     A PRESS AND HOLD IS A MENU (tosijs-3d's `meshMenu`), by mouse, touch, pad
     or a headset's trigger, on a ring drawn where the press landed. On a
     piece, the piece's own actions, the ones its row in the piece list
-    offers. Anywhere else (the ground, the sky, the water), the scene's: the
-    Time panel's settings, so the animations are one hold away from wherever
+    offers. Anywhere else (the ground, the sky, the water), the scene's:
+    Insert, at the point the press landed (`_insertRing`), and the Time
+    panel's settings, so the animations are one hold away from wherever
     you are looking. A quick press still selects (or clears the selection),
     and a press that moves first still turns the view or drags a handle.
 
@@ -1918,7 +1980,9 @@ export class EnsembleEditor extends withAttributes({
           if (this._tool !== "select") return [];
           if (this._hub.current && this._cameraHeld) return [];
           if (b3d.uiHolds?.("left") || b3d.uiHolds?.("right")) return [];
-          return this._sceneRing();
+          // Where the press landed is where Insert puts a piece.
+          const ray = this._hub.current?.startRay ?? null;
+          return this._sceneRing(ray ? this.pickPoint(ray) : null);
         },
       }
     );
@@ -1954,6 +2018,11 @@ export class EnsembleEditor extends withAttributes({
    * Excludes the manipulator's own handles: they draw on top of everything, so
    * without this an insert would land ON the gizmo rather than the ground under
    * it — and the handles are exactly where the author is most likely aiming.
+   *
+   * And the sky: a skybox is drawn at infinite distance but picked where its
+   * box is, so a click on the sky with Insert placed a piece 5 km out
+   * (measured on ocean-rig: `skybox_nocast`, distance 5000). Now it meets
+   * nothing, and nothing is placed.
    */
   pickPoint(ray: EditorRay): Vec3 | null {
     const scene = (this._scene as unknown as { scene?: unknown }).scene as
@@ -1973,7 +2042,9 @@ export class EnsembleEditor extends withAttributes({
         new Vector3(ray.origin[0], ray.origin[1], ray.origin[2]),
         new Vector3(ray.direction[0], ray.direction[1], ray.direction[2])
       ),
-      (mesh) => this._handles?.gripOf(mesh) == null
+      (mesh) =>
+        this._handles?.gripOf(mesh) == null &&
+        (mesh as { infiniteDistance?: boolean }).infiniteDistance !== true
     );
     const point = hit?.pickedPoint;
     return point ? [point.x, point.y, point.z] : null;
@@ -4978,16 +5049,12 @@ export class EnsembleEditor extends withAttributes({
         }),
         list3d<{ label: string; entry: CatalogEntry }>({
           items: items.map((entry) => ({
-            // Drop the family prefix: every row in the list repeats it, which
-            // costs the width that would otherwise show what differs.
+            // Without the family prefix (`shortMeshName`); the armed one
+            // marked.
             label:
-              (entry.mesh.slice(entry.category.length).replace(/^[_-]/, "") ||
-                entry.mesh) ===
-              chosen?.slice(entry.category.length).replace(/^[_-]/, "")
-                ? `▸ ${entry.mesh}`
-                : entry.mesh
-                    .slice(entry.category.length)
-                    .replace(/^[_-]/, "") || entry.mesh,
+              entry.mesh === chosen
+                ? `▸ ${shortMeshName(entry)}`
+                : shortMeshName(entry),
             entry,
           })),
           handleSelect: (item) => {
@@ -5308,27 +5375,34 @@ export class EnsembleEditor extends withAttributes({
     presets stay inside the specs' ranges (speed 0 to 4, sim 0 to 8); the
     panel's sliders are still there for anything between.
   */
-  private _sceneRing(): RadialItem[] {
+  private _sceneRing(drop: Vec3 | null = null): RadialItem[] {
     const t = this.time;
     const none = t.animations === 0;
     const scrubbed = !t.playing && this._transport.position !== null;
     const items: RadialItem[] = [
+      // Greyed on the sky: there is nowhere there to put a piece.
+      {
+        label: "Insert",
+        icon: SCENE_RING_ICONS.insert,
+        disabled: drop === null,
+        items: () => (drop ? this._insertRing(drop) : []),
+      },
       t.playing
         ? {
             label: "Pause animations",
-            icon: TIME_RING_ICONS.pause,
+            icon: SCENE_RING_ICONS.pause,
             disabled: none,
             handleSelect: () => this.playAnimations(false),
           }
         : {
             label: "Animate",
-            icon: TIME_RING_ICONS.play,
+            icon: SCENE_RING_ICONS.play,
             disabled: none,
             handleSelect: () => this.playAnimations(true),
           },
       {
         label: "Speed",
-        icon: TIME_RING_ICONS.speed,
+        icon: SCENE_RING_ICONS.speed,
         disabled: none,
         items: () =>
           ANIMATION_SPEEDS.map(([label, speed]) => ({
@@ -5339,7 +5413,7 @@ export class EnsembleEditor extends withAttributes({
       },
       {
         label: "Pause at",
-        icon: TIME_RING_ICONS.pauseAt,
+        icon: SCENE_RING_ICONS.pauseAt,
         disabled: none,
         items: () =>
           SCRUB_POINTS.map(([label, at]) => ({
@@ -5350,7 +5424,7 @@ export class EnsembleEditor extends withAttributes({
       },
       {
         label: "Sim speed",
-        icon: TIME_RING_ICONS.sim,
+        icon: SCENE_RING_ICONS.sim,
         items: () =>
           SIM_SPEEDS.map(([label, scale]) => ({
             label,
@@ -5362,10 +5436,131 @@ export class EnsembleEditor extends withAttributes({
     if (t.stopped.length)
       items.push({
         label: `Animate all (${t.stopped.length} stopped)`,
-        icon: TIME_RING_ICONS.all,
+        icon: SCENE_RING_ICONS.all,
         handleSelect: () => this.animateAllPieces(),
       });
     return items;
+  }
+
+  /*
+    THE LIBRARY PALETTE AS A RING, for Insert on the scene ring: a press and
+    hold on the ground, a flick to Insert, a family, a mesh, and it stands
+    where the press landed, without leaving the select tool or opening a
+    panel. The levels are the palette's (kit, family, mesh; the utilities
+    as a kit of their own), each paged to fit a ring.
+
+    First, what the insert tool has armed (the palette's last pick, or the
+    ring's), so placing another of the same is one slice. A pick from the
+    ring arms the insert tool in turn, as the palette's list does: the two
+    agree on what was chosen last.
+
+    Opening it loads the author's kit shelf, as opening the palette does;
+    kits still arriving are named in a slice of their own.
+  */
+  private _insertRing(drop: Vec3): RadialItem[] {
+    this._mountShelf();
+    const catalog = this.meshCatalog();
+    const place = (what: InsertWhat, family?: string) => () =>
+      this._insertFromRing(drop, what, family);
+    const meshItem = (entry: CatalogEntry): RadialItem => ({
+      label: ringLabel(shortMeshName(entry)),
+      handleSelect: place(
+        { mesh: entry.mesh, library: entry.library },
+        entry.category
+      ),
+    });
+    // A kit's level, unpaged (the level it joins pages once).
+    const familyItems = (entries: CatalogEntry[]): RadialItem[] => {
+      const families = [...new Set(entries.map((e) => e.category))].sort(
+        byName
+      );
+      // One family is no choice: its meshes are the level.
+      if (families.length === 1) return entries.map(meshItem);
+      return families.map((family) => {
+        const members = entries.filter((e) => e.category === family);
+        // Nor is a family of one: its mesh, by its whole name.
+        return members.length === 1
+          ? { ...meshItem(members[0]!), label: ringLabel(members[0]!.mesh) }
+          : {
+              label: ringLabel(family),
+              items: () => pagedRing(members.map(meshItem)),
+            };
+      });
+    };
+
+    const items: RadialItem[] = [];
+    const armed = this._toolSettings.get("insert") ?? {};
+    const armedFeature = armed.feature as string | undefined;
+    const armedMesh = armed.mesh as string | undefined;
+    // The armed mesh's own kit: the palette's `library` follows its picker.
+    const armedEntry = armedMesh
+      ? catalog.find(
+          (e) => e.mesh === armedMesh && e.library === armed.library
+        ) ?? catalog.find((e) => e.mesh === armedMesh)
+      : undefined;
+    if (armedFeature)
+      items.push({
+        label: ringLabel(armedFeature),
+        checked: true,
+        handleSelect: place({ feature: armedFeature }),
+      });
+    else if (armedEntry) items.push({ ...meshItem(armedEntry), checked: true });
+
+    const utilities = this._utilities();
+    if (utilities.length)
+      items.push({
+        label: "Utilities",
+        icon: SCENE_RING_ICONS.utilities,
+        items: () =>
+          pagedRing(
+            utilities.map((u) => ({
+              label: `${u.icon} ${u.name}`,
+              handleSelect: place({ feature: u.name }),
+            }))
+          ),
+      });
+
+    // The ensemble's own kit first: where its pieces come from.
+    const own = this._ensemble.libraries?.[0]?.name;
+    const kits = [...new Set(catalog.map((e) => e.library))].sort(
+      (a, b) => Number(b === own) - Number(a === own) || byName(a, b)
+    );
+    if (kits.length === 1)
+      items.push(...familyItems(catalog.filter((e) => e.library === kits[0])));
+    else
+      for (const kit of kits)
+        items.push({
+          label: ringLabel(kit),
+          items: () =>
+            pagedRing(familyItems(catalog.filter((e) => e.library === kit))),
+        });
+    if (this._shelfLoading)
+      items.push({
+        label: `loading ${this._shelfLoading} kit${
+          this._shelfLoading === 1 ? "" : "s"
+        }…`,
+        disabled: true,
+      });
+    return pagedRing(items);
+  }
+
+  /** Place what the ring picked, and arm the insert tool with it. */
+  private _insertFromRing(
+    drop: Vec3,
+    what: InsertWhat,
+    family?: string
+  ): string | null {
+    const insert =
+      this._toolSettings.get("insert") ??
+      defaultOptions(getTool("insert")?.optionsSchema);
+    this._toolSettings.set("insert", {
+      ...insert,
+      mesh: what.mesh,
+      feature: what.feature,
+      library: what.feature ? EnsembleEditor.UTILITIES : what.library,
+      family: what.feature ? undefined : family,
+    });
+    return insertAt(this._toolContext(), drop, what);
   }
 
   private _timeBox(key: string): { value: unknown } {

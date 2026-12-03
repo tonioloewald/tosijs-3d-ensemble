@@ -61,9 +61,33 @@ closed: its clock button on the system bar opens it.
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
+- **One piece can be stopped while the rest play**, from its ring (below):
+  its clips stand at their first frame, the pose a game shows a library rig
+  it never starts (a nested ensemble's, every piece inside it). The panel
+  counts the pieces stopped, and its **Animate all** sets them going again.
+
 From script: `setTimeScale(n)`, `playAnimations(on?)`,
-`setAnimationSpeed(n)`, `scrubAnimations(t)`, and `editor.time` for what the
-panel shows.
+`setAnimationSpeed(n)`, `scrubAnimations(t)`, `animatePiece(id, on?)`,
+`animateAllPieces()`, and `editor.time` for what the panel shows
+(`time.stopped` lists the pieces stopped on their own).
+
+## Press and hold
+
+A press held still for a moment opens a ring where it landed, with a mouse,
+a finger or a headset's trigger: drag toward a slice and let go (in a
+headset, aim, or point the right thumbstick). Let go in the middle and
+nothing happens. A quick press still selects, and a press that moves first
+still turns the view or drags a handle.
+
+- **On a piece:** its own actions, the ones its row in the piece list
+  offers: Disable or Enable, Duplicate, **Stop animating** or **Animate**
+  for a piece with clips the editor plays, and Delete, set apart below the
+  rest and gated so it is not picked by accident.
+- **On the scene** (the ground, the water, the sky; the select tool only):
+  the Time panel's settings. Pause or Animate, Speed, Pause at (a point
+  through every clip), Sim speed, and Animate all when a piece is stopped.
+  In a headset the sky cannot open it yet: a press there reports nothing
+  under it (see UPSTREAM.md).
 
 ## Opening and saving
 
@@ -183,6 +207,7 @@ import { registerTransformTool, transformsOf } from "./tools/transform.js";
 import { createHandles } from "./handles-view.js";
 import { createHistory } from "./history.js";
 import { AnimationTransport, groupsOf } from "./transport.js";
+import type { TransportGroup } from "./transport.js";
 import { createSelectionView } from "./selection-view.js";
 import type { SelectionView } from "./selection-view.js";
 import type { HandlesView } from "./handles-view.js";
@@ -445,6 +470,43 @@ const TRANSPORT_SPECS = {
   },
 } as const;
 
+/*
+  THE SCENE RING'S PRESETS (a press and hold on the scene: `_sceneRing`),
+  inside TRANSPORT_SPECS' speed range and `<tosi-b3d>`'s `timeScale` range.
+*/
+const ANIMATION_SPEEDS: [string, number][] = [
+  ["¼×", 0.25],
+  ["½×", 0.5],
+  ["1×", 1],
+  ["2×", 2],
+  ["4×", 4],
+];
+const SCRUB_POINTS: [string, number][] = [
+  ["Start", 0],
+  ["¼", 0.25],
+  ["½", 0.5],
+  ["¾", 0.75],
+  ["End", 1],
+];
+const SIM_SPEEDS: [string, number][] = [
+  ["Stop", 0],
+  ["¼×", 0.25],
+  ["½×", 0.5],
+  ["1×", 1],
+  ["2×", 2],
+  ["4×", 4],
+];
+
+/** The scene ring's icons (`svgIcons` names). */
+export const TIME_RING_ICONS = {
+  play: "play",
+  pause: "pause",
+  speed: "motion",
+  pauseAt: "pauseCircle",
+  sim: "clock",
+  all: "playCircle",
+} as const;
+
 /** `<tosi-b3d>`'s own specs for the recommendations we store (tosijs-3d 0.8.13). */
 const AO_RECOMMENDATION_SPECS = () => {
   const props = (
@@ -604,6 +666,10 @@ export const PIECE_ROW_ICONS = {
   disable: "square",
   duplicate: "copy",
   delete: "trash",
+  /** A piece stopped on its own, set going again. */
+  animate: "play",
+  /** A piece's clips stopped at their first frame. */
+  still: "pause",
   /** An environment row's state circle: in the document and on... */
   stateOn: "checkCircle",
   /** ...disabled, or (a one-per-scene feature) not in the document at all. */
@@ -703,6 +769,8 @@ export class EnsembleEditor extends withAttributes({
     */
     this._loadGeneration++;
     this._ensemble = value;
+    // A piece stopped on its own is a view of THAT document's piece.
+    this._stillPieces.clear();
     /*
       A NEW DOCUMENT HAS NO STORE ID until something says otherwise. Kept,
       Save wrote the new document over the one that was open before (0.7.0
@@ -1438,7 +1506,8 @@ export class EnsembleEditor extends withAttributes({
   private _unhubPointer: (() => void) | null = null;
   /** Stops listening for sessions and drops any hands (see `_attachXr`). */
   private _detachXr: (() => void) | null = null;
-  private _detachPieceRing: (() => void) | null = null;
+  /** Takes the piece ring and the scene ring off `<tosi-b3d>` (`_attachRings`). */
+  private _detachRings: (() => void) | null = null;
   /** A tool has grabbed something with the press in flight (`captureCamera`). */
   private _cameraHeld = false;
   /** Node → piece id, rebuilt with the ensemble. A stale one selects nothing. */
@@ -1789,16 +1858,18 @@ export class EnsembleEditor extends withAttributes({
   }
 
   /*
-    A PRESS AND HOLD ON A PIECE IS ITS MENU (tosijs-3d's `meshMenu`), by
-    mouse, touch, pad or a headset's trigger: the piece's own actions, the
-    ones its row in the piece list offers, on a ring drawn where the press
-    landed. A quick press still selects, and a press that moves first still
-    turns the view or drags a handle.
+    A PRESS AND HOLD IS A MENU (tosijs-3d's `meshMenu`), by mouse, touch, pad
+    or a headset's trigger, on a ring drawn where the press landed. On a
+    piece, the piece's own actions, the ones its row in the piece list
+    offers. Anywhere else (the ground, the sky, the water), the scene's: the
+    Time panel's settings, so the animations are one hold away from wherever
+    you are looking. A quick press still selects (or clears the selection),
+    and a press that moves first still turns the view or drags a handle.
 
     No `tap`: a quick press is left to the select tool, so selecting works
     the same with or without the ring. The ring does not say which mesh was
     held, so the test that matched it remembers the piece for `menu`, which
-    runs when the hold opens the ring.
+    runs when the hold opens the ring (tosijs-3d board #4612).
 
     A PRESS A TOOL HAS GRABBED SOMETHING WITH IS NOT A HOLD. A rotate ring
     is thin and the piece behind it is what the scene's own pick finds, so a
@@ -1807,14 +1878,22 @@ export class EnsembleEditor extends withAttributes({
     turn was cancelled (the scene lane's rotate drag, 3 of 3). A tool that
     grabs captures the camera, so with the camera held `menu` offers
     nothing, and an empty menu opens no ring.
+
+    THE SCENE RING IS THE SELECT TOOL'S ONLY. Insert places on the ground a
+    press lands on, and a slow click there is a placement, not a menu.
+
+    ⚠️ IN A HEADSET A HOLD IS TIME ALONE: tosijs-3d has no screen point to
+    measure a move from, so a trigger held on anything opens its ring. A
+    press on a panel is the panel's (`uiHolds`), and a panel's meshes are
+    nobody's piece, so the scene ring stands down for a trigger the UI has.
   */
-  private _attachPieceRing(): void {
-    this._detachPieceRing?.();
-    this._detachPieceRing = null;
+  private _attachRings(): void {
+    this._detachRings?.();
+    this._detachRings = null;
     const b3d = this._scene as unknown as PressReports | null;
     if (!b3d?.meshMenu) return;
     let held: string | null = null;
-    this._detachPieceRing = b3d.meshMenu(
+    const offPiece = b3d.meshMenu(
       (mesh) => {
         held = owningPiece(this._pickIndex(), mesh as never);
         return held !== null;
@@ -1829,6 +1908,24 @@ export class EnsembleEditor extends withAttributes({
         },
       }
     );
+    const offScene = b3d.meshMenu(
+      (mesh) =>
+        owningPiece(this._pickIndex(), mesh as never) === null &&
+        this._handles?.gripOf(mesh) == null,
+      {
+        title: "Scene",
+        menu: () => {
+          if (this._tool !== "select") return [];
+          if (this._hub.current && this._cameraHeld) return [];
+          if (b3d.uiHolds?.("left") || b3d.uiHolds?.("right")) return [];
+          return this._sceneRing();
+        },
+      }
+    );
+    this._detachRings = () => {
+      offPiece();
+      offScene();
+    };
   }
 
   /**
@@ -2290,7 +2387,7 @@ export class EnsembleEditor extends withAttributes({
     this._pointer = new FlatPointer(canvas, scene as never);
     this._unhubPointer = this._hub.add(this._pointer);
     this._attachXr();
-    this._attachPieceRing();
+    this._attachRings();
     this._attachShortcuts();
 
     /*
@@ -2397,8 +2494,8 @@ export class EnsembleEditor extends withAttributes({
     this._pointer = null;
     this._detachXr?.();
     this._detachXr = null;
-    this._detachPieceRing?.();
-    this._detachPieceRing = null;
+    this._detachRings?.();
+    this._detachRings = null;
     this._detachShortcuts?.();
     this._detachShortcuts = null;
     super.disconnectedCallback?.();
@@ -5050,25 +5147,64 @@ export class EnsembleEditor extends withAttributes({
   /** How many animation groups the chrome was last drawn for. */
   private _animationCount = 0;
 
+  /** Pieces stopped on their own (the piece ring): a view setting, by id. */
+  private _stillPieces = new Set<string>();
+
   /**
-   * The built pieces' animation groups (each instance carries its own),
-   * leaving out a piece whose feature drives its own clips
-   * (`ownsAnimations`, 0.10.0 review M4).
+   * The animation groups the editor plays, by piece (each instance carries
+   * its own), leaving out a piece whose feature drives its own clips
+   * (`ownsAnimations`, 0.10.0 review M4) and a piece with none.
    */
-  private _animationGroups() {
-    const bodies: unknown[] = [];
-    for (const piece of this._built?.pieces.values() ?? []) {
+  private _animatedPieces(): Map<string, TransportGroup[]> {
+    const out = new Map<string, TransportGroup[]>();
+    for (const [id, piece] of this._built?.pieces ?? []) {
       if (
         [...piece.handles.keys()].some(
           (name) => featureRegistration(name)?.ownsAnimations
         )
       )
         continue;
-      bodies.push(
-        (piece.element as { mesh?: unknown } | undefined)?.mesh ?? piece.node
-      );
+      const groups = groupsOf([
+        (piece.element as { mesh?: unknown } | undefined)?.mesh ?? piece.node,
+      ]);
+      if (groups.length) out.set(id, groups);
     }
-    return groupsOf(bodies);
+    return out;
+  }
+
+  /** Every group the editor plays, deduplicated. */
+  private _animationGroups(): TransportGroup[] {
+    return [...new Set([...this._animatedPieces().values()].flat())];
+  }
+
+  /**
+   * The groups the editor plays on one piece: none for most. A nested
+   * ensemble is one piece to its ring (a black box: see `_topLevelId`), so
+   * its own pieces' clips (`rig-a/pump`) are its.
+   */
+  private _clipsOf(id: string): TransportGroup[] {
+    const out: TransportGroup[] = [];
+    for (const [key, groups] of this._animatedPieces())
+      if (key === id || key.startsWith(`${id}/`)) out.push(...groups);
+    return out;
+  }
+
+  /** Is this built piece stopped, on its own or as part of a nested one? */
+  private _isStill(id: string): boolean {
+    if (this._stillPieces.has(id)) return true;
+    for (let at = id.lastIndexOf("/"); at > 0; at = id.lastIndexOf("/", at - 1))
+      if (this._stillPieces.has(id.slice(0, at))) return true;
+    return false;
+  }
+
+  /**
+   * The pieces stopped on their own that the document still has. A deleted
+   * one is not counted, and comes back stopped if an undo restores it.
+   */
+  private _stoppedIds(): string[] {
+    return this._ensemble.pieces
+      .map((p) => p.id)
+      .filter((id) => this._stillPieces.has(id));
   }
 
   /*
@@ -5110,6 +5246,25 @@ export class EnsembleEditor extends withAttributes({
   }
 
   /**
+   * Stop one piece's animations at their first frame (`on` false), or set it
+   * going with the rest again. A view setting, like the rest of Time: the
+   * document is not touched, and a new document starts with every piece on.
+   */
+  animatePiece(id: string, on = true): void {
+    if (on === !this._stillPieces.has(id)) return;
+    if (on) this._stillPieces.delete(id);
+    else this._stillPieces.add(id);
+    this._renderChrome();
+  }
+
+  /** Set every piece stopped on its own going again. */
+  animateAllPieces(): void {
+    if (!this._stillPieces.size) return;
+    this._stillPieces.clear();
+    this._renderChrome();
+  }
+
+  /**
    * Put the panel's sim speed on the scene. Called by `setTimeScale` and at
    * mount, so a value set before the scene existed reaches it.
    */
@@ -5121,13 +5276,17 @@ export class EnsembleEditor extends withAttributes({
     if (scene && scene.timeScale !== value) scene.timeScale = value;
   }
 
-  /** What the Time panel shows: sim speed and the transport. */
+  /**
+   * What the Time panel shows: sim speed and the transport, how many
+   * animation groups there are, and the pieces stopped on their own.
+   */
   get time(): {
     timeScale: number;
     playing: boolean;
     speed: number;
     scrub: number;
     animations: number;
+    stopped: string[];
   } {
     const t = this._time.tosi.value as unknown as {
       timeScale: number;
@@ -5135,7 +5294,78 @@ export class EnsembleEditor extends withAttributes({
       speed: number;
       scrub: number;
     };
-    return { ...t, animations: this._animationGroups().length };
+    return {
+      ...t,
+      animations: this._animationGroups().length,
+      stopped: this._stoppedIds(),
+    };
+  }
+
+  /*
+    THE TIME PANEL AS A RING, for a press and hold on the scene itself (see
+    `_attachRings`). Each slice says what picking it does, as the piece
+    ring's Disable / Enable do; a sub-ring marks the value in force. The
+    presets stay inside the specs' ranges (speed 0 to 4, sim 0 to 8); the
+    panel's sliders are still there for anything between.
+  */
+  private _sceneRing(): RadialItem[] {
+    const t = this.time;
+    const none = t.animations === 0;
+    const scrubbed = !t.playing && this._transport.position !== null;
+    const items: RadialItem[] = [
+      t.playing
+        ? {
+            label: "Pause animations",
+            icon: TIME_RING_ICONS.pause,
+            disabled: none,
+            handleSelect: () => this.playAnimations(false),
+          }
+        : {
+            label: "Animate",
+            icon: TIME_RING_ICONS.play,
+            disabled: none,
+            handleSelect: () => this.playAnimations(true),
+          },
+      {
+        label: "Speed",
+        icon: TIME_RING_ICONS.speed,
+        disabled: none,
+        items: () =>
+          ANIMATION_SPEEDS.map(([label, speed]) => ({
+            label,
+            checked: t.speed === speed,
+            handleSelect: () => this.setAnimationSpeed(speed),
+          })),
+      },
+      {
+        label: "Pause at",
+        icon: TIME_RING_ICONS.pauseAt,
+        disabled: none,
+        items: () =>
+          SCRUB_POINTS.map(([label, at]) => ({
+            label,
+            checked: scrubbed && t.scrub === at,
+            handleSelect: () => this.scrubAnimations(at),
+          })),
+      },
+      {
+        label: "Sim speed",
+        icon: TIME_RING_ICONS.sim,
+        items: () =>
+          SIM_SPEEDS.map(([label, scale]) => ({
+            label,
+            checked: t.timeScale === scale,
+            handleSelect: () => this.setTimeScale(scale),
+          })),
+      },
+    ];
+    if (t.stopped.length)
+      items.push({
+        label: `Animate all (${t.stopped.length} stopped)`,
+        icon: TIME_RING_ICONS.all,
+        handleSelect: () => this.animateAllPieces(),
+      });
+    return items;
   }
 
   private _timeBox(key: string): { value: unknown } {
@@ -5183,10 +5413,16 @@ export class EnsembleEditor extends withAttributes({
       this._sceneTimeScale = timeScale;
       this._timeBox("timeScale").value = timeScale;
     }
-    const groups = this._animationGroups();
-    this._transport.sync(groups);
-    if (groups.length !== this._animationCount) {
-      this._animationCount = groups.length;
+    const moving = new Set<TransportGroup>();
+    const still = new Set<TransportGroup>();
+    for (const [id, groups] of this._animatedPieces())
+      for (const g of groups) (this._isStill(id) ? still : moving).add(g);
+    // A group two pieces share is stopped if either is: never both at once.
+    for (const g of still) moving.delete(g);
+    this._transport.sync(moving, still);
+    const count = moving.size + still.size;
+    if (count !== this._animationCount) {
+      this._animationCount = count;
       this._renderChrome();
     }
   }
@@ -5195,6 +5431,7 @@ export class EnsembleEditor extends withAttributes({
     const box = (key: string) =>
       (this._time as unknown as Record<string, BoxLike>)[key];
     const count = this._animationCount;
+    const stopped = this._stoppedIds().length;
     this._addPanel(
       "right",
       { key: "time", icon: PANEL_ICONS.time, title: "Time", closed: true },
@@ -5216,10 +5453,23 @@ export class EnsembleEditor extends withAttributes({
         ...(count
           ? [
               label3d({
-                text: `Animations (${count})`,
+                text: stopped
+                  ? `Animations (${count}, ${stopped} piece${
+                      stopped === 1 ? "" : "s"
+                    } stopped)`
+                  : `Animations (${count})`,
                 muted: true,
                 compact: true,
               }),
+              // A piece is stopped from its own ring; this sets them all going.
+              ...(stopped
+                ? [
+                    button3d({
+                      label: "Animate all",
+                      handleClick: () => this.animateAllPieces(),
+                    }),
+                  ]
+                : []),
               // Not "Play": a host action is often called that (#3355).
               toggle3d({ label: "Animate", value: box("playing") as never }),
               ...(schemaWidgets({
@@ -5862,6 +6112,23 @@ export class EnsembleEditor extends withAttributes({
         command: "duplicate",
         run: () => this._runCommandOn(id, "duplicate"),
       },
+      // Only a piece with clips the editor plays: a feature that drives its
+      // own (`ownsAnimations`) plays them as the game will.
+      ...(this._clipsOf(id).length
+        ? [
+            this._stillPieces.has(id)
+              ? {
+                  label: "Animate",
+                  icon: PIECE_ROW_ICONS.animate,
+                  run: () => this.animatePiece(id, true),
+                }
+              : {
+                  label: "Stop animating",
+                  icon: PIECE_ROW_ICONS.still,
+                  run: () => this.animatePiece(id, false),
+                },
+          ]
+        : []),
       {
         label: "Delete",
         icon: PIECE_ROW_ICONS.delete,

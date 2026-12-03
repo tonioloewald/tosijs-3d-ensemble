@@ -17,6 +17,11 @@ code that sets `__wreckStopped` on it (a destroyed piece's clip, by
 convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
 so a dead rig stays dead.
 
+**One piece can be stopped while the rest play** (the ring a press and
+hold on a piece opens): its groups are handed to `sync` as `still`, and sit
+paused at their first frame, the pose a game shows a library rig it never
+starts in. Turned back on, a piece does what the rest are doing.
+
 **Sim speed is the scene's, not ours.** `<tosi-b3d>`'s `timeScale` slows
 Babylon's animation groups itself (`scene.animationTimeScale`, tosijs-3d
 0.11.5, #128), so a group's `speedRatio` is the transport's speed alone.

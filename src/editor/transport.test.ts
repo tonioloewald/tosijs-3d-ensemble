@@ -142,3 +142,45 @@ describe("animation transport", () => {
     expect(groupsOf(bodies)).toEqual([a, b]);
   });
 });
+
+describe("a piece stopped on its own", () => {
+  test("is paused at its first frame, even one never started", () => {
+    const fresh = group({ from: 20, to: 80 });
+    const t = new AnimationTransport();
+    t.sync([], [fresh]);
+    expect(fresh.isPlaying).toBe(false);
+    expect(fresh.frame).toBe(20);
+    // Sought once, not every frame.
+    const calls = fresh.calls.length;
+    t.sync([], [fresh]);
+    expect(fresh.calls.length).toBe(calls);
+  });
+
+  test("one that was playing stops, and plays again when handed back", () => {
+    const g = group();
+    const t = new AnimationTransport();
+    t.sync([g]);
+    g.frame = 64;
+    t.sync([], [g]);
+    expect(g.isPlaying).toBe(false);
+    expect(g.frame).toBe(0);
+    t.sync([g]);
+    expect(g.isPlaying).toBe(true);
+  });
+
+  test("a wrecked group stays as it is", () => {
+    const dead = group({ __wreckStopped: true });
+    new AnimationTransport().sync([], [dead]);
+    expect(dead.calls).toEqual([]);
+  });
+
+  test("handed back while the rest are scrubbed, it goes where they are", () => {
+    const g = group();
+    const t = new AnimationTransport();
+    t.sync([], [g]);
+    t.scrub(0.5);
+    t.sync([g]);
+    expect(g.frame).toBe(50);
+    expect(g.isPlaying).toBe(false);
+  });
+});

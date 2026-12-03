@@ -60,9 +60,33 @@ closed: its clock button on the system bar opens it.
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
+- **One piece can be stopped while the rest play**, from its ring (below):
+  its clips stand at their first frame, the pose a game shows a library rig
+  it never starts (a nested ensemble's, every piece inside it). The panel
+  counts the pieces stopped, and its **Animate all** sets them going again.
+
 From script: `setTimeScale(n)`, `playAnimations(on?)`,
-`setAnimationSpeed(n)`, `scrubAnimations(t)`, and `editor.time` for what the
-panel shows.
+`setAnimationSpeed(n)`, `scrubAnimations(t)`, `animatePiece(id, on?)`,
+`animateAllPieces()`, and `editor.time` for what the panel shows
+(`time.stopped` lists the pieces stopped on their own).
+
+## Press and hold
+
+A press held still for a moment opens a ring where it landed, with a mouse,
+a finger or a headset's trigger: drag toward a slice and let go (in a
+headset, aim, or point the right thumbstick). Let go in the middle and
+nothing happens. A quick press still selects, and a press that moves first
+still turns the view or drags a handle.
+
+- **On a piece:** its own actions, the ones its row in the piece list
+  offers: Disable or Enable, Duplicate, **Stop animating** or **Animate**
+  for a piece with clips the editor plays, and Delete, set apart below the
+  rest and gated so it is not picked by accident.
+- **On the scene** (the ground, the water, the sky; the select tool only):
+  the Time panel's settings. Pause or Animate, Speed, Pause at (a point
+  through every clip), Sim speed, and Animate all when a piece is stopped.
+  In a headset the sky cannot open it yet: a press there reports nothing
+  under it (see UPSTREAM.md).
 
 ## Opening and saving
 

@@ -95,6 +95,7 @@ older than its card; when they disagree, the card wins.
 | 71 | ✅ **RESOLVED (tosijs-3d@0.13.4)**: `tosijs-3d/xr-emulate`. The headset check is `tests/xr-headset.pw.ts`, in the scene lane and the release attestation | [board #4470](https://virta.tosijs.net/?4470) |
 | 72 | **A scene paused because it is hidden takes the focus.** A `<tosi-b3d>` in one of the doc browser's hidden test iframes pauses and its pause panel focuses itself; the editor's canvas blurs, Babylon reads that as a release, and a held `meshMenu` ring drops its press. Our scene tests wait for `window.__docTestResults` | [board #4611](https://virta.tosijs.net/?4611) |
 | 73 | **`meshMenu`'s `menu` is not told which mesh was pressed**, so one ring over every piece remembers the piece in its test (run at the press) and reads it in `menu` (run at the hold), which leans on call order | [board #4612](https://virta.tosijs.net/?4612) |
+| 74 | **In a headset a press on the sky reports no mesh**, so the scene's ring (a `meshMenu` on anything that is nobody's piece) cannot open there, while flat it does: the flat pick finds `skybox_nocast`, the XR press arrives with `null` (the skybox is pickable and `infiniteDistance`). The headset test holds on the ground instead | [board #4637](https://virta.tosijs.net/?4637) |
 
 ### Stopgaps we own, and what retires them
 

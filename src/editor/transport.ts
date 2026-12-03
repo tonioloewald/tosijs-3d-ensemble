@@ -18,6 +18,11 @@ code that sets `__wreckStopped` on it (a destroyed piece's clip, by
 convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
 so a dead rig stays dead.
 
+**One piece can be stopped while the rest play** (the ring a press and
+hold on a piece opens): its groups are handed to `sync` as `still`, and sit
+paused at their first frame, the pose a game shows a library rig it never
+starts in. Turned back on, a piece does what the rest are doing.
+
 **Sim speed is the scene's, not ours.** `<tosi-b3d>`'s `timeScale` slows
 Babylon's animation groups itself (`scene.animationTimeScale`, tosijs-3d
 0.11.5, #128), so a group's `speedRatio` is the transport's speed alone.
@@ -68,12 +73,16 @@ export class AnimationTransport {
   private _placed = new WeakMap<TransportGroup, number>();
 
   /**
-   * Bring `groups` into line. Cheap enough for every frame: a group already
-   * in the wanted state is only read, and a scrubbed group is sought once.
-   * A group that arrives while scrubbed (a rebuild, an inserted piece, a
-   * loaded document) is started, paused and put at the same place.
+   * Bring `groups` into line, and put the `still` ones (a piece stopped on
+   * its own) at their first frame. Cheap enough for every frame: a group
+   * already in the wanted state is only read, and a sought group is sought
+   * once. A group that arrives while scrubbed (a rebuild, an inserted piece,
+   * a loaded document) is started, paused and put at the same place.
    */
-  sync(groups: Iterable<TransportGroup>): void {
+  sync(
+    groups: Iterable<TransportGroup>,
+    still: Iterable<TransportGroup> = []
+  ): void {
     const ratio = this.speed;
     for (const g of groups) {
       if (g.__wreckStopped) continue;
@@ -84,33 +93,42 @@ export class AnimationTransport {
         continue;
       }
       if (g.isPlaying) g.pause();
-      const at = this.position;
-      if (at === null || this._placed.get(g) === at) continue;
-      try {
-        /*
-          A GROUP NEVER STARTED CANNOT BE SOUGHT. Babylon's `goToFrame` and
-          `pause` return early until the group has played, so a scrub was
-          recorded as done and the rig sat at rest: every group created
-          after a scrub missed it (0.10.0 review M2).
-        */
-        /*
-          ⚠️ NOT `=== false`. Babylon never initialises `_isStarted`, so a
-          group that has never played reads `undefined`; only `true` means
-          started. A group with no `isStarted` at all (a stand-in) is
-          simply sought.
-        */
-        const knowsStart = "isStarted" in g;
-        if (knowsStart && !g.isStarted) {
-          g.play(true);
-          g.pause();
-        }
-        g.goToFrame(g.from + (g.to - g.from) * at);
-        // Only a seek that landed counts; one that did not is tried again.
-        if (!knowsStart || g.isStarted) this._placed.set(g, at);
-      } catch {
-        // A group with nothing to seek: once is enough.
-        this._placed.set(g, at);
+      if (this.position !== null) this._seek(g, this.position);
+    }
+    for (const g of still) {
+      if (g.__wreckStopped) continue;
+      if (g.isPlaying) g.pause();
+      this._seek(g, 0);
+    }
+  }
+
+  /** Pause `g` `at` (0 to 1) of the way through its clip, once. */
+  private _seek(g: TransportGroup, at: number): void {
+    if (this._placed.get(g) === at) return;
+    try {
+      /*
+        A GROUP NEVER STARTED CANNOT BE SOUGHT. Babylon's `goToFrame` and
+        `pause` return early until the group has played, so a scrub was
+        recorded as done and the rig sat at rest: every group created
+        after a scrub missed it (0.10.0 review M2).
+      */
+      /*
+        ⚠️ NOT `=== false`. Babylon never initialises `_isStarted`, so a
+        group that has never played reads `undefined`; only `true` means
+        started. A group with no `isStarted` at all (a stand-in) is
+        simply sought.
+      */
+      const knowsStart = "isStarted" in g;
+      if (knowsStart && !g.isStarted) {
+        g.play(true);
+        g.pause();
       }
+      g.goToFrame(g.from + (g.to - g.from) * at);
+      // Only a seek that landed counts; one that did not is tried again.
+      if (!knowsStart || g.isStarted) this._placed.set(g, at);
+    } catch {
+      // A group with nothing to seek: once is enough.
+      this._placed.set(g, at);
     }
   }
 }

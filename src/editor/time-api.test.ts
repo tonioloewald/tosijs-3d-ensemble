@@ -112,3 +112,146 @@ describe("a feature that drives its own clips keeps the transport off them (revi
     expect(ed.time.animations).toBe(1);
   });
 });
+
+describe("one piece stopped while the rest play (the piece ring)", () => {
+  type Group = {
+    name: string;
+    isPlaying: boolean;
+    isStarted?: boolean;
+    speedRatio: number;
+    from: number;
+    to: number;
+    frame: number;
+    play(): void;
+    pause(): void;
+    goToFrame(f: number): void;
+  };
+  const clip = (name: string): Group => {
+    const g: Group = {
+      name,
+      isPlaying: false,
+      isStarted: undefined,
+      speedRatio: 1,
+      from: 10,
+      to: 50,
+      frame: 0,
+      play() {
+        g.isPlaying = true;
+        g.isStarted = true;
+      },
+      pause() {
+        if (g.isStarted) g.isPlaying = false;
+      },
+      goToFrame(f: number) {
+        if (g.isStarted) g.frame = f;
+      },
+    };
+    return g;
+  };
+  const setUp = () => {
+    const ed = ensembleEditor() as unknown as Ed & {
+      animatePiece(id: string, on?: boolean): void;
+      animateAllPieces(): void;
+      time: Ed["time"] & { stopped: string[] };
+      ensemble: unknown;
+      _scene: { timeScale: number } | null;
+      _syncTime(): void;
+    };
+    ed.ensemble = {
+      name: "t",
+      pieces: [
+        { id: "pump", at: [0, 0, 0] },
+        { id: "radar", at: [0, 0, 0] },
+      ],
+    };
+    const pump = clip("pump");
+    const radar = clip("radar");
+    const body = (groups: unknown[]) => ({
+      metadata: { animationGroups: groups },
+    });
+    ed._built = {
+      pieces: new Map([
+        ["pump", { element: null, node: body([pump]), handles: new Map() }],
+        ["radar", { element: null, node: body([radar]), handles: new Map() }],
+      ]),
+    };
+    // An element, as `<tosi-b3d>` is: the chrome's panels are appended to it.
+    ed._scene = Object.assign(document.createElement("div"), { timeScale: 1 });
+    return { ed, pump, radar };
+  };
+
+  it("holds a stopped piece at its first frame and plays the rest", () => {
+    const { ed, pump, radar } = setUp();
+    ed._syncTime();
+    expect([pump.isPlaying, radar.isPlaying]).toEqual([true, true]);
+    pump.frame = 33; // it has been playing
+    ed.animatePiece("pump", false);
+    expect(ed.time.stopped).toEqual(["pump"]);
+    ed._syncTime();
+    expect(pump.isPlaying).toBe(false);
+    expect(pump.frame).toBe(pump.from);
+    expect(radar.isPlaying).toBe(true);
+    // Every animation is still counted: stopped is not gone.
+    expect(ed.time.animations).toBe(2);
+  });
+
+  it("set going again, it does what the rest do", () => {
+    const { ed, pump } = setUp();
+    ed.animatePiece("pump", false);
+    ed._syncTime();
+    ed.animatePiece("pump", true);
+    ed._syncTime();
+    expect(pump.isPlaying).toBe(true);
+    expect(ed.time.stopped).toEqual([]);
+    // With the rest scrubbed, it joins them where they are.
+    ed.animatePiece("pump", false);
+    ed._syncTime();
+    ed.scrubAnimations(0.5);
+    ed.animatePiece("pump", true);
+    ed._syncTime();
+    expect(pump.isPlaying).toBe(false);
+    expect(pump.frame).toBe(30);
+  });
+
+  it("a nested ensemble stopped stops its own pieces' clips", () => {
+    const { ed, pump } = setUp();
+    const inner = clip("inner");
+    const body = (groups: unknown[]) => ({
+      metadata: { animationGroups: groups },
+    });
+    (ed._built as { pieces: Map<string, unknown> }).pieces.set("rig/pump", {
+      element: null,
+      node: body([inner]),
+      handles: new Map(),
+    });
+    ed._syncTime();
+    expect(inner.isPlaying).toBe(true);
+    ed.animatePiece("rig", false);
+    ed._syncTime();
+    expect(inner.isPlaying).toBe(false);
+    // Not a piece whose id merely starts the same way.
+    expect(pump.isPlaying).toBe(true);
+  });
+
+  it("a deleted piece is not counted as stopped, and an undo brings it back stopped", () => {
+    const { ed } = setUp();
+    ed.animatePiece("pump", false);
+    expect(ed.time.stopped).toEqual(["pump"]);
+    (
+      ed as unknown as { ensemble: { pieces: unknown[] } }
+    ).ensemble.pieces.shift();
+    expect(ed.time.stopped).toEqual([]);
+  });
+
+  it("Animate all sets every stopped piece going, and a new document starts with none stopped", () => {
+    const { ed } = setUp();
+    ed.animatePiece("pump", false);
+    ed.animatePiece("radar", false);
+    expect(ed.time.stopped.sort()).toEqual(["pump", "radar"]);
+    ed.animateAllPieces();
+    expect(ed.time.stopped).toEqual([]);
+    ed.animatePiece("pump", false);
+    ed.ensemble = { name: "next", pieces: [] };
+    expect(ed.time.stopped).toEqual([]);
+  });
+});

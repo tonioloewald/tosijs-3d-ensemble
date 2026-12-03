@@ -25,8 +25,8 @@ type Ed = HTMLElement & {
   ensemble: { name: string; pieces: Array<Record<string, unknown>> };
   selection: { id: string } | null;
   _standDownForUi(): void;
-  _attachPieceRing(): void;
-  _detachPieceRing: (() => void) | null;
+  _attachRings(): void;
+  _detachRings: (() => void) | null;
   _pickIndex(): Map<unknown, string>;
   _scene: unknown;
   _hub: Hub;
@@ -288,19 +288,19 @@ describe("the piece ring", () => {
     return { ed, rings, meshes, child, undone: () => undone };
   };
 
-  it("is one ring for every piece, replaced (not stacked) on re-attach", () => {
+  it("is one ring for every piece and one for the scene, replaced (not stacked) on re-attach", () => {
     const { ed, rings, undone } = setUp();
-    ed._attachPieceRing();
-    ed._attachPieceRing();
-    expect(rings.length).toBe(2);
-    expect(undone()).toBe(1);
-    ed._detachPieceRing?.();
+    ed._attachRings();
+    ed._attachRings();
+    expect(rings.length).toBe(4);
     expect(undone()).toBe(2);
+    ed._detachRings?.();
+    expect(undone()).toBe(4);
   });
 
   it("opens on a piece's mesh or its children, not on scenery", () => {
     const { ed, rings, meshes, child } = setUp();
-    ed._attachPieceRing();
+    ed._attachRings();
     const { test } = rings[0]!;
     expect(test(meshes.rock)).toBe(true);
     expect(test(child)).toBe(true);
@@ -309,7 +309,7 @@ describe("the piece ring", () => {
 
   it("acts on the piece held: selects it, offers its row's actions, Delete set apart", () => {
     const { ed, rings, child } = setUp();
-    ed._attachPieceRing();
+    ed._attachRings();
     const { test, action } = rings[0]!;
     test(child);
     const items = action.menu!();
@@ -336,7 +336,7 @@ describe("the piece ring", () => {
 
   it("offers nothing for a press a tool grabbed something with (a handle under it)", () => {
     const { ed, rings, child } = setUp();
-    ed._attachPieceRing();
+    ed._attachRings();
     const { test, action } = rings[0]!;
     ed._hub.add({
       kind: "flat",
@@ -360,7 +360,7 @@ describe("the piece ring", () => {
 
   it("greys what a one-per-scene piece cannot do", () => {
     const { ed, rings, meshes } = setUp();
-    ed._attachPieceRing();
+    ed._attachRings();
     const { test, action } = rings[0]!;
     test(meshes.sky);
     const items = action.menu!();
@@ -373,7 +373,165 @@ describe("the piece ring", () => {
   it("a scene without meshMenu (before tosijs-3d 0.13.4) is left alone", () => {
     const ed = ensembleEditor() as unknown as Ed;
     ed._scene = document.createElement("div");
-    ed._attachPieceRing();
-    expect(ed._detachPieceRing).toBeNull();
+    ed._attachRings();
+    expect(ed._detachRings).toBeNull();
+  });
+});
+
+/*
+  A PRESS AND HOLD ON THE SCENE (anything that is nobody's piece: the
+  ground, the sky, the water) opens the Time panel as a ring, and a piece
+  with clips the editor plays offers to stop them on its own.
+*/
+describe("the scene ring", () => {
+  type Item = Record<string, unknown> & {
+    label: string;
+    handleSelect?: () => void;
+    items?: () => Item[];
+  };
+  type Action = { title?: string; menu?: () => Item[] };
+  type TimeEd = Ed & {
+    time: {
+      playing: boolean;
+      speed: number;
+      timeScale: number;
+      stopped: string[];
+    };
+    setTool(name: string): void;
+    captureCamera(c: boolean): void;
+    animatePiece(id: string, on?: boolean): void;
+    _animatedPieces(): Map<string, unknown[]>;
+    _handles: { gripOf(m: unknown): unknown } | null;
+  };
+  const setUp = (clips = false) => {
+    registerEditorTools();
+    registerSceneFeatures();
+    const ed = ensembleEditor() as unknown as TimeEd;
+    ed.ensemble = {
+      name: "t",
+      pieces: [{ id: "rock", mesh: "Rock", at: [0, 0, 0] }],
+    };
+    const rock = { parent: null };
+    const grip = { parent: null };
+    ed._pickIndex = () => new Map<unknown, string>([[rock, "rock"]]);
+    ed._handles = { gripOf: (m: unknown) => (m === grip ? {} : null) };
+    // Clips on the rock, as a library instance carries them.
+    if (clips) ed._animatedPieces = () => new Map([["rock", [{}]]]);
+    const rings: Array<{ test: (m: unknown) => boolean; action: Action }> = [];
+    const ui = { left: false, right: false };
+    const b3d = Object.assign(document.createElement("div"), {
+      timeScale: 1,
+      meshMenu(test: (m: unknown) => boolean, action: Action) {
+        rings.push({ test, action });
+        return () => {};
+      },
+      uiHolds: (hand: "left" | "right") => ui[hand],
+    });
+    ed._scene = b3d;
+    ed._attachRings();
+    const [piece, scene] = rings;
+    return { ed, piece: piece!, scene: scene!, rock, grip, ui };
+  };
+  const labels = (items: Item[]) => items.map((i) => i.label);
+
+  it("opens on scenery, not on a piece or a handle", () => {
+    const { scene, rock, grip } = setUp();
+    expect(scene.action.title).toBe("Scene");
+    expect(scene.test({ parent: null })).toBe(true);
+    expect(scene.test(rock)).toBe(false);
+    expect(scene.test({ parent: rock })).toBe(false);
+    expect(scene.test(grip)).toBe(false);
+  });
+
+  it("is the Time panel: with nothing to animate, only the sim speed acts", () => {
+    const { ed, scene } = setUp();
+    const items = scene.action.menu!();
+    expect(labels(items)).toEqual([
+      "Pause animations",
+      "Speed",
+      "Pause at",
+      "Sim speed",
+    ]);
+    expect(items.map((i) => i.disabled === true)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+    const sim = items[3]!.items!();
+    expect(labels(sim)).toEqual(["Stop", "¼×", "½×", "1×", "2×", "4×"]);
+    // The value in force is marked.
+    expect(sim.find((i) => i.checked)?.label).toBe("1×");
+    sim.find((i) => i.label === "¼×")!.handleSelect!();
+    expect(ed.time.timeScale).toBe(0.25);
+    expect(
+      scene.action.menu!()[3]!.items!().find((i) => i.checked)?.label
+    ).toBe("¼×");
+  });
+
+  it("pauses, speeds and poses the animations", () => {
+    const { ed, scene } = setUp(true);
+    let items = scene.action.menu!();
+    expect(items.every((i) => i.disabled !== true)).toBe(true);
+    items[0]!.handleSelect!();
+    expect(ed.time.playing).toBe(false);
+    items = scene.action.menu!();
+    // Each slice says what picking it does.
+    expect(items[0]!.label).toBe("Animate");
+    items[1]!.items!().find((i) => i.label === "2×")!.handleSelect!();
+    expect(ed.time.speed).toBe(2);
+    const at = scene.action.menu!()[2]!.items!();
+    expect(labels(at)).toEqual(["Start", "¼", "½", "¾", "End"]);
+    at.find((i) => i.label === "½")!.handleSelect!();
+    expect(
+      scene.action.menu!()[2]!.items!().find((i) => i.checked)?.label
+    ).toBe("½");
+    scene.action.menu!()[0]!.handleSelect!();
+    expect(ed.time.playing).toBe(true);
+  });
+
+  it("offers nothing outside the select tool, with a handle grabbed, or to a trigger the UI has", () => {
+    const { ed, scene, ui } = setUp();
+    ed.setTool("pan");
+    expect(scene.action.menu!()).toEqual([]);
+    ed.setTool("select");
+    expect(scene.action.menu!().length).toBe(4);
+    ed._hub.add({
+      kind: "flat",
+      id: "primary",
+      active: true,
+      secondary: false,
+      ray: () => ({ origin: [0, 0, 0], direction: [0, 0, 1] }),
+      grip: () => null,
+    });
+    ed._hub.update();
+    ed.captureCamera(true);
+    expect(scene.action.menu!()).toEqual([]);
+    ed.captureCamera(false);
+    ui.right = true;
+    expect(scene.action.menu!()).toEqual([]);
+    ui.right = false;
+    expect(scene.action.menu!().length).toBe(4);
+  });
+
+  it("a piece with clips can be stopped from its ring, and the scene ring sets it going", () => {
+    const { ed, piece, scene, rock } = setUp(true);
+    piece.test(rock);
+    const items = piece.action.menu!();
+    expect(labels(items)).toEqual([
+      "Disable",
+      "Duplicate",
+      "Stop animating",
+      "Delete",
+    ]);
+    items[2]!.handleSelect!();
+    expect(ed.time.stopped).toEqual(["rock"]);
+    piece.test(rock);
+    expect(labels(piece.action.menu!())).toContain("Animate");
+    const all = scene.action.menu!().at(-1)!;
+    expect(all.label).toBe("Animate all (1 stopped)");
+    all.handleSelect!();
+    expect(ed.time.stopped).toEqual([]);
+    expect(scene.action.menu!().length).toBe(4);
   });
 });

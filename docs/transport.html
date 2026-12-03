@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=7333e9f28d96" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=662e7937347f" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Animation transport — tosijs-3d-ensemble</title>
   <meta name="description" content="The editor&#39;s play / pause / speed / scrub for the animation groups its pieces carry (board #3355). A view setting: it never touches the document." />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=4ac9726eac27" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=5beabc5b54f5" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="transport.ts">
 <h1 id="animation-transport">Animation transport</h1>
 <p>The editor&#39;s play / pause / speed / scrub for the animation groups its
@@ -52,6 +52,10 @@ shows the clip, loop and speed the game will. A single group can opt out too:
 code that sets <code>__wreckStopped</code> on it (a destroyed piece&#39;s clip, by
 convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
 so a dead rig stays dead.</p>
+<p><strong>One piece can be stopped while the rest play</strong> (the ring a press and
+hold on a piece opens): its groups are handed to <code>sync</code> as <code>still</code>, and sit
+paused at their first frame, the pose a game shows a library rig it never
+starts in. Turned back on, a piece does what the rest are doing.</p>
 <p><strong>Sim speed is the scene&#39;s, not ours.</strong> <code>&lt;tosi-b3d&gt;</code>&#39;s <code>timeScale</code> slows
 Babylon&#39;s animation groups itself (<code>scene.animationTimeScale</code>, tosijs-3d
 0.11.5, #128), so a group&#39;s <code>speedRatio</code> is the transport&#39;s speed alone.
@@ -134,6 +138,6 @@ Pause needs nothing: a paused scene disables animations.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-em3wsnwj.js"></script>
+  <script type="module" src="hydrate-y9x5934x.js"></script>
 </body>
 </html>

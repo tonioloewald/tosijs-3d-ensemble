@@ -311,8 +311,11 @@ about which claims have been checked:
   scene lane and so in the release attestation: tosijs-3d's
   `tosijs-3d/xr-emulate`, Meta's `iwer` in Chrome, a fake Quest 3): a
   controller's trigger selects the piece its ray is on, a press on an open
-  ring selects nothing behind it, and a trigger hold on a piece opens its ring
-  and the editor stands down. That emulator found the XR
+  ring selects nothing behind it, a trigger hold on a piece opens its ring
+  and the editor stands down, and a trigger hold on the ground opens the
+  scene's ring and its release clears nothing. ⚠️ In a headset a hold is TIME
+  alone (tosijs-3d has no screen point to measure a move from), and a press
+  on the sky reports no mesh (tosijs-3d board #4637). That emulator found the XR
   pointer had never been wired at all (through 0.10.0), behind a doc comment
   saying it was. **Written is not wired**: a device adapter needs a check that
   drives the device, not a test of its shape.

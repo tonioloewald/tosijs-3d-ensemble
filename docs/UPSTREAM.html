@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=7333e9f28d96" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=662e7937347f" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Upstream — what we're waiting on — tosijs-3d-ensemble</title>
   <meta name="description" content="An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=4ac9726eac27" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=5beabc5b54f5" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -433,6 +433,11 @@ older than its card; when they disagree, the card wins.</p>
 <td><strong><code>meshMenu</code>&#39;s <code>menu</code> is not told which mesh was pressed</strong>, so one ring over every piece remembers the piece in its test (run at the press) and reads it in <code>menu</code> (run at the hold), which leans on call order</td>
 <td><a href="https://virta.tosijs.net/?4612">board #4612</a></td>
 </tr>
+<tr>
+<td>74</td>
+<td><strong>In a headset a press on the sky reports no mesh</strong>, so the scene&#39;s ring (a <code>meshMenu</code> on anything that is nobody&#39;s piece) cannot open there, while flat it does: the flat pick finds <code>skybox_nocast</code>, the XR press arrives with <code>null</code> (the skybox is pickable and <code>infiniteDistance</code>). The headset test holds on the ground instead</td>
+<td><a href="https://virta.tosijs.net/?4637">board #4637</a></td>
+</tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
 <p>Each of these is local complexity we carry <strong>because</strong> of a row above. When the
@@ -702,6 +707,6 @@ that is why this project&#39;s word is <strong>ensemble</strong>.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-em3wsnwj.js"></script>
+  <script type="module" src="hydrate-y9x5934x.js"></script>
 </body>
 </html>

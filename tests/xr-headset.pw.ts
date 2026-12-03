@@ -7,7 +7,8 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
 
 /*
   A HEADSET'S TRIGGER SELECTS A PIECE, AND A PRESS THE UI TOOK DOES NOT
-  (board #4411).
+  (board #4411). A trigger hold opens a ring: a piece's on the piece, the
+  scene's on the ground.
 
   Through 0.10.0 the editor never added a controller to its pointer hub: the
   right controller's ray lay on a piece, the trigger was pulled, and the
@@ -72,7 +73,9 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     const up = b.scene.activeCamera.position.clone();
     up.y += 50;
     await t.aim("right", up);
-    await t.press("right"); // the first press after entry may be lost
+    // The first press after entry may be lost. A tap: the emulator's default
+    // press is 500 ms, a hold, and a hold on scenery opens the scene's ring.
+    await t.press("right", 120);
     const mesh = ed._built.pieces.get(TARGET).element.mesh;
     mesh.computeWorldMatrix(true);
     const bb = mesh.getHierarchyBoundingVectors(true);
@@ -139,6 +142,51 @@ test("in a headset the trigger selects, and a press the UI took does not", async
         ) === at,
     };
 
+    // 5. A HOLD ON THE GROUND is the scene's ring (the Time panel's
+    // settings), and the release there clears nothing: the tower stays
+    // selected. Not the sky: in a headset a press on the sky reports no
+    // mesh, so nothing can open there (see UPSTREAM.md).
+    ed.select(TARGET);
+    const eye = b.scene.activeCamera.position;
+    const ground = centre.clone();
+    ground.x = (eye.x + centre.x) / 2;
+    ground.z = (eye.z + centre.z) / 2;
+    ground.y = 0;
+    await t.aim("right", ground);
+    await t.aim("right", ground);
+    result.groundPick = pickNow();
+    {
+      // What the ray is on, whoever owns it (a Babylon Ray, borrowed).
+      const r = t.ray("right");
+      const ray = b.scene.activeCamera.getForwardRay(1e4);
+      ray.origin.copyFrom(r.origin);
+      ray.direction.copyFrom(r.direction);
+      const hit = b.scene.pickWithRay(
+        ray,
+        (m: any) => m.isPickable && m.isEnabled()
+      );
+      result.groundMesh = hit?.pickedMesh?.name ?? null;
+    }
+    t.trigger("right", 1);
+    await t.wait(900);
+    result.groundHeld = {
+      open: b.radialOpen,
+      uiHolds: b.uiHolds("right"),
+      gesture: ed._hub.current != null,
+      title: b._radial?.open?.title ?? null,
+    };
+    t.trigger("right", 0);
+    await t.wait(900);
+    result.groundReleased = {
+      open: b.radialOpen,
+      selection: ed.selection?.id ?? null,
+      playing: ed.time.playing,
+    };
+    // THE CONTROL: a quick press on the ground clears the selection.
+    await t.press("right", 120);
+    await t.wait(300);
+    result.groundTap = ed.selection?.id ?? null;
+
     result.flatPointers = ed._hub.pointers.filter(
       (p: any) => p.kind === "flat"
     ).length;
@@ -161,6 +209,22 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     selection: TARGET,
   });
   expect(out.released).toEqual({ open: false, sameIds: true, sameAt: true });
+  expect(out.groundPick, "the controller's ray is on a piece").toBe(null);
+  expect(out.groundMesh, "the controller's ray is not on the ground").toBe(
+    "ground"
+  );
+  expect(out.groundHeld).toEqual({
+    open: true,
+    uiHolds: true,
+    gesture: false,
+    title: "Scene",
+  });
+  expect(out.groundReleased).toEqual({
+    open: false,
+    selection: TARGET,
+    playing: true,
+  });
+  expect(out.groundTap, "a quick press on the ground").toBe(null);
   expect(out.flatPointers, "flat pointers in the hub").toBe(1);
   expect(realErrors(errors)).toEqual([]);
 });

@@ -381,9 +381,33 @@ closed: its clock button on the system bar opens it.
   them that far through each clip. A clip's speed is Speed times the sim
   speed (see [the transport](/transport/)).
 
+- **One piece can be stopped while the rest play**, from its ring (below):
+  its clips stand at their first frame, the pose a game shows a library rig
+  it never starts (a nested ensemble's, every piece inside it). The panel
+  counts the pieces stopped, and its **Animate all** sets them going again.
+
 From script: `setTimeScale(n)`, `playAnimations(on?)`,
-`setAnimationSpeed(n)`, `scrubAnimations(t)`, and `editor.time` for what the
-panel shows.
+`setAnimationSpeed(n)`, `scrubAnimations(t)`, `animatePiece(id, on?)`,
+`animateAllPieces()`, and `editor.time` for what the panel shows
+(`time.stopped` lists the pieces stopped on their own).
+
+## Press and hold
+
+A press held still for a moment opens a ring where it landed, with a mouse,
+a finger or a headset's trigger: drag toward a slice and let go (in a
+headset, aim, or point the right thumbstick). Let go in the middle and
+nothing happens. A quick press still selects, and a press that moves first
+still turns the view or drags a handle.
+
+- **On a piece:** its own actions, the ones its row in the piece list
+  offers: Disable or Enable, Duplicate, **Stop animating** or **Animate**
+  for a piece with clips the editor plays, and Delete, set apart below the
+  rest and gated so it is not picked by accident.
+- **On the scene** (the ground, the water, the sky; the select tool only):
+  the Time panel's settings. Pause or Animate, Speed, Pause at (a point
+  through every clip), Sim speed, and Animate all when a piece is stopped.
+  In a headset the sky cannot open it yet: a press there reports nothing
+  under it (see UPSTREAM.md).
 
 ## Opening and saving
 
@@ -496,6 +520,11 @@ shows the clip, loop and speed the game will. A single group can opt out too:
 code that sets `__wreckStopped` on it (a destroyed piece's clip, by
 convention; nothing in this package or tosijs-3d sets it) keeps it as it is,
 so a dead rig stays dead.
+
+**One piece can be stopped while the rest play** (the ring a press and
+hold on a piece opens): its groups are handed to `sync` as `still`, and sit
+paused at their first frame, the pose a game shows a library rig it never
+starts in. Turned back on, a piece does what the rest are doing.
 
 **Sim speed is the scene's, not ours.** `<tosi-b3d>`'s `timeScale` slows
 Babylon's animation groups itself (`scene.animationTimeScale`, tosijs-3d
@@ -4424,6 +4453,7 @@ older than its card; when they disagree, the card wins.
 | 71 | ✅ **RESOLVED (tosijs-3d@0.13.4)**: `tosijs-3d/xr-emulate`. The headset check is `tests/xr-headset.pw.ts`, in the scene lane and the release attestation | [board #4470](https://virta.tosijs.net/?4470) |
 | 72 | **A scene paused because it is hidden takes the focus.** A `<tosi-b3d>` in one of the doc browser's hidden test iframes pauses and its pause panel focuses itself; the editor's canvas blurs, Babylon reads that as a release, and a held `meshMenu` ring drops its press. Our scene tests wait for `window.__docTestResults` | [board #4611](https://virta.tosijs.net/?4611) |
 | 73 | **`meshMenu`'s `menu` is not told which mesh was pressed**, so one ring over every piece remembers the piece in its test (run at the press) and reads it in `menu` (run at the hold), which leans on call order | [board #4612](https://virta.tosijs.net/?4612) |
+| 74 | **In a headset a press on the sky reports no mesh**, so the scene's ring (a `meshMenu` on anything that is nobody's piece) cannot open there, while flat it does: the flat pick finds `skybox_nocast`, the XR press arrives with `null` (the skybox is pickable and `infiniteDistance`). The headset test holds on the ground instead | [board #4637](https://virta.tosijs.net/?4637) |
 
 ### Stopgaps we own, and what retires them
 

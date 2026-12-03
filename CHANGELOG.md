@@ -19,6 +19,21 @@ All notable changes to this project are documented here, in
   still selects, a press that moves first still turns the view, and a press
   on a handle stays the handle's however long it is held. The piece held is
   selected as the ring opens.
+- **A press and hold on the scene opens the Time panel as a ring**: on the
+  ground, the water or the sky, with the select tool. Pause or Animate,
+  Speed, Pause at (a point through every clip) and Sim speed, each a slice
+  or a sub-ring of presets with the one in force marked. The selection
+  survives it; a quick press there still clears it. In a headset the sky
+  cannot open it yet (tosijs-3d board #4637); the ground can.
+- **One piece's animations can be stopped while the rest play**: its ring
+  has Stop animating (and Animate to set it going), for a piece with clips
+  the editor plays. Its clips stand at their first frame, the pose a game
+  shows a library rig it never starts; a nested ensemble's ring stops the
+  clips of the pieces inside it. A view setting like the rest of
+  Time: the document is untouched, and a new document starts with every
+  piece on. The Time panel counts the pieces stopped and has Animate all, as
+  the scene ring does. From script: `animatePiece(id, on?)`,
+  `animateAllPieces()`, `editor.time.stopped`.
 - **A tool can be told its gesture was taken from it** (`onGesture.cancel`,
   `PointerHub.cancelGesture`). The editor cancels a gesture once tosijs-3d
   says the UI took the press (`ringTookPress` flat, `uiHolds(hand)` in a

@@ -101,6 +101,7 @@ older than its card; when they disagree, the card wins.
 | 77 | **A moved panel forgets its place on a reload**: the spot is kept per element for the session only. The owner wants it remembered (holding its button already brings it home); a panel shown from a bar menu has no button to hold | [board #4672](https://virta.tosijs.net/?4672) |
 | 78 | **Every system bar button is a panel's**, so the tools cannot be buttons on the bar that stay lit while current (the owner's ask: Select, Insert, Pan on the bar, and as slices of the system ring). The Tools panel stays until there is one | [board #4673](https://virta.tosijs.net/?4673) |
 | 79 | **The UI guidelines say nothing yet about an authoring tool**: modal tools, a panel's button as a menu, remembered panel places, a hold on empty space. Proposed text, from this editor, for the owner to accept | [board #4674](https://virta.tosijs.net/?4674) |
+| 80 | **A bar menu that fronts a panel loses that panel's hold-to-home**: a hold brings home the panel that owns the button, which for the Time and Ensemble menus is the menu's list, so the Time and Ensemble panels cannot be summoned home (code read, not driven). The character builder's Playback controls have the same gap | [board #4689](https://virta.tosijs.net/?4689) |
 
 ### Stopgaps we own, and what retires them
 

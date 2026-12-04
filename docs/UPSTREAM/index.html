@@ -37,7 +37,7 @@
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=accfc6a63cc3" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=8e6124d5e768" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -469,6 +469,16 @@ older than its card; when they disagree, the card wins.</p>
 <td>80</td>
 <td><strong>A bar menu that fronts a panel loses that panel&#39;s hold-to-home</strong>: a hold brings home the panel that owns the button, which for the Time and Ensemble menus is the menu&#39;s list, so the Time and Ensemble panels cannot be summoned home (code read, not driven). The character builder&#39;s Playback controls have the same gap</td>
 <td><a href="https://virta.tosijs.net/?4689">board #4689</a></td>
+</tr>
+<tr>
+<td>81</td>
+<td><strong>In a headset nothing orders the system bar and the panels</strong>: all are blended planes at 1.4 m, and only flat screen panels get a stack rank, so Babylon&#39;s per-eye distance sort decides and overlapping ones swap as the head moves. The owner, on a real headset: overlapping panels &quot;z chase&quot;, and the Ensemble panel covered and z-chased the bar. A drag can also leave a panel over the bar</td>
+<td><a href="https://virta.tosijs.net/?4712">board #4712</a></td>
+</tr>
+<tr>
+<td>82</td>
+<td><strong>No layout space spans a screen and a headset</strong>: the owner&#39;s proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635</td>
+<td><a href="https://virta.tosijs.net/?4713">board #4713</a></td>
 </tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>

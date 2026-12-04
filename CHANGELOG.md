@@ -74,6 +74,15 @@ All notable changes to this project are documented here, in
 
 ### Fixed
 
+- **In a headset, with the test checklist open, a press on a piece or a
+  handle did nothing** except close the checklist. Selecting took a long
+  press, through the piece's ring, and handles could not be dragged (the
+  owner, on a real headset). tosijs-3d makes the checklist panel exclusive,
+  and in a headset a press on the scene closes exclusive panels and is
+  spent doing so (tosijs-3d #4717). The editor now keeps that panel open
+  beside its own, so the press is the scene's. Measured in the emulated
+  headset with a list open: a quick press on a piece selects it and a
+  handle drag moves it, and the checklist stays open.
 - **A click on the sky with the insert tool placed the piece 5 km away.**
   A skybox is drawn at infinite distance but picked where its box is
   (measured on ocean-rig: `skybox_nocast`, 5000 m out). The pick for a

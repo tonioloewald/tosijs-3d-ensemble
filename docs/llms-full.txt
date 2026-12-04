@@ -4487,6 +4487,7 @@ older than its card; when they disagree, the card wins.
 | 80 | **A bar menu that fronts a panel loses that panel's hold-to-home**: a hold brings home the panel that owns the button, which for the Time and Ensemble menus is the menu's list, so the Time and Ensemble panels cannot be summoned home (code read, not driven). The character builder's Playback controls have the same gap | [board #4689](https://virta.tosijs.net/?4689) |
 | 81 | **In a headset nothing orders the system bar and the panels**: all are blended planes at 1.4 m, and only flat screen panels get a stack rank, so Babylon's per-eye distance sort decides and overlapping ones swap as the head moves. The owner, on a real headset: overlapping panels "z chase", and the Ensemble panel covered and z-chased the bar. A drag can also leave a panel over the bar | [board #4712](https://virta.tosijs.net/?4712) |
 | 82 | **No layout space spans a screen and a headset**: the owner's proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635 | [board #4713](https://virta.tosijs.net/?4713) |
+| 83 | **The scene's test checklist panel is exclusive**, and in a headset a press on the scene closes exclusive panels and is spent doing so: with the list open, a press on a piece or a handle only closed it (the owner: "it took a long click to select items in a scene and the manipulator wouldn't work"). It also opens centred, in front of what is being tested. Our stopgap is below | [board #4717](https://virta.tosijs.net/?4717) |
 
 ### Stopgaps we own, and what retires them
 
@@ -4523,6 +4524,7 @@ nobody declared. One has already been collected: see the struck-through row.
 | The `moon` feature's hand-written ranges (tosijs-3d#93)
 | Deferring the piece rename past the keystroke — `renameLater` (tosijs-3d#94)
 | `foldDisposing` (`editor/schema-panel.ts`) — disposing the rows `foldSections` drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)
+| `keepChecklistBeside` (`editor/checklist-panel.ts`) — turning off `exclusive` on the scene's test checklist panel, so a headset press on the scene is not spent closing it; delete it when the panel is `exclusive: 'off'` upstream (board #4717)
 
 ## tosijs
 

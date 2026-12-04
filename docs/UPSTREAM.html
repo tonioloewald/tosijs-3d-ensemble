@@ -24,7 +24,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=eb39d1ec7273" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=2739a72701a5" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Upstream — what we're waiting on — tosijs-3d-ensemble</title>
   <meta name="description" content="An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…" />
@@ -37,7 +37,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=8e6124d5e768" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=75bb947cd206" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -480,6 +480,11 @@ older than its card; when they disagree, the card wins.</p>
 <td><strong>No layout space spans a screen and a headset</strong>: the owner&#39;s proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635</td>
 <td><a href="https://virta.tosijs.net/?4713">board #4713</a></td>
 </tr>
+<tr>
+<td>83</td>
+<td><strong>The scene&#39;s test checklist panel is exclusive</strong>, and in a headset a press on the scene closes exclusive panels and is spent doing so: with the list open, a press on a piece or a handle only closed it (the owner: &quot;it took a long click to select items in a scene and the manipulator wouldn&#39;t work&quot;). It also opens centred, in front of what is being tested. Our stopgap is below</td>
+<td><a href="https://virta.tosijs.net/?4717">board #4717</a></td>
+</tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
 <p>Each of these is local complexity we carry <strong>because</strong> of a row above. When the
@@ -578,7 +583,8 @@ nobody declared. One has already been collected: see the struck-through row.</p>
 | <del>Re-mounting the skybox when a starfield key changes</del> — <strong>gone in 0.8.4</strong> (tosijs-3d#88)
 | The <code>moon</code> feature&#39;s hand-written ranges (tosijs-3d#93)
 | Deferring the piece rename past the keystroke — <code>renameLater</code> (tosijs-3d#94)
-| <code>foldDisposing</code> (<code>editor/schema-panel.ts</code>) — disposing the rows <code>foldSections</code> drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)</p>
+| <code>foldDisposing</code> (<code>editor/schema-panel.ts</code>) — disposing the rows <code>foldSections</code> drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)
+| <code>keepChecklistBeside</code> (<code>editor/checklist-panel.ts</code>) — turning off <code>exclusive</code> on the scene&#39;s test checklist panel, so a headset press on the scene is not spent closing it; delete it when the panel is <code>exclusive: &#39;off&#39;</code> upstream (board #4717)</p>
 <h2 id="tosijs">tosijs</h2>
 <table>
 <thead>
@@ -749,6 +755,6 @@ that is why this project&#39;s word is <strong>ensemble</strong>.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-4np1rmbw.js"></script>
+  <script type="module" src="hydrate-r8axw6yb.js"></script>
 </body>
 </html>

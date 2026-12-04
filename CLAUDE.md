@@ -353,6 +353,13 @@ bunx tosijs-checklist status               # paste into the card when closing it
   list would add a bar button and a system-ring slice to every scene test.
 - ☑ (`checkSquare`) is the checklist's on the bar, so no editor panel may
   wear it (`icon-names.test.ts`).
+- In a headset the checklist panel would eat the press being tested:
+  tosijs-3d makes it exclusive, and a press on the scene closes exclusive
+  panels and goes no further (tosijs-3d #4717). `keepChecklistBeside`
+  turns that off until upstream does. The lane's server has no list, so
+  `tests/xr-checklist.pw.ts` gives its one page a list by answering its
+  `/__checklist` request; that is how to test anything else that only
+  happens with a list open.
 - A list belongs to one change: write it in the session scratchpad, not the
   repo.
 

@@ -216,6 +216,7 @@ import {
   mountLibraries,
   basenameOf,
 } from "../runtime/libraries.js";
+import { keepChecklistBeside } from "./checklist-panel.js";
 import { FlatPointer } from "./input/flat-pointer.js";
 import { xrPointers } from "./input/xr-pointer.js";
 import type { XrControllerLike } from "./input/xr-pointer.js";
@@ -1650,6 +1651,8 @@ export class EnsembleEditor extends withAttributes({
   private _detachXr: (() => void) | null = null;
   /** Takes the piece ring and the scene ring off `<tosi-b3d>` (`_attachRings`). */
   private _detachRings: (() => void) | null = null;
+  /** Stops keeping the test checklist panel non-exclusive (`checklist-panel.ts`). */
+  private _detachChecklist: (() => void) | null = null;
   /** A tool has grabbed something with the press in flight (`captureCamera`). */
   private _cameraHeld = false;
   /** Node → piece id, rebuilt with the ensemble. A stale one selects nothing. */
@@ -2545,6 +2548,11 @@ export class EnsembleEditor extends withAttributes({
     this._unhubPointer = this._hub.add(this._pointer);
     this._attachXr();
     this._attachRings();
+    // A test checklist's panel must not eat the press being tested (tosijs-3d #4717).
+    this._detachChecklist?.();
+    this._detachChecklist = keepChecklistBeside(
+      this._scene as unknown as Element
+    );
     this._attachShortcuts();
 
     /*
@@ -2653,6 +2661,8 @@ export class EnsembleEditor extends withAttributes({
     this._detachXr = null;
     this._detachRings?.();
     this._detachRings = null;
+    this._detachChecklist?.();
+    this._detachChecklist = null;
     this._detachShortcuts?.();
     this._detachShortcuts = null;
     super.disconnectedCallback?.();

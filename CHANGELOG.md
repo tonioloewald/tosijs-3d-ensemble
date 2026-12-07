@@ -7,11 +7,30 @@ All notable changes to this project are documented here, in
 
 ### ⚠️ Breaking
 
-- **Peer `tosijs-3d` is `^0.13.4`** (board #4411). See MIGRATING.md
+- **Peer `tosijs-3d` is `^0.14.0`** (board #4411). See MIGRATING.md
   "Upgrading from 0.10.0".
+- **The Tools panel is gone: the tools are on the system bar.** Select,
+  Insert and Pan are bar buttons, the current one lit, flat and in a
+  headset, and slices of the system ring (both grips), ticked while
+  current (the owner's ask; tosijs-3d 0.14.0's `barTools`, board #4673).
+  Undo and Redo are bar buttons beside them. Duplicate and Delete stay on
+  a piece's ring and its row in the piece list. A bar button cannot be
+  greyed yet, so Undo with nothing to undo does nothing (tosijs-3d board
+  #4970). The tool options panel is "Select options" (and so on), not
+  "Select", so no two bar buttons share a name.
 
 ### Added
 
+- **Panels open where you left them**, across reloads, on a screen and in
+  a headset: tosijs-3d 0.14.0 keeps a moved system panel's spot under its
+  id (board #4672), and each editor panel has one now. Holding a panel's
+  bar button brings it home; holding the Time or Ensemble menu's button
+  brings its panel home and opens it (board #4689).
+- **In a headset the panels are laid out as they are on a screen**: the
+  left and right columns ahead of you, under the bar, instead of one
+  overlapping pile on the left drawn in a different order in each eye
+  (tosijs-3d 0.14.0; board #4671, #4712, #4713). A panel can cover what
+  is behind it there, and a press through it is the panel's.
 - **A press and hold on a piece opens its ring** (tosijs-3d's `meshMenu`;
   board #4411): Disable or Enable, Duplicate and Delete, the actions its row
   in the piece list has, on a ring drawn where the press landed. Delete is
@@ -24,7 +43,7 @@ All notable changes to this project are documented here, in
   Speed, Pause at (a point through every clip) and Sim speed, each a slice
   or a sub-ring of presets with the one in force marked. The selection
   survives it; a quick press there still clears it. In a headset the sky
-  cannot open it yet (tosijs-3d board #4637); the ground can.
+  opens it as well as the ground (tosijs-3d 0.14.0, board #4637).
 - **The Time and Ensemble buttons on the system bar are menus**, as the
   character builder's Animation button is (the owner's ask): each starts
   with its panel's toggle, then the commands the panel is reached for.
@@ -79,10 +98,11 @@ All notable changes to this project are documented here, in
   press, through the piece's ring, and handles could not be dragged (the
   owner, on a real headset). tosijs-3d makes the checklist panel exclusive,
   and in a headset a press on the scene closes exclusive panels and is
-  spent doing so (tosijs-3d #4717). The editor now keeps that panel open
-  beside its own, so the press is the scene's. Measured in the emulated
-  headset with a list open: a quick press on a piece selects it and a
-  handle drag moves it, and the checklist stays open.
+  spent doing so (tosijs-3d #4717). tosijs-3d 0.14.0 makes that panel
+  non-exclusive, so the press is the scene's (the editor kept it open
+  beside its own until then). Measured in the emulated headset with a list
+  open: a quick press on a piece selects it and a handle drag moves it,
+  and the checklist stays open.
 - **A click on the sky with the insert tool placed the piece 5 km away.**
   A skybox is drawn at infinite distance but picked where its box is
   (measured on ocean-rig: `skybox_nocast`, 5000 m out). The pick for a

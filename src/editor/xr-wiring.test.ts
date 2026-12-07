@@ -254,7 +254,7 @@ describe("a gesture the UI took is cancelled, not ended", () => {
 describe("the piece ring", () => {
   type Action = {
     title?: string;
-    menu?: () => Array<Record<string, unknown>>;
+    menu?: (mesh: unknown) => Array<Record<string, unknown>>;
   };
   const setUp = () => {
     // On connect in a page; this editor is never connected.
@@ -312,7 +312,7 @@ describe("the piece ring", () => {
     ed._attachRings();
     const { test, action } = rings[0]!;
     test(child);
-    const items = action.menu!();
+    const items = action.menu!(child);
     expect(ed.selection?.id).toBe("rock");
     // Stop animating keeps its slot on a piece without clips, greyed: a
     // ring is laid out the same on every piece.
@@ -355,11 +355,11 @@ describe("the piece ring", () => {
     // The select tool grabbed a rotate ring: it holds the camera.
     (ed as unknown as { captureCamera(c: boolean): void }).captureCamera(true);
     test(child);
-    expect(action.menu!()).toEqual([]);
+    expect(action.menu!(child)).toEqual([]);
     expect(ed.selection).toBeNull();
     // Let go of the handle, and the next hold is a ring again.
     (ed as unknown as { captureCamera(c: boolean): void }).captureCamera(false);
-    expect(action.menu!().length).toBe(4);
+    expect(action.menu!(child).length).toBe(4);
   });
 
   it("greys what a one-per-scene piece cannot do", () => {
@@ -367,7 +367,7 @@ describe("the piece ring", () => {
     ed._attachRings();
     const { test, action } = rings[0]!;
     test(meshes.sky);
-    const items = action.menu!();
+    const items = action.menu!(meshes.sky);
     const disabled = Object.fromEntries(
       items.map((i) => [i.label, i.disabled === true])
     );
@@ -398,7 +398,9 @@ describe("the scene ring", () => {
     handleSelect?: () => void;
     items?: () => Item[];
   };
-  type Action = { title?: string; menu?: () => Item[] };
+  type Action = { title?: string; menu?: (mesh: unknown) => Item[] };
+  /** What a hold on the scene is on: scenery, nobody's piece. */
+  const SKY = { parent: null };
   type TimeEd = Ed & {
     time: {
       playing: boolean;
@@ -456,7 +458,7 @@ describe("the scene ring", () => {
 
   it("is the Time panel: with nothing to animate, only the sim speed acts", () => {
     const { ed, scene } = setUp();
-    const items = scene.action.menu!();
+    const items = scene.action.menu!(SKY);
     expect(labels(items)).toEqual([
       "Insert",
       "Pause animations",
@@ -482,14 +484,15 @@ describe("the scene ring", () => {
     sim.find((i) => i.label === "¼×")!.handleSelect!();
     expect(ed.time.timeScale).toBe(0.25);
     expect(
-      slice(scene.action.menu!(), "Sim speed").items!().find((i) => i.checked)
-        ?.label
+      slice(scene.action.menu!(SKY), "Sim speed").items!().find(
+        (i) => i.checked
+      )?.label
     ).toBe("¼×");
   });
 
   it("pauses, speeds and poses the animations", () => {
     const { ed, scene } = setUp(true);
-    let items = scene.action.menu!();
+    let items = scene.action.menu!(SKY);
     expect(
       items
         .filter((i) => !["Insert", "Animate all"].includes(i.label))
@@ -497,29 +500,29 @@ describe("the scene ring", () => {
     ).toBe(true);
     slice(items, "Pause animations").handleSelect!();
     expect(ed.time.playing).toBe(false);
-    items = scene.action.menu!();
+    items = scene.action.menu!(SKY);
     // Each slice says what picking it does.
     expect(items[1]!.label).toBe("Animate");
     slice(items, "Speed").items!().find((i) => i.label === "2×")!
       .handleSelect!();
     expect(ed.time.speed).toBe(2);
-    const at = slice(scene.action.menu!(), "Pause at").items!();
+    const at = slice(scene.action.menu!(SKY), "Pause at").items!();
     expect(labels(at)).toEqual(["Start", "¼", "½", "¾", "End"]);
     at.find((i) => i.label === "½")!.handleSelect!();
     expect(
-      slice(scene.action.menu!(), "Pause at").items!().find((i) => i.checked)
+      slice(scene.action.menu!(SKY), "Pause at").items!().find((i) => i.checked)
         ?.label
     ).toBe("½");
-    slice(scene.action.menu!(), "Animate").handleSelect!();
+    slice(scene.action.menu!(SKY), "Animate").handleSelect!();
     expect(ed.time.playing).toBe(true);
   });
 
   it("offers nothing outside the select tool, with a handle grabbed, or to a trigger the UI has", () => {
     const { ed, scene, ui } = setUp();
     ed.setTool("pan");
-    expect(scene.action.menu!()).toEqual([]);
+    expect(scene.action.menu!(SKY)).toEqual([]);
     ed.setTool("select");
-    expect(scene.action.menu!().length).toBe(6);
+    expect(scene.action.menu!(SKY).length).toBe(6);
     ed._hub.add({
       kind: "flat",
       id: "primary",
@@ -530,18 +533,18 @@ describe("the scene ring", () => {
     });
     ed._hub.update();
     ed.captureCamera(true);
-    expect(scene.action.menu!()).toEqual([]);
+    expect(scene.action.menu!(SKY)).toEqual([]);
     ed.captureCamera(false);
     ui.right = true;
-    expect(scene.action.menu!()).toEqual([]);
+    expect(scene.action.menu!(SKY)).toEqual([]);
     ui.right = false;
-    expect(scene.action.menu!().length).toBe(6);
+    expect(scene.action.menu!(SKY).length).toBe(6);
   });
 
   it("a piece with clips can be stopped from its ring, and the scene ring sets it going", () => {
     const { ed, piece, scene, rock } = setUp(true);
     piece.test(rock);
-    const items = piece.action.menu!();
+    const items = piece.action.menu!(rock);
     expect(labels(items)).toEqual([
       "Disable",
       "Duplicate",
@@ -551,19 +554,19 @@ describe("the scene ring", () => {
     items[2]!.handleSelect!();
     expect(ed.time.stopped).toEqual(["rock"]);
     piece.test(rock);
-    expect(labels(piece.action.menu!())).toContain("Animate");
-    const all = scene.action.menu!().at(-1)!;
+    expect(labels(piece.action.menu!(rock))).toContain("Animate");
+    const all = scene.action.menu!(SKY).at(-1)!;
     expect([all.label, all.disabled]).toEqual([
       "Animate all (1 stopped)",
       false,
     ]);
     all.handleSelect!();
     expect(ed.time.stopped).toEqual([]);
-    expect(scene.action.menu!().at(-1)!).toMatchObject({
+    expect(scene.action.menu!(SKY).at(-1)!).toMatchObject({
       label: "Animate all",
       disabled: true,
     });
-    expect(scene.action.menu!().length).toBe(6);
+    expect(scene.action.menu!(SKY).length).toBe(6);
   });
 
   describe("Insert", () => {
@@ -610,14 +613,14 @@ describe("the scene ring", () => {
     it("is greyed on the sky, where there is nowhere to put a piece", () => {
       const { ed, scene } = setUpInsert();
       pressAt(ed, null);
-      expect(slice(scene.action.menu!(), "Insert").disabled).toBe(true);
+      expect(slice(scene.action.menu!(SKY), "Insert").disabled).toBe(true);
     });
 
     it("places the mesh picked where the press landed, selects it, and arms the insert tool", () => {
       const { ed, scene } = setUpInsert();
       pressAt(ed, [1.2, 0, 3.7]);
       ed.gridSnap = 0.5;
-      const insert = slice(scene.action.menu!(), "Insert");
+      const insert = slice(scene.action.menu!(SKY), "Insert");
       expect(insert.disabled).toBe(false);
       const level = insert.items!();
       // The utilities, then one kit's families (one kit: no kit level), a
@@ -647,7 +650,7 @@ describe("the scene ring", () => {
         family: "tree",
       });
       // Next time, the same again is the first slice.
-      const again = slice(scene.action.menu!(), "Insert").items!()[0]!;
+      const again = slice(scene.action.menu!(SKY), "Insert").items!()[0]!;
       expect(again).toMatchObject({ label: "pine", checked: true });
       again.handleSelect!();
       expect(ed.ensemble.pieces.at(-1)).toMatchObject({
@@ -659,7 +662,7 @@ describe("the scene ring", () => {
     it("a family of one is its meshes; the utilities place a feature", () => {
       const { ed, scene } = setUpInsert(kit("sample", ["rock-a", "rock-b"]));
       pressAt(ed, [0, 0, 0]);
-      const level = slice(scene.action.menu!(), "Insert").items!();
+      const level = slice(scene.action.menu!(SKY), "Insert").items!();
       expect(labels(level)).toEqual([
         "nothing placed yet",
         "Utilities",
@@ -676,7 +679,9 @@ describe("the scene ring", () => {
         feature: "lamp",
         mesh: undefined,
       });
-      expect(slice(scene.action.menu!(), "Insert").items!()[0]).toMatchObject({
+      expect(
+        slice(scene.action.menu!(SKY), "Insert").items!()[0]
+      ).toMatchObject({
         label: "lamp",
         checked: true,
       });
@@ -691,7 +696,7 @@ describe("the scene ring", () => {
         { name: "sample", url: "x.glb" },
       ];
       pressAt(ed, [0, 0, 0]);
-      const level = slice(scene.action.menu!(), "Insert").items!();
+      const level = slice(scene.action.menu!(SKY), "Insert").items!();
       expect(labels(level)).toEqual([
         "nothing placed yet",
         "Utilities",
@@ -706,7 +711,7 @@ describe("the scene ring", () => {
       pressAt(ed, [0, 0, 0]);
       // The armed slot, Utilities and one family of 20: the family is the
       // level, paged.
-      const level = slice(scene.action.menu!(), "Insert").items!();
+      const level = slice(scene.action.menu!(SKY), "Insert").items!();
       expect(level.length).toBe(7);
       expect(level.at(-1)!.label).toBe("More (16)");
       const more = level.at(-1)!.items!();

@@ -164,8 +164,7 @@ test("in a headset the trigger selects, and a press the UI took does not", async
 
     // 5. A HOLD ON THE GROUND is the scene's ring (the Time panel's
     // settings), and the release there clears nothing: the tower stays
-    // selected. Not the sky: in a headset a press on the sky reports no
-    // mesh, so nothing can open there (see UPSTREAM.md).
+    // selected. The sky is 5b.
     ed.select(TARGET);
     const eye = b.scene.activeCamera.position;
     const ground = centre.clone();
@@ -206,6 +205,26 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     await t.press("right", 120);
     await t.wait(300);
     result.groundTap = ed.selection?.id ?? null;
+
+    /*
+      5b. A HOLD ON THE SKY is the scene's ring too. Through 0.13.4 a
+      headset press on the sky reported no mesh, so no ring could open
+      there; 0.14.0 makes it a press on the skybox, as it is flat (our
+      board #4637).
+    */
+    const sky = b.scene.activeCamera.position.clone();
+    sky.y += 1000;
+    await t.aim("right", sky);
+    await t.aim("right", sky);
+    t.trigger("right", 1);
+    await t.wait(900);
+    result.skyHeld = {
+      open: b.radialOpen,
+      title: b._radial?.open?.title ?? null,
+    };
+    t.trigger("right", 0);
+    await t.wait(900);
+    result.skyReleased = b.radialOpen;
 
     /*
       6. SQUEEZING GIVES YOU THE SYSTEM RING (both grips, held still), and
@@ -269,6 +288,11 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     playing: true,
   });
   expect(out.groundTap, "a quick press on the ground").toBe(null);
+  expect(out.skyHeld, "a hold on the sky").toEqual({
+    open: true,
+    title: "Scene",
+  });
+  expect(out.skyReleased, "the sky's ring after letting go").toBe(false);
   expect(out.squeezed).toEqual({
     open: true,
     hasTime: true,

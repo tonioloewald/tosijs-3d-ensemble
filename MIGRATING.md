@@ -353,11 +353,28 @@ places:
 
 ## Upgrading from 0.10.0
 
-- **Peer `tosijs-3d` is `^0.13.4`** (was `^0.13.1`). The editor asks its
+- **Peer `tosijs-3d` is `^0.14.0`** (was `^0.13.1`). The editor asks its
   `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
   field's instead of undoing the scene, and its `ringTookPress` and
   `uiHolds` (0.13.4), so a press a radial menu or a panel took selects
-  nothing behind it. Nothing in a document changes.
+  nothing behind it. 0.14.0 puts the editor's tools on the system bar
+  (`barTools`), remembers where a person moved its panels, and lays a
+  headset's panels out as the screen's are. Nothing in a document changes.
+  tosijs-3d 0.14.0 changes seven things under a game's own code (the
+  terrain is solid, a character file fetches only from trusted sites, a
+  scene element is disposed a microtask late, and more): read its
+  Migration.md if you use tosijs-3d directly.
+- **The editor's Tools panel is gone.** Select, Insert and Pan are buttons
+  on the scene's system bar, the current one lit, and Undo and Redo are
+  beside them. Duplicate and Delete are on a piece's ring (a press and
+  hold) and its row in the piece list, as they were. A page that opened
+  or closed the panel keyed `tools` has nothing to open; `setTool(name)`
+  is unchanged. The tool options panel is titled "Select options" (the
+  tool's label and "options"), where it was the tool's label alone.
+- **The editor's panels remember where a person moved them**, on that
+  page, in this browser (tosijs-3d keeps the spot in `localStorage` under
+  each panel's id, `ensemble-<slot>`). Holding a panel's button, or the
+  Time or Ensemble menu's, brings it home.
 - **A tool's gesture can now be cancelled half-way** (`onGesture.cancel`). A
   press and hold on a piece opens its ring after the press has started a
   gesture, and the editor then cancels it instead of ending it: the tool's

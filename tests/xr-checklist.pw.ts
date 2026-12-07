@@ -7,20 +7,24 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
 
 /*
   WITH A TEST CHECKLIST OPEN IN A HEADSET, A PRESS IS STILL THE SCENE'S
-  (tosijs-3d #4717). tosijs-3d makes the scene's checklist panel exclusive,
-  and in a headset a trigger press with no UI under it closes exclusive
-  panels and goes no further. The owner, answering a list in a real headset:
-  "it took a long click to select items in a scene and the manipulator
-  wouldn't work." The editor keeps the panel non-exclusive
-  (`keepChecklistBeside`); with that off, the press below selects nothing
-  and closes the list.
+  (tosijs-3d #4717). In a headset a trigger press with no UI under it closes
+  exclusive panels and goes no further, and through 0.13.4 tosijs-3d made the
+  scene's checklist panel exclusive. The owner, answering a list in a real
+  headset: "it took a long click to select items in a scene and the
+  manipulator wouldn't work." The editor kept the panel non-exclusive until
+  tosijs-3d 0.14.0 did it itself; with an exclusive panel, the press below
+  selects nothing and closes the list (measured on 0.13.4).
 
   The lane's server reads an empty checklist folder (playwright.config.ts),
   so other tests never see a list. This page alone is shown one, by
   answering its `/__checklist` request.
 
-  The piece pressed is one no panel covers: the checklist opens centred,
-  and a press aimed through it is rightly the panel's.
+  The piece pressed is one no panel covers: a press aimed through a panel
+  is rightly the panel's. So only the checklist is open: since tosijs-3d
+  0.14.0 a headset lays the editor's own panels out ahead as they are on
+  screen, and Properties, grown by the selection, covered the selected
+  piece's up handle from the controller (the lane's first 0.14.0 run: the
+  press went to Properties at 1.27 m, and nothing moved).
 */
 test.use({ launchOptions: { args: XR_EMULATOR_CHROME_ARGS } });
 
@@ -93,6 +97,8 @@ test("with a checklist open in a headset, a press selects and a handle drags", a
     await t.aim("right", up);
     await t.press("right", 120); // the first press after entry may be lost
 
+    // The editor's own panels closed, so the checklist is the one in view.
+    for (const own of ed._systemPanels.values()) own.hide();
     const panel = checklist();
     if (panel && !panel.isOpen) panel.toggle();
     await t.wait(800);
@@ -154,6 +160,12 @@ test("with a checklist open in a headset, a press selects and a handle drags", a
     r.onHandle =
       ed._handles?.gripOf(b.scene.pickWithRay(t.ray("right"))?.pickedMesh) !=
       null;
+    // ...and no panel between the controller and the handle.
+    await t.wait(200);
+    const over = b.xrHelper?.pointerSelection?.getMeshUnderPointer(
+      t.controller("right").uniqueId
+    );
+    r.handleCovered = over != null && over.getScene() !== b.scene;
     t.trigger("right", 1);
     await t.wait(150);
     for (let i = 1; i <= 6; i++) {
@@ -180,6 +192,7 @@ test("with a checklist open in a headset, a press selects and a handle drags", a
   expect(out.openAfterPress, "the press closed the checklist").toBe(true);
   expect(out.handle, "the selected piece showed no move-up handle").toBe(true);
   expect(out.onHandle, "the controller's ray missed the handle").toBe(true);
+  expect(out.handleCovered, "a panel covers the handle").toBe(false);
   const [, y0] = out.before as number[];
   const [, y1] = out.after as number[];
   expect(y1, "a handle drag with the list open moved nothing").toBeGreaterThan(

@@ -3,6 +3,7 @@ import { iconData, iconExists, isRegisteredIcon } from "tosijs-3d";
 import { registerEditorTools } from "./tools/built-in.js";
 import { registeredCommands, registeredTools } from "./tools/tool-registry.js";
 import {
+  BAR_COMMANDS,
   EDITOR_ICONS,
   MENU_ICONS,
   PANEL_ICONS,
@@ -95,7 +96,16 @@ describe("icon names", () => {
     // `checkSquare` (b3d-checklist, 0.13.2). Properties wore it too, so a
     // posted list showed two identical buttons side by side, and two
     // identical slices in the system ring.
-    const icons = Object.values(PANEL_ICONS);
+    // The bar holds the tools (tosijs-3d 0.14.0's `barTools`), Undo and
+    // Redo, then the panels.
+    const icons = [
+      ...registeredTools().map((t) => t.icon ?? ""),
+      ...BAR_COMMANDS.map(
+        (name) => registeredCommands().find((c) => c.name === name)?.icon ?? ""
+      ),
+      ...Object.values(PANEL_ICONS),
+    ];
+    expect(icons).not.toContain("");
     expect(new Set(icons).size).toBe(icons.length);
     expect(icons).not.toContain("checkSquare");
   });

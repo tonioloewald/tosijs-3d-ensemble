@@ -315,13 +315,18 @@ about which claims have been checked:
   controller's trigger selects the piece its ray is on, a press on an open
   ring selects nothing behind it, a trigger hold on a piece opens its ring
   and the editor stands down, a trigger hold on the ground opens the
-  scene's ring and its release clears nothing, and both grips open the
+  scene's ring and its release clears nothing, a trigger hold on the sky
+  opens it too (tosijs-3d 0.14.0, board #4637), and both grips open the
   system ring with the Time menu as a sub-ring. The test waits for Enter VR
   to be enabled first: it is disabled until the scene has loaded, and the
   page's pirate kit took 19 s from the CDN one day, past the emulator's own
   10 s wait (every controller read after that failed). ⚠️ In a headset a hold is TIME
-  alone (tosijs-3d has no screen point to measure a move from), and a press
-  on the sky reports no mesh (tosijs-3d board #4637). That emulator found the XR
+  alone (tosijs-3d has no screen point to measure a move from). ⚠️ Since
+  0.14.0 a headset lays the panels out ahead as on a screen, so a panel can
+  stand between the controller and what it aims at, and the press is then
+  the panel's: Properties, grown by a selection, covered the selected
+  piece's handle in `xr-checklist.pw.ts`. A headset test aims where no panel
+  is, and says so (`getMeshUnderPointer` in another scene is a panel). That emulator found the XR
   pointer had never been wired at all (through 0.10.0), behind a doc comment
   saying it was. **Written is not wired**: a device adapter needs a check that
   drives the device, not a test of its shape.
@@ -353,10 +358,10 @@ bunx tosijs-checklist status               # paste into the card when closing it
   list would add a bar button and a system-ring slice to every scene test.
 - ☑ (`checkSquare`) is the checklist's on the bar, so no editor panel may
   wear it (`icon-names.test.ts`).
-- In a headset the checklist panel would eat the press being tested:
-  tosijs-3d makes it exclusive, and a press on the scene closes exclusive
-  panels and goes no further (tosijs-3d #4717). `keepChecklistBeside`
-  turns that off until upstream does. The lane's server has no list, so
+- In a headset an exclusive panel eats a press on the scene: the press
+  closes it and goes no further. Through 0.13.4 the checklist panel was
+  exclusive, so testing with the list open lost presses (tosijs-3d #4717);
+  0.14.0 makes it non-exclusive. The lane's server has no list, so
   `tests/xr-checklist.pw.ts` gives its one page a list by answering its
   `/__checklist` request; that is how to test anything else that only
   happens with a list open.
@@ -527,7 +532,9 @@ reads that as a release. Our own pointer (DOM events) is unaffected, but
 anything tosijs-3d holds by a press is not: a `meshMenu` ring dropped its
 press on every run. `await window.__docTestResults` before driving one
 (tosijs-3d board #4611). Found the way this file recommends: a full stack
-from inside the call that went wrong, not a theory.
+from inside the call that went wrong, not a theory. tosijs-3d 0.14.0 says
+a hidden, paused scene no longer takes the focus; the wait stays until a
+test without it has been measured.
 
 ## Commands
 

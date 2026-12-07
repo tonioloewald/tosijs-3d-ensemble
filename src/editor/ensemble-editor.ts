@@ -187,7 +187,6 @@ import {
   picker3d,
   select3d,
   euler3d,
-  iconGrid3d,
   slider3d,
   toggle3d,
   ui,
@@ -196,6 +195,8 @@ import {
   effectPreset,
   isTyping,
   barMenu,
+  barTools,
+  barAction,
   registerIcons,
 } from "tosijs-3d";
 import type { EffectRecipe } from "tosijs-3d";
@@ -216,7 +217,6 @@ import {
   mountLibraries,
   basenameOf,
 } from "../runtime/libraries.js";
-import { keepChecklistBeside } from "./checklist-panel.js";
 import { FlatPointer } from "./input/flat-pointer.js";
 import { xrPointers } from "./input/xr-pointer.js";
 import type { XrControllerLike } from "./input/xr-pointer.js";
@@ -303,6 +303,7 @@ import type {
   B3dPanel,
   BarMenu,
   BarMenuOption,
+  BarTools,
   MenuAction,
   Panel3d,
   RadialItem,
@@ -393,9 +394,10 @@ interface PressReports {
   readonly ringTookPress?: boolean;
   /** In a headset: this hand's trigger is the UI's until it is let go. */
   uiHolds?(hand: "left" | "right"): boolean;
+  /** `menu` is told the mesh held (0.14.0, our board #4612). */
   meshMenu?(
     target: (mesh: unknown) => boolean,
-    action: { title?: string; menu?: () => RadialItem[] }
+    action: { title?: string; menu?: (mesh: unknown) => RadialItem[] }
   ): () => void;
 }
 
@@ -741,7 +743,6 @@ export function registerEditorIcons(): void {
  * an empty square and says nothing.
  */
 export const PANEL_ICONS = {
-  tools: "mousePointer",
   file: "bookOpen",
   pieces: "menu",
   library: "backpack",
@@ -749,6 +750,9 @@ export const PANEL_ICONS = {
   properties: "ensembleProperties",
   time: "clock",
 } as const;
+
+/** The commands with a button on the system bar (`_syncBarTools`). */
+export const BAR_COMMANDS = ["undo", "redo"] as const;
 
 /** Which system panel a chrome panel is: its key, button and title. */
 interface PanelSlot {
@@ -1651,8 +1655,6 @@ export class EnsembleEditor extends withAttributes({
   private _detachXr: (() => void) | null = null;
   /** Takes the piece ring and the scene ring off `<tosi-b3d>` (`_attachRings`). */
   private _detachRings: (() => void) | null = null;
-  /** Stops keeping the test checklist panel non-exclusive (`checklist-panel.ts`). */
-  private _detachChecklist: (() => void) | null = null;
   /** A tool has grabbed something with the press in flight (`captureCamera`). */
   private _cameraHeld = false;
   /** Node → piece id, rebuilt with the ensemble. A stale one selects nothing. */
@@ -2014,9 +2016,9 @@ export class EnsembleEditor extends withAttributes({
     and a press that moves first still turns the view or drags a handle.
 
     No `tap`: a quick press is left to the select tool, so selecting works
-    the same with or without the ring. The ring does not say which mesh was
-    held, so the test that matched it remembers the piece for `menu`, which
-    runs when the hold opens the ring (tosijs-3d board #4612).
+    the same with or without the ring. `menu` runs when the hold opens the
+    ring and is told the mesh held (tosijs-3d 0.14.0, our board #4612;
+    before it, the test remembered the piece for it).
 
     A PRESS A TOOL HAS GRABBED SOMETHING WITH IS NOT A HOLD. A rotate ring
     is thin and the piece behind it is what the scene's own pick finds, so a
@@ -2039,14 +2041,11 @@ export class EnsembleEditor extends withAttributes({
     this._detachRings = null;
     const b3d = this._scene as unknown as PressReports | null;
     if (!b3d?.meshMenu) return;
-    let held: string | null = null;
     const offPiece = b3d.meshMenu(
-      (mesh) => {
-        held = owningPiece(this._pickIndex(), mesh as never);
-        return held !== null;
-      },
+      (mesh) => owningPiece(this._pickIndex(), mesh as never) !== null,
       {
-        menu: () => {
+        menu: (mesh) => {
+          const held = owningPiece(this._pickIndex(), mesh as never);
           if (held === null) return [];
           if (this._hub.current && this._cameraHeld) return [];
           // The piece you are holding is the one the ring acts on: show it.
@@ -2548,11 +2547,6 @@ export class EnsembleEditor extends withAttributes({
     this._unhubPointer = this._hub.add(this._pointer);
     this._attachXr();
     this._attachRings();
-    // A test checklist's panel must not eat the press being tested (tosijs-3d #4717).
-    this._detachChecklist?.();
-    this._detachChecklist = keepChecklistBeside(
-      this._scene as unknown as Element
-    );
     this._attachShortcuts();
 
     /*
@@ -2661,8 +2655,6 @@ export class EnsembleEditor extends withAttributes({
     this._detachXr = null;
     this._detachRings?.();
     this._detachRings = null;
-    this._detachChecklist?.();
-    this._detachChecklist = null;
     this._detachShortcuts?.();
     this._detachShortcuts = null;
     super.disconnectedCallback?.();
@@ -4653,15 +4645,16 @@ export class EnsembleEditor extends withAttributes({
     worse than no control: it invites trust in a reading it never produced.
   */
   /*
-    FOUR PANELS IN TWO COLUMNS, which is how graphics apps have settled:
+    PANELS IN TWO COLUMNS, which is how graphics apps have settled, and the
+    tools on the system bar above them (`_syncBarTools`):
 
-      left   tool palette      right  tool options
-             piece list               piece properties
+      left   Ensemble              right  tool options, Time
+             piece list / library         piece properties
 
-    In a headset these become wrist-pinned surfaces (`frame: 'left-hand'` /
-    `'right-hand'` via frame-panel), which is why they are grouped by HAND
-    rather than laid out as one sidebar. Same content, two presentations — the
-    SVG UI's whole argument.
+    In a headset tosijs-3d lays the same pins out in one rectangle ahead,
+    under the bar (0.14.0, our board #4713), so the columns keep their
+    arrangement. Same content, two presentations — the SVG UI's whole
+    argument.
 
     Each is its own `panel3d` because a panel clips at its height: stacking
     everything into one made selecting a piece appear to do nothing, since its
@@ -4692,10 +4685,11 @@ export class EnsembleEditor extends withAttributes({
       this._systemPanels.clear();
       for (const el of this._barMenus.values()) el.remove();
       this._barMenus.clear();
+      this._removeBarTools();
       return;
     }
 
-    this._renderPalette();
+    this._syncBarTools();
     this._renderToolOptions();
     this._renderTimePanel();
     /*
@@ -4743,71 +4737,85 @@ export class EnsembleEditor extends withAttributes({
   /** The piece-list panel, held so a rebuild can reveal the selection in it. */
   private _pieceListPanel: Panel3d | null = null;
 
-  private _renderPalette(): void {
+  /*
+    THE TOOLS ARE BUTTONS ON THE SYSTEM BAR, the current one lit (owner,
+    2026-12-03: tools "persistent" on the bar; tosijs-3d 0.14.0's
+    `barTools`, our board #4673). A tool is MODAL: one press makes it the
+    tool and it stays lit while it is, flat and in a headset, and in the
+    system ring (both grips) it is a slice, ticked while current. They
+    were an icon grid in a Tools panel, which cost a panel's room for one
+    row of icons and had to be found before it could be used.
+
+    Undo and Redo are bar ACTIONS: a press does it and nothing stays lit.
+    Duplicate and Delete were the Tools panel's other two commands; they
+    act on a piece, so they live where the piece is, on its ring (a press
+    and hold) and on its row in the piece list, both greyed where they
+    cannot run. ⚠️ A bar action cannot be greyed (tosijs-3d has no
+    `disabled` for one), so Undo with nothing to undo is a press that
+    does nothing; ⌘Z and ⇧⌘Z do the same flat.
+
+    In the scene before every panel, because the bar shows its buttons in
+    scene order and tosijs-3d's guideline puts a tool group first. Made
+    once, and again only when the registered tools change (a consumer's
+    `registerTool` after the editor mounted); a render only says which is
+    current, which `value` does without calling `handleChange`.
+  */
+  private _syncBarTools(): void {
+    const scene = this._scene as unknown as HTMLElement | null;
+    if (!scene) return;
     const tools = registeredTools();
-    const commands = registeredCommands();
-    const ctx = this._toolContext();
-    /*
-      TWO GRIDS, because they are two kinds of thing.
-
-      A tool is MODAL — picking it changes what a gesture means, and exactly one
-      is current, which is `radio`. A command runs once and returns you to what
-      you were doing, which is `buttons`: it fires and nothing stays lit. They
-      were one stack of identical buttons before, so nothing on screen said
-      which of them would still be true a second later.
-
-      Icons rather than words: four cells fit where four labelled rows did not,
-      and a palette is the one place where recognition beats reading.
-    */
-    const current = Math.max(
-      0,
-      tools.findIndex((tool) => tool.name === this._tool)
-    );
-    this._addPanel(
-      "left",
-      { key: "tools", icon: PANEL_ICONS.tools, title: "Tools" },
-      panel3d(
-        { width: PANEL_WIDTH, padding: 8, gap: 6 },
-        iconGrid3d({
-          mode: "radio",
-          selected: current,
-          /*
-            ICONS, CAPTIONS AS TOOLTIPS (owner: "the tools panel could be
-            much smaller (one or two rows) and the captions could be
-            tooltips"; tosijs-3d 0.10.13's `title`, our #112). With no
-            caption to collide, the tools fit one row and the commands
-            another.
-          */
-          columns: Math.max(tools.length, 4),
-          items: tools.map((tool) => ({
-            icon: tool.icon ?? "square",
-            title: tool.label,
-          })),
-          handleSelect: ([index]) => {
-            const picked = tools[index ?? 0];
-            if (picked) this.setTool(picked.name);
-          },
-        }) as never,
-        iconGrid3d({
-          mode: "buttons",
-          columns: Math.max(commands.length, 4),
-          items: commands.map((command) => ({
+    const names = tools.map((tool) => tool.name).join("\n");
+    if (this._barTools && this._barToolNames !== names) this._removeBarTools();
+    if (!this._barTools) {
+      this._barToolNames = names;
+      this._barTools = barTools({
+        tools: tools.map((tool) => ({
+          value: tool.name,
+          icon: tool.icon ?? "square",
+          title: tool.label,
+        })),
+        value: this._tool,
+        handleChange: (name) => this.setTool(name),
+      });
+      // The commands' own icons and names, run as their buttons ran them.
+      this._barActions = BAR_COMMANDS.flatMap((name) => {
+        const command = registeredCommands().find((c) => c.name === name);
+        if (!command) return [];
+        return [
+          barAction({
             icon: command.icon ?? "square",
             title: command.label,
-            // A command that cannot run says so by being greyed, rather than by
-            // running and doing nothing.
-            disabled: command.enabled?.(ctx) === false,
-          })),
-          handleActivate: (index) => {
-            const command = commands[index];
-            if (!command || command.enabled?.(this._toolContext()) === false)
-              return;
-            command.run(this._toolContext());
-          },
-        }) as never
-      )
-    );
+            handleClick: () => {
+              const ctx = this._toolContext();
+              if (command.enabled?.(ctx) !== false) command.run(ctx);
+            },
+          }),
+        ];
+      });
+      const first = Array.from(scene.children).find(
+        (child) => child.tagName === "TOSI-B3D-PANEL"
+      );
+      for (const el of [...this._barTools.buttons, ...this._barActions])
+        scene.insertBefore(el, first ?? null);
+    }
+    if (this._barTools.value !== this._tool) this._barTools.value = this._tool;
   }
+
+  /** Takes the tool buttons and the actions off the bar (`_syncBarTools`). */
+  private _removeBarTools(): void {
+    for (const el of this._barTools?.buttons ?? []) el.remove();
+    for (const el of this._barActions) el.remove();
+    this._barTools = null;
+    this._barActions = [];
+    this._barToolNames = "";
+  }
+
+  /** The tool buttons on the system bar (`_syncBarTools`). */
+  private _barTools: BarTools | null = null;
+  /** Undo and Redo on the system bar. */
+  private _barActions: B3dPanel[] = [];
+  /** Which tools the buttons were made for, to make them again on a change. */
+  private _barToolNames = "";
 
   private _renderToolOptions(): void {
     const tool = getTool(this._tool);
@@ -4828,7 +4836,16 @@ export class EnsembleEditor extends withAttributes({
     });
     this._addPanel(
       "right",
-      { key: "options", icon: PANEL_ICONS.options, title: tool.label },
+      /*
+        "Select options", not "Select": the tool itself is a button on the
+        bar named "Select", and two bar buttons (and two system-ring slices)
+        with one name are two guesses.
+      */
+      {
+        key: "options",
+        icon: PANEL_ICONS.options,
+        title: `${tool.label} options`,
+      },
       panel3d(
         { width: PANEL_WIDTH, padding: 10, gap: 6 },
         ...(widgets as never[])
@@ -7089,6 +7106,13 @@ export class EnsembleEditor extends withAttributes({
     let el = this._systemPanels.get(slot.key);
     if (!el && this._scene) {
       el = b3dPanel({
+        /*
+          An `id` is what makes tosijs-3d remember where a person moved the
+          panel, across reloads, flat and in a headset (0.14.0, our board
+          #4672); holding its button brings it home. Per page, so two
+          editors on one page share their spots.
+        */
+        id: `ensemble-${slot.key}`,
         icon: slot.icon,
         title: slot.title,
         exclusive: "off",
@@ -7164,6 +7188,8 @@ export class EnsembleEditor extends withAttributes({
         icon: slot.icon,
         title: slot.title,
         layout: "list",
+        // Holding the menu's button brings this panel home (0.14.0, #4689).
+        panel,
         options: () => [
           {
             label: `${slot.title.replace(/ •$/, "")} panel`,

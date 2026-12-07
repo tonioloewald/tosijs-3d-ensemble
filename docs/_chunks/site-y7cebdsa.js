@@ -1,0 +1,5 @@
+import{g}from"./site-g0ddn2sr.js";class D{}D.POINTERDOWN=1;D.POINTERUP=2;D.POINTERMOVE=4;D.POINTERWHEEL=8;D.POINTERPICK=16;D.POINTERTAP=32;D.POINTERDOUBLETAP=64;class fv{constructor(s,t){this.type=s,this.event=t}}class Hd extends fv{constructor(s,t,i,e){super(s,t);this.ray=null,this.originalPickingInfo=null,this.skipOnPointerObservable=!1,this.localPosition=new g(i,e)}}class Hs extends fv{get pickInfo(){if(!this._pickInfo)this._generatePickInfo();return this._pickInfo}constructor(s,t,i,e=null){super(s,t);this._pickInfo=i,this._inputManager=e}_generatePickInfo(){if(this._inputManager)this._pickInfo=this._inputManager._pickMove(this.event),this._inputManager._setRayOnPointerInfo(this._pickInfo,this.event),this._inputManager=null}}class wr{}wr.KEYDOWN=1;wr.KEYUP=2;class lu{constructor(s,t){this.type=s,this.event=t}}class Eh extends lu{get skipOnPointerObservable(){return this.skipOnKeyboardObservable}set skipOnPointerObservable(s){this.skipOnKeyboardObservable=s}constructor(s,t){super(s,t);this.type=s,this.event=t,this.skipOnKeyboardObservable=!1}}
+export{D,fv,Hd,Hs,wr,lu,Eh};
+
+//# debugId=AB1D5A6937DDA26564756E2164756E21
+//# sourceMappingURL=site-y7cebdsa.js.map

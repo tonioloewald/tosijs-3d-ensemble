@@ -53,14 +53,14 @@
   },
   "peerDependencies": {
     "tosijs": "^1.10.11",
-    "tosijs-3d": "^0.13.4",
+    "tosijs-3d": "^0.14.0",
     "@babylonjs/core": "^9.0.0"
   },
   "devDependencies": {
-    "@babylonjs/core": "^9.37.0",
-    "@babylonjs/gui": "^9.37.0",
-    "@babylonjs/loaders": "^9.37.0",
-    "@babylonjs/materials": "^9.37.0",
+    "@babylonjs/core": "^9.38.1",
+    "@babylonjs/gui": "^9.38.1",
+    "@babylonjs/loaders": "^9.38.1",
+    "@babylonjs/materials": "^9.38.1",
     "@happy-dom/global-registrator": "^21.0.4",
     "@playwright/test": "1.65.1",
     "@types/bun": "latest",
@@ -69,8 +69,8 @@
     "iwer": "^2.9.2",
     "prettier": "^2.8.8",
     "tosijs": "1.10.11",
-    "tosijs-3d": "0.13.4",
-    "tosijs-ui": "^1.20.1",
+    "tosijs-3d": "0.14.0",
+    "tosijs-ui": "^1.20.6",
     "typescript": "^5.9.3"
   },
   "releaseDoctor": {

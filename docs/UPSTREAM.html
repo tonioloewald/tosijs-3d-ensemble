@@ -24,7 +24,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=2739a72701a5" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=e572557f6d35" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Upstream — what we're waiting on — tosijs-3d-ensemble</title>
   <meta name="description" content="An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…" />
@@ -37,7 +37,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=75bb947cd206" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=ef8fd4f6b55c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -427,63 +427,68 @@ older than its card; when they disagree, the card wins.</p>
 </tr>
 <tr>
 <td>72</td>
-<td><strong>A scene paused because it is hidden takes the focus.</strong> A <code>&lt;tosi-b3d&gt;</code> in one of the doc browser&#39;s hidden test iframes pauses and its pause panel focuses itself; the editor&#39;s canvas blurs, Babylon reads that as a release, and a held <code>meshMenu</code> ring drops its press. Our scene tests wait for <code>window.__docTestResults</code></td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>, not measured here: a scene paused in a hidden frame no longer takes the focus. Our tests still <code>await window.__docTestResults</code>; drop it once a press test without it has been measured. — <strong>A scene paused because it is hidden takes the focus.</strong> A <code>&lt;tosi-b3d&gt;</code> in one of the doc browser&#39;s hidden test iframes pauses and its pause panel focuses itself; the editor&#39;s canvas blurs, Babylon reads that as a release, and a held <code>meshMenu</code> ring drops its press. Our scene tests wait for <code>window.__docTestResults</code></td>
 <td><a href="https://virta.tosijs.net/?4611">board #4611</a></td>
 </tr>
 <tr>
 <td>73</td>
-<td><strong><code>meshMenu</code>&#39;s <code>menu</code> is not told which mesh was pressed</strong>, so one ring over every piece remembers the piece in its test (run at the press) and reads it in <code>menu</code> (run at the hold), which leans on call order</td>
+<td>✅ <strong>RESOLVED and ADOPTED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: <code>menu(mesh)</code>, so the piece ring reads the piece from the mesh it is told and its test no longer remembers it (<code>xr-wiring.test.ts</code>). — <strong><code>meshMenu</code>&#39;s <code>menu</code> is not told which mesh was pressed</strong>, so one ring over every piece remembers the piece in its test (run at the press) and reads it in <code>menu</code> (run at the hold), which leans on call order</td>
 <td><a href="https://virta.tosijs.net/?4612">board #4612</a></td>
 </tr>
 <tr>
 <td>74</td>
-<td><strong>In a headset a press on the sky reports no mesh</strong>, so the scene&#39;s ring (a <code>meshMenu</code> on anything that is nobody&#39;s piece) cannot open there, while flat it does: the flat pick finds <code>skybox_nocast</code>, the XR press arrives with <code>null</code> (the skybox is pickable and <code>infiniteDistance</code>). The headset test holds on the ground instead</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>), checked</strong>: a headset press on the sky is a press on the skybox; <code>tests/xr-headset.pw.ts</code> step 5b holds the trigger on the sky and the scene ring opens. — <strong>In a headset a press on the sky reports no mesh</strong>, so the scene&#39;s ring (a <code>meshMenu</code> on anything that is nobody&#39;s piece) cannot open there, while flat it does: the flat pick finds <code>skybox_nocast</code>, the XR press arrives with <code>null</code> (the skybox is pickable and <code>infiniteDistance</code>). The headset test holds on the ground instead</td>
 <td><a href="https://virta.tosijs.net/?4637">board #4637</a></td>
 </tr>
 <tr>
 <td>75</td>
-<td><strong><code>holdMenu</code> / <code>setDpad</code> never fire in a headset</strong>: the radial host acts on a held button only while no session runs (read in 0.13.4&#39;s <code>radial-host.js</code>, not yet driven), so a tool ring on a controller button, as #4411 suggested, cannot open where it is most wanted. A bar menu reaches a headset through the system ring instead (not wired: the owner&#39;s call)</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: button holds run in a headset (the controllers are the pad). Nothing in the editor calls <code>holdMenu</code> yet. — <strong><code>holdMenu</code> / <code>setDpad</code> never fire in a headset</strong>: the radial host acts on a held button only while no session runs (read in 0.13.4&#39;s <code>radial-host.js</code>, not yet driven), so a tool ring on a controller button, as #4411 suggested, cannot open where it is most wanted. A bar menu reaches a headset through the system ring instead (not wired: the owner&#39;s call)</td>
 <td><a href="https://virta.tosijs.net/?4661">board #4661</a></td>
 </tr>
 <tr>
 <td>76</td>
-<td><strong>In a headset the editor&#39;s panels collapse into one overlapping pile on the left</strong>, drawn in a different order in each eye: the right column (<code>screenAnchor</code> right) seats left, and a column&#39;s pixel tops become angles that overlap. Measured in the emulator with every panel open; the owner&#39;s layout ask (the flat layout spread round the view with a safe margin) is on the card</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: the page&#39;s pins laid out in one rectangle ahead, under the bar. In the emulated headset the four open panels sit at four separate spots; the owner&#39;s headset check is on the test checklist. — <strong>In a headset the editor&#39;s panels collapse into one overlapping pile on the left</strong>, drawn in a different order in each eye: the right column (<code>screenAnchor</code> right) seats left, and a column&#39;s pixel tops become angles that overlap. Measured in the emulator with every panel open; the owner&#39;s layout ask (the flat layout spread round the view with a safe margin) is on the card</td>
 <td><a href="https://virta.tosijs.net/?4671">board #4671</a></td>
 </tr>
 <tr>
 <td>77</td>
-<td><strong>A moved panel forgets its place on a reload</strong>: the spot is kept per element for the session only. The owner wants it remembered (holding its button already brings it home); a panel shown from a bar menu has no button to hold</td>
+<td>✅ <strong>RESOLVED and ADOPTED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: each editor panel has <code>id: ensemble-&lt;slot&gt;</code>, so a moved one opens there next visit; <code>tests/bar-and-places.pw.ts</code> seeds a spot as tosijs-3d stores it and measures where the panel opens, and that <code>home()</code> forgets it. — <strong>A moved panel forgets its place on a reload</strong>: the spot is kept per element for the session only. The owner wants it remembered (holding its button already brings it home); a panel shown from a bar menu has no button to hold</td>
 <td><a href="https://virta.tosijs.net/?4672">board #4672</a></td>
 </tr>
 <tr>
 <td>78</td>
-<td><strong>Every system bar button is a panel&#39;s</strong>, so the tools cannot be buttons on the bar that stay lit while current (the owner&#39;s ask: Select, Insert, Pan on the bar, and as slices of the system ring). The Tools panel stays until there is one</td>
+<td>✅ <strong>RESOLVED and ADOPTED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: <code>barTools</code> (Select, Insert, Pan) and <code>barAction</code> (Undo, Redo) on the bar; the Tools panel is gone (<code>tests/bar-and-places.pw.ts</code>). A bar action cannot be greyed: row 84. — <strong>Every system bar button is a panel&#39;s</strong>, so the tools cannot be buttons on the bar that stay lit while current (the owner&#39;s ask: Select, Insert, Pan on the bar, and as slices of the system ring). The Tools panel stays until there is one</td>
 <td><a href="https://virta.tosijs.net/?4673">board #4673</a></td>
 </tr>
 <tr>
 <td>79</td>
-<td><strong>The UI guidelines say nothing yet about an authoring tool</strong>: modal tools, a panel&#39;s button as a menu, remembered panel places, a hold on empty space. Proposed text, from this editor, for the owner to accept</td>
+<td>✅ <strong>WRITTEN upstream</strong> (UI-DESIGN-NOTES, Principles → &quot;An authoring tool&#39;s chrome&quot;, ca65f323d), all five as proposed, marked as defaults for the owner to keep or change. — <strong>The UI guidelines say nothing yet about an authoring tool</strong>: modal tools, a panel&#39;s button as a menu, remembered panel places, a hold on empty space. Proposed text, from this editor, for the owner to accept</td>
 <td><a href="https://virta.tosijs.net/?4674">board #4674</a></td>
 </tr>
 <tr>
 <td>80</td>
-<td><strong>A bar menu that fronts a panel loses that panel&#39;s hold-to-home</strong>: a hold brings home the panel that owns the button, which for the Time and Ensemble menus is the menu&#39;s list, so the Time and Ensemble panels cannot be summoned home (code read, not driven). The character builder&#39;s Playback controls have the same gap</td>
+<td>✅ <strong>RESOLVED and ADOPTED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: <code>barMenu({ panel })</code> for Time and Ensemble; <code>tests/bar-and-places.pw.ts</code> holds the Time menu&#39;s button and the Time panel opens. — <strong>A bar menu that fronts a panel loses that panel&#39;s hold-to-home</strong>: a hold brings home the panel that owns the button, which for the Time and Ensemble menus is the menu&#39;s list, so the Time and Ensemble panels cannot be summoned home (code read, not driven). The character builder&#39;s Playback controls have the same gap</td>
 <td><a href="https://virta.tosijs.net/?4689">board #4689</a></td>
 </tr>
 <tr>
 <td>81</td>
-<td><strong>In a headset nothing orders the system bar and the panels</strong>: all are blended planes at 1.4 m, and only flat screen panels get a stack rank, so Babylon&#39;s per-eye distance sort decides and overlapping ones swap as the head moves. The owner, on a real headset: overlapping panels &quot;z chase&quot;, and the Ensemble panel covered and z-chased the bar. A drag can also leave a panel over the bar</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>, upstream&#39;s check only: one drawing order in both eyes (the last pressed in front), the bar in front and pressed first. The emulator cannot show z-chase; the owner&#39;s headset check is on the test checklist. — <strong>In a headset nothing orders the system bar and the panels</strong>: all are blended planes at 1.4 m, and only flat screen panels get a stack rank, so Babylon&#39;s per-eye distance sort decides and overlapping ones swap as the head moves. The owner, on a real headset: overlapping panels &quot;z chase&quot;, and the Ensemble panel covered and z-chased the bar. A drag can also leave a panel over the bar</td>
 <td><a href="https://virta.tosijs.net/?4712">board #4712</a></td>
 </tr>
 <tr>
 <td>82</td>
-<td><strong>No layout space spans a screen and a headset</strong>: the owner&#39;s proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>: one rectangle, our <code>screenAnchor</code> pins as they are. ⚠️ A panel can now stand between the controller and what it aims at: in the emulated headset Properties covered a selected piece&#39;s handle, so <code>xr-checklist.pw.ts</code> closes the editor&#39;s panels. — <strong>No layout space spans a screen and a headset</strong>: the owner&#39;s proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635</td>
 <td><a href="https://virta.tosijs.net/?4713">board #4713</a></td>
 </tr>
 <tr>
 <td>83</td>
-<td><strong>The scene&#39;s test checklist panel is exclusive</strong>, and in a headset a press on the scene closes exclusive panels and is spent doing so: with the list open, a press on a piece or a handle only closed it (the owner: &quot;it took a long click to select items in a scene and the manipulator wouldn&#39;t work&quot;). It also opens centred, in front of what is being tested. Our stopgap is below</td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>), stopgap retired</strong>: the checklist panel is non-exclusive; <code>keepChecklistBeside</code> is deleted, and <code>tests/xr-checklist.pw.ts</code> passes without it and fails with the panel made exclusive again. — <strong>The scene&#39;s test checklist panel is exclusive</strong>, and in a headset a press on the scene closes exclusive panels and is spent doing so: with the list open, a press on a piece or a handle only closed it (the owner: &quot;it took a long click to select items in a scene and the manipulator wouldn&#39;t work&quot;). It also opens centred, in front of what is being tested. Our stopgap is below</td>
 <td><a href="https://virta.tosijs.net/?4717">board #4717</a></td>
+</tr>
+<tr>
+<td>84</td>
+<td><strong>A bar action cannot be greyed</strong>: <code>barAction</code> and a <code>whenPressed</code> bar button take no <code>disabled</code>, so Undo with nothing to undo is a press that does nothing, flat, in a headset and as a system-ring slice. The Tools panel&#39;s icon grid greyed it. The ring already reads <code>b.disabled</code>; only the scene&#39;s own buttons ever set it</td>
+<td><a href="https://virta.tosijs.net/?4970">board #4970</a></td>
 </tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
@@ -584,7 +589,7 @@ nobody declared. One has already been collected: see the struck-through row.</p>
 | The <code>moon</code> feature&#39;s hand-written ranges (tosijs-3d#93)
 | Deferring the piece rename past the keystroke — <code>renameLater</code> (tosijs-3d#94)
 | <code>foldDisposing</code> (<code>editor/schema-panel.ts</code>) — disposing the rows <code>foldSections</code> drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)
-| <code>keepChecklistBeside</code> (<code>editor/checklist-panel.ts</code>) — turning off <code>exclusive</code> on the scene&#39;s test checklist panel, so a headset press on the scene is not spent closing it; delete it when the panel is <code>exclusive: &#39;off&#39;</code> upstream (board #4717)</p>
+| <del><code>keepChecklistBeside</code> (<code>editor/checklist-panel.ts</code>)</del> — <strong>gone in 0.14.0</strong>: the checklist panel is non-exclusive upstream (board #4717)</p>
 <h2 id="tosijs">tosijs</h2>
 <table>
 <thead>
@@ -755,6 +760,6 @@ that is why this project&#39;s word is <strong>ensemble</strong>.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-r8axw6yb.js"></script>
+  <script type="module" src="hydrate-m6t59y1x.js"></script>
 </body>
 </html>

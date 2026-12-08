@@ -23,7 +23,7 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
   at 60 degrees and Animate all at -60. The second test goes down the
   Insert sub-rings by name, pointing where `radialLayout` puts each one.
 
-  ⚠️ Waits for the doc corpus first: see piece-ring.pw.ts and CLAUDE.md.
+  No wait for the doc corpus since tosijs-3d 0.14.0: see piece-ring.pw.ts.
 */
 type Group = {
   isPlaying: boolean;
@@ -77,7 +77,6 @@ async function openOceanRig(page: Page): Promise<void> {
     const ed = document.querySelector("tosi-ensemble-editor") as Ed & {
       update(id: string, patch: Record<string, unknown>): void;
     };
-    await (window as { __docTestResults?: Promise<unknown> }).__docTestResults;
     /*
       The sample `table` the rig calls `objective` is big enough to enclose
       the reactor, so every press lands on the table. Off, and the camera on

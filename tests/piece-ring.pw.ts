@@ -17,11 +17,14 @@ import { collectPageErrors, realErrors } from "./page-errors.js";
   not, whenever the pointer paused before letting go (the drag measured from
   the body it was moving).
 
-  ⚠️ BOTH WAIT FOR THE DOC CORPUS FIRST. The doc browser runs each page's
-  tests in hidden iframes on load; a `<tosi-b3d>` there pauses because its
-  document is hidden, and its pause panel takes the focus. The editor's
-  canvas blurs, Babylon reads the blur as a release, and the ring loses the
-  press it was held by. Found here; tosijs-3d's to fix (see UPSTREAM.md).
+  Neither waits for the doc corpus any more. The doc browser runs each
+  page's tests in hidden iframes on load, and through tosijs-3d 0.13.4 a
+  `<tosi-b3d>` there, paused because its document is hidden, took the
+  focus: the editor's canvas blurred, Babylon read the blur as a release,
+  and the ring lost the press it was held by, on every run. Both tests
+  waited for `window.__docTestResults` until 0.14.0 fixed it (#4611),
+  measured 2026-12-08: holds made while the corpus ran kept their ring in
+  every run, and the canvas never blurred.
 */
 type Piece = { id: string; at: number[] };
 type Ed = Element & {
@@ -51,8 +54,6 @@ async function openOutpost(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const ed = document.querySelector("tosi-ensemble-editor") as Ed;
     await ed.load("/ensembles/outpost.json");
-    // The corpus's hidden scenes take the focus while they start: see above.
-    await (window as { __docTestResults?: Promise<unknown> }).__docTestResults;
     await new Promise((r) => setTimeout(r, 1500));
     ed.select(null);
     ed.setTool("select");

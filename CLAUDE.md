@@ -523,18 +523,25 @@ here, because none of them fails loudly.
   against that behaviour, their `rot` values were never doing anything, and
   fixing it will MOVE things. Check before assuming a regression.
 
-## A scene test that presses must wait for the doc corpus
+## A scene test no longer waits for the doc corpus
 
-The doc site runs every page's tests in hidden iframes on load (about 6 s).
-A `<tosi-b3d>` in one pauses because its document is hidden, and its pause
-panel takes the focus from the page: the editor's canvas blurs and Babylon
-reads that as a release. Our own pointer (DOM events) is unaffected, but
-anything tosijs-3d holds by a press is not: a `meshMenu` ring dropped its
-press on every run. `await window.__docTestResults` before driving one
+The doc site runs every page's tests in hidden iframes on load (about 6 s;
+16–18 s in the scene lane on 2026-12-08). Through tosijs-3d 0.13.4 a
+`<tosi-b3d>` in one, paused because its document is hidden, took the focus
+from the page: the editor's canvas blurred and Babylon read that as a
+release. Our own pointer (DOM events) was unaffected, but anything tosijs-3d
+holds by a press was not: a `meshMenu` ring dropped its press on every run,
+so the scene tests that press awaited `window.__docTestResults` first
 (tosijs-3d board #4611). Found the way this file recommends: a full stack
-from inside the call that went wrong, not a theory. tosijs-3d 0.14.0 says
-a hidden, paused scene no longer takes the focus; the wait stays until a
-test without it has been measured.
+from inside the call that went wrong, not a theory.
+
+0.14.0 fixed it, and the wait is gone, measured rather than assumed
+(2026-12-08). A probe holding on a piece from the moment the editor was up
+got a ring that opened and held in all five runs while the corpus was still
+running, and the canvas never blurred. The four tests that waited then
+passed three times each without it. If a press tosijs-3d holds is lost in a
+scene test again, look at the focus first: a `blur` on the canvas,
+`document.activeElement`.
 
 ## Commands
 

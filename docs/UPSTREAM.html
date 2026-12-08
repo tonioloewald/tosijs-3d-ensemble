@@ -37,7 +37,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=ef8fd4f6b55c" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=1972969154a8" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -427,7 +427,7 @@ older than its card; when they disagree, the card wins.</p>
 </tr>
 <tr>
 <td>72</td>
-<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>, not measured here: a scene paused in a hidden frame no longer takes the focus. Our tests still <code>await window.__docTestResults</code>; drop it once a press test without it has been measured. — <strong>A scene paused because it is hidden takes the focus.</strong> A <code>&lt;tosi-b3d&gt;</code> in one of the doc browser&#39;s hidden test iframes pauses and its pause panel focuses itself; the editor&#39;s canvas blurs, Babylon reads that as a release, and a held <code>meshMenu</code> ring drops its press. Our scene tests wait for <code>window.__docTestResults</code></td>
+<td>✅ <strong>RESOLVED (<a href="mailto:tosijs-3d@0.14.0">tosijs-3d@0.14.0</a>)</strong>, measured here 2026-12-08: a ring hold made while the doc corpus ran kept its press in 5 of 5 runs and the canvas never blurred, and the four scene tests that awaited <code>window.__docTestResults</code> passed 3 of 3 each without it. The wait is gone. — <strong>A scene paused because it is hidden takes the focus.</strong> A <code>&lt;tosi-b3d&gt;</code> in one of the doc browser&#39;s hidden test iframes pauses and its pause panel focuses itself; the editor&#39;s canvas blurs, Babylon reads that as a release, and a held <code>meshMenu</code> ring drops its press. Our scene tests wait for <code>window.__docTestResults</code></td>
 <td><a href="https://virta.tosijs.net/?4611">board #4611</a></td>
 </tr>
 <tr>

@@ -66,9 +66,6 @@ test("in a headset the trigger selects, and a press the UI took does not", async
     const w = window as any;
     const ed = document.querySelector("tosi-ensemble-editor") as any;
     await ed.load("/ensembles/outpost.json");
-    // The doc corpus's hidden scenes take the focus while they start (see
-    // piece-ring.pw.ts); let them finish before driving anything.
-    await w.__docTestResults;
     await new Promise((r) => setTimeout(r, 1500));
     ed.select(null);
     ed.setTool("select");

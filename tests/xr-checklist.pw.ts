@@ -72,7 +72,6 @@ test("with a checklist open in a headset, a press selects and a handle drags", a
     const w = window as any;
     const ed = document.querySelector("tosi-ensemble-editor") as any;
     await ed.load("/ensembles/outpost.json");
-    await w.__docTestResults;
     await new Promise((r) => setTimeout(r, 1500));
     ed.select(null);
     ed.setTool("select");

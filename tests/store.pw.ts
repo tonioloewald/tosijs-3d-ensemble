@@ -30,8 +30,7 @@ test("open from the store, edit, and save as a new file", async ({ page }) => {
     () =>
       !!(
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { store?: unknown })
-          | null
+          (Element & { store?: unknown }) | null
       )?.store,
     { timeout: 60_000 }
   );
@@ -471,8 +470,7 @@ test("a never-stored document is clean until edited, then dirty", async ({
     () =>
       (
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { ensemble?: { name?: string } })
-          | null
+          (Element & { ensemble?: { name?: string } }) | null
       )?.ensemble?.name === "pirate-cove",
     null,
     { timeout: 60_000 }

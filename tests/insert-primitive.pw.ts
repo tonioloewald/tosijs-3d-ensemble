@@ -65,8 +65,7 @@ test("terrain and a cloud deck can be inserted into the default scene", async ({
           cloudDeck: "tosi-b3d-cloud-deck",
         }[feature]!;
         const el = ed.shadowRoot!.querySelector(tag) as
-          | (Element & { scene?: unknown })
-          | null;
+          (Element & { scene?: unknown }) | null;
         const scene = (
           ed.shadowRoot!.querySelector("tosi-b3d") as unknown as {
             scene: {

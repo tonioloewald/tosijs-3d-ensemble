@@ -98,7 +98,7 @@ const ctx = (options: Record<string, unknown> = {}): ToolContext =>
     canRedo: () => false,
     meshNames: () => [],
     meshCatalog: () => [],
-  } as ToolContext);
+  }) as ToolContext;
 
 /** Re-register with a fixed answer for what the ray grabs. */
 const withGrip = (grip: Grip | null) => {

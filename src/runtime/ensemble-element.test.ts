@@ -64,7 +64,7 @@ describe("<tosi-ensemble>'s nested cache", () => {
         status: ok ? 200 : 404,
         statusText: ok ? "OK" : "Not Found",
         json: async () => body,
-      } as Response)) as unknown as typeof fetch;
+      }) as Response) as unknown as typeof fetch;
 
   it("a load re-reads its nested ensembles and resolves against its url", async () => {
     const el = await make();

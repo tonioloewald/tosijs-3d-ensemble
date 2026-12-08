@@ -497,8 +497,7 @@ export function flattenEnsemble(
               const fetched = fetchedKeys(featureRegistration(name));
               const hasData = !!(
                 featureRegistration(name)?.schema as
-                  | { "x-data"?: unknown }
-                  | undefined
+                  { "x-data"?: unknown } | undefined
               )?.["x-data"];
               if (!refs.length && !fetched.size && !hasData) return [name, cfg];
               const copy = { ...(cfg as Record<string, unknown>) };
@@ -514,8 +513,7 @@ export function flattenEnsemble(
                   copy[key] = rebase(copy[key] as string, base);
               // ...and so is one inside structured data (a recipe, #3428).
               const schema = featureRegistration(name)?.schema as
-                | { "x-data"?: Record<string, unknown> }
-                | undefined;
+                { "x-data"?: Record<string, unknown> } | undefined;
               for (const [key, spec] of Object.entries(
                 schema?.["x-data"] ?? {}
               ))
@@ -532,7 +530,7 @@ export function flattenEnsemble(
         : undefined;
       const renamedLibrary =
         piece.library !== undefined
-          ? libraryName.get(piece.library) ?? piece.library
+          ? (libraryName.get(piece.library) ?? piece.library)
           : undefined;
       const scale = narrowScale(placed.scale);
       const nonTrivialRot = placed.rot.some((v) => v !== 0);

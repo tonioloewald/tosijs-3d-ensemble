@@ -178,8 +178,7 @@ export function migrate(input: Ensemble): Migration {
 
   pieces.forEach((piece, index) => {
     const features = piece.features as
-      | Record<string, Record<string, unknown>>
-      | undefined;
+      Record<string, Record<string, unknown>> | undefined;
     if (!features) return;
     const at = (feature: string, key: string) =>
       `/pieces/${index}/features/${feature}/${key}`;

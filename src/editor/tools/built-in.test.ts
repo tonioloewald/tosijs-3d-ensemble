@@ -42,7 +42,7 @@ const ctx = (options: Record<string, unknown> = {}): ToolContext =>
     meshCatalog: () => [],
     pickPoint: () => groundPoint,
     meshNames: () => ["building", "tree"],
-  } as ToolContext);
+  }) as ToolContext;
 
 beforeEach(() => {
   registerEditorTools();
@@ -157,15 +157,14 @@ describe("id generation", () => {
 */
 describe("delete and duplicate on a singleton", () => {
   it("are disabled for a sky, enabled for a terrain", async () => {
-    const { registerSceneFeatures } = await import(
-      "../../runtime/features-scene.js"
-    );
+    const { registerSceneFeatures } =
+      await import("../../runtime/features-scene.js");
     registerSceneFeatures();
     registerEditorTools();
     const cmd = (name: string) =>
       registeredCommands().find((c) => c.name === name)!;
     const on = (piece: Record<string, unknown>) =>
-      ({ selection: piece } as unknown as ToolContext);
+      ({ selection: piece }) as unknown as ToolContext;
     const sky = { id: "sky", at: [0, 0, 0], features: { skybox: {} } };
     const land = { id: "land", at: [0, 0, 0], features: { terrain: {} } };
     for (const name of ["delete", "duplicate"]) {

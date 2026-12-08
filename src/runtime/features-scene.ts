@@ -726,9 +726,7 @@ function linkToPiece(
   */
   const target = ctx.handle(id) as { handles?: Map<string, unknown> } | null;
   const element = target?.handles?.get?.(targetFeature) as
-    | { id?: string }
-    | null
-    | undefined;
+    { id?: string } | null | undefined;
   if (!element || typeof element !== "object") {
     console.warn(
       `tosijs-3d-ensemble: ${feature}.${key} "${id}" is not a ${targetFeature} piece in this ensemble; the link is ignored.`
@@ -967,8 +965,8 @@ function registerSceneFeaturesNow(): void {
         settings.kind === "spot"
           ? "TOSI-B3D-SPOT-LIGHT"
           : settings.kind === "area"
-          ? "TOSI-B3D-AREA-LIGHT"
-          : "TOSI-B3D-POINT-LIGHT";
+            ? "TOSI-B3D-AREA-LIGHT"
+            : "TOSI-B3D-POINT-LIGHT";
       if (element.tagName.toUpperCase() !== wanted) return false;
       return updateAttrs(handle, {
         intensity: settings.intensity,
@@ -1026,8 +1024,8 @@ function registerSceneFeaturesNow(): void {
         settings.kind === "spot"
           ? b3dSpotLight({ ...common, angle: settings.angle })
           : settings.kind === "area"
-          ? b3dAreaLight(common)
-          : b3dPointLight(common);
+            ? b3dAreaLight(common)
+            : b3dPointLight(common);
       const mounted = add(ctx, element);
       /*
         The program is an OBJECT, so it is set as a property rather than an
@@ -1890,7 +1888,7 @@ function registerSceneFeaturesNow(): void {
       return out;
     };
   const asBoolean = (on: boolean) =>
-    ({ type: "boolean", enum: undefined, default: on } as Spec);
+    ({ type: "boolean", enum: undefined, default: on }) as Spec;
 
   registerFeature({
     name: "weatherCell",

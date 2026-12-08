@@ -47,8 +47,7 @@ export const scrollPanel = (page: Page, title: string, dy: number) =>
       const p = Array.from(
         ed.shadowRoot.querySelectorAll("tosi-b3d-panel")
       ).find((x) => (x as HTMLElement).title === title) as
-        | (HTMLElement & { svg: { scrollBy?: (d: number) => void } })
-        | undefined;
+        (HTMLElement & { svg: { scrollBy?: (d: number) => void } }) | undefined;
       p?.svg?.scrollBy?.(dy);
     },
     { title, dy }

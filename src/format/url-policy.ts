@@ -182,8 +182,7 @@ function refTarget(root: unknown, ref: string): unknown {
   for (const prefix of ["#/$defs/", "#/definitions/"]) {
     if (!ref.startsWith(prefix)) continue;
     const table = (root as Node | undefined)?.[prefix.slice(2, -1)] as
-      | Node
-      | undefined;
+      Node | undefined;
     return table?.[ref.slice(prefix.length)];
   }
   return undefined;
@@ -333,11 +332,11 @@ export function deepFetchedProblems(
               )}" is none of the forms this field takes`,
             }
           : leaf === "unfollowable"
-          ? {
-              code: "unsupported-feature-url",
-              message: `refused: the schema cannot be followed here (nested past ${MAX_DEPTH} levels, or a $ref that resolves to nothing), so any url inside is unchecked`,
-            }
-          : fetchedValueProblem(v, leaf.keywords);
+            ? {
+                code: "unsupported-feature-url",
+                message: `refused: the schema cannot be followed here (nested past ${MAX_DEPTH} levels, or a $ref that resolves to nothing), so any url inside is unchecked`,
+              }
+            : fetchedValueProblem(v, leaf.keywords);
       if (problem) out.push({ ...problem, path });
       return v;
     },

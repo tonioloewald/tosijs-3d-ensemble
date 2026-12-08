@@ -67,7 +67,7 @@
     "chokidar": "^5.0.0",
     "happy-dom": "^21.0.4",
     "iwer": "^2.9.2",
-    "prettier": "^2.8.8",
+    "prettier": "^3.10.2",
     "tosijs": "1.10.11",
     "tosijs-3d": "0.14.0",
     "tosijs-ui": "^1.20.6",

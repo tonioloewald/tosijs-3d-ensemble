@@ -404,8 +404,7 @@ function registerDoor(): void {
 
       // `use` latches the door open; approach holds it while you are near.
       const interactive = ctx.feature("interactive") as
-        | InteractiveHandle
-        | undefined;
+        InteractiveHandle | undefined;
       if (openOn === "use" && interactive) {
         ctx.onDispose(interactive.onUse(() => (held = !held)));
       }
@@ -413,10 +412,10 @@ function registerDoor(): void {
       everyFrame(ctx, (dt) => {
         const wants =
           openOn === "approach"
-            ? interactive?.near ?? false
+            ? (interactive?.near ?? false)
             : openOn === "use"
-            ? held
-            : false;
+              ? held
+              : false;
         state = stepDoor(state, dt, rules, wants);
         if (state.phase === "closed" && !wants) held = false;
         const amount = doorAmount(state, motion === "slide" ? slide : full);
@@ -523,8 +522,7 @@ function registerTrigger(): void {
       // substrate a door uses — a trigger you must operate is not a different
       // mechanism, only a different consequence.
       const interactive = ctx.feature("interactive") as
-        | InteractiveHandle
-        | undefined;
+        InteractiveHandle | undefined;
       const h = handle as { fire: (event: "enter" | "exit") => void };
       if (interactive) ctx.onDispose(interactive.onUse(() => h.fire("enter")));
     },

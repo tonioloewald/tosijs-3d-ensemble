@@ -30,7 +30,8 @@ describe("a nested piece's box (#3440)", () => {
     const build = {};
     let walks = 0;
     const children = () => (
-      walks++, [{ node: body(box(0, 1)) }, { element: {} }]
+      walks++,
+      [{ node: body(box(0, 1)) }, { element: {} }]
     );
     for (let frame = 0; frame < 600; frame++)
       nest.measure(build, "rig", children, origin);

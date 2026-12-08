@@ -15,7 +15,7 @@ const doc = (recommends: unknown) =>
     name: "t",
     pieces: [{ id: "a", at: [0, 0, 0] }],
     recommends,
-  } as never);
+  }) as never;
 
 describe("applyRecommendations", () => {
   it("copies known keys onto the host and says what it applied", () => {

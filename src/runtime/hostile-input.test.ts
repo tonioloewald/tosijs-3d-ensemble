@@ -28,7 +28,7 @@ import type { SceneElement } from "../format/registry.js";
 */
 
 const fakeScene = () =>
-  ({ appendChild: () => {}, remove: () => {} } as unknown as SceneElement);
+  ({ appendChild: () => {}, remove: () => {} }) as unknown as SceneElement;
 
 describe("declaredConfig is an allow-list, not a denylist", () => {
   const reg = {
@@ -187,9 +187,8 @@ describe("a feature's allow-list fails closed (#3357)", () => {
     const { registerSceneFeatures } = await import("./features-scene.js");
     const { registerCombatPreset } = await import("../presets/combat.js");
     const { registerWorldPreset } = await import("../presets/world.js");
-    const { acceptedKeys, registeredFeatures } = await import(
-      "../format/registry.js"
-    );
+    const { acceptedKeys, registeredFeatures } =
+      await import("../format/registry.js");
     registerSceneFeatures();
     const undo = registerCombatPreset();
     registerWorldPreset();

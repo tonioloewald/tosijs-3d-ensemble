@@ -198,8 +198,7 @@ test("a clean recipe plays, and activity shows its stop names", async ({
         scene: { particleSystems: Ps[] };
       };
       const el = b3d.querySelector("tosi-b3d-effect") as
-        | (Element & { recipe: unknown })
-        | null;
+        (Element & { recipe: unknown }) | null;
       return {
         hasRecipe: !!el?.recipe,
         alive: b3d.scene.particleSystems.reduce(

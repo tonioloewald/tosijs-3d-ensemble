@@ -92,8 +92,7 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
       const group = (): Group | undefined =>
         (
           ed._built.pieces.get("reactor")?.element?.mesh as
-            | { metadata?: { animationGroups?: Group[] } }
-            | undefined
+            { metadata?: { animationGroups?: Group[] } } | undefined
         )?.metadata?.animationGroups?.[0];
       const g = group()!;
       const span = g.to - g.from;
@@ -254,8 +253,7 @@ test("the editor plays a rig's animations, slows them with the sim, and scrubs t
           };
           const g = (
             ed._built.pieces.get("reactor")?.element?.mesh as
-              | { metadata?: { animationGroups?: unknown[] } }
-              | undefined
+              { metadata?: { animationGroups?: unknown[] } } | undefined
           )?.metadata?.animationGroups?.[0];
           return (
             !!g &&

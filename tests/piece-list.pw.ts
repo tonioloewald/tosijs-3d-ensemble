@@ -32,8 +32,7 @@ test("filtering hides rows without touching the selection", async ({
   await page.waitForFunction(
     () => {
       const ed = document.querySelector("tosi-ensemble-editor") as
-        | (Element & { ensemble?: { pieces?: unknown[] } })
-        | null;
+        (Element & { ensemble?: { pieces?: unknown[] } }) | null;
       return (ed?.ensemble?.pieces?.length ?? 0) > 10;
     },
     null,
@@ -148,8 +147,7 @@ test("the id field renames the piece in the document", async ({ page }) => {
   await page.waitForFunction(
     () => {
       const ed = document.querySelector("tosi-ensemble-editor") as
-        | (Element & { ensemble?: { pieces?: unknown[] } })
-        | null;
+        (Element & { ensemble?: { pieces?: unknown[] } }) | null;
       return (ed?.ensemble?.pieces?.length ?? 0) > 10;
     },
     null,

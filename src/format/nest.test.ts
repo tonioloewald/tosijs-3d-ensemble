@@ -382,9 +382,8 @@ describe("nestedUrl", () => {
 
 describe("one rule for piece references (0.8.0 review)", () => {
   it("a consumer field marked only x-widget: ref is prefixed when nested", async () => {
-    const { registerFeature, unregisterFeature } = await import(
-      "./registry.js"
-    );
+    const { registerFeature, unregisterFeature } =
+      await import("./registry.js");
     registerFeature({
       name: "zz-follows",
       schema: {
@@ -527,9 +526,8 @@ describe("one walker for fetched strings (#3439)", () => {
   });
 
   it("rebases a url once when its node and a union branch both say uri (#3495)", async () => {
-    const { rewriteFetched, deepFetchedProblems } = await import(
-      "./url-policy.js"
-    );
+    const { rewriteFetched, deepFetchedProblems } =
+      await import("./url-policy.js");
     const uri = { type: "string", format: "uri-reference" };
     for (const union of ["anyOf", "oneOf"]) {
       const schema = {

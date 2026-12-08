@@ -83,8 +83,7 @@ export function placeMesh(
 
   if (has) {
     const combat = ctx.features.destroyable as
-      | { hp?: number; armor?: number; explode?: boolean }
-      | undefined;
+      { hp?: number; armor?: number; explode?: boolean } | undefined;
     const element = b3dDestroyable({
       library: ctx.library,
       meshName: piece.mesh,

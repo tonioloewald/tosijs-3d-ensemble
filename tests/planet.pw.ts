@@ -231,8 +231,7 @@ test("clearing a preset-written planet field restores the preset's value", async
     page.evaluate(() => {
       const ed = document.querySelector("tosi-ensemble-editor") as Ed;
       return ed._built?.pieces.get("globe")?.handles.get("planet")?.ocean as
-        | number
-        | undefined;
+        number | undefined;
     });
   await page.evaluate(() => {
     (

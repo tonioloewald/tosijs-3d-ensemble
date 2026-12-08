@@ -1216,8 +1216,8 @@ export class EnsembleEditor extends withAttributes({
           const now: Vec3 | null = el
             ? [Number(el.x ?? 0), Number(el.y ?? 0), Number(el.z ?? 0)]
             : node?.position
-            ? [node.position.x, node.position.y, node.position.z]
-            : null;
+              ? [node.position.x, node.position.y, node.position.z]
+              : null;
           if (!now) return false;
           const to = piece.at ?? [0, 0, 0];
           const from = was.at ?? [0, 0, 0];
@@ -3528,8 +3528,7 @@ export class EnsembleEditor extends withAttributes({
     this.closeEffect();
     const piece = this._ensemble.pieces.find((p) => p.id === id);
     const cfg = piece?.features?.effect as
-      | { preset?: string; recipe?: unknown }
-      | undefined;
+      { preset?: string; recipe?: unknown } | undefined;
     const scene = (this._scene as unknown as { scene?: unknown } | null)
       ?.scene as { activeCamera?: unknown } | undefined;
     if (!piece || !cfg || !scene || !this._scene) return false;
@@ -3589,8 +3588,7 @@ export class EnsembleEditor extends withAttributes({
     this.edit("edit effect", (ensemble) => {
       const piece = ensemble.pieces.find((p) => p.id === id);
       const cfg = piece?.features?.effect as
-        | Record<string, unknown>
-        | undefined;
+        Record<string, unknown> | undefined;
       if (cfg) cfg.recipe = structuredClone(recipe);
     });
   }
@@ -3605,8 +3603,7 @@ export class EnsembleEditor extends withAttributes({
     if (!tool) return;
     const piece = this._ensemble.pieces.find((p) => p.id === tool.id);
     const cfg = piece?.features?.effect as
-      | { recipe?: unknown; preset?: string }
-      | undefined;
+      { recipe?: unknown; preset?: string } | undefined;
     if (!cfg) {
       this.closeEffect({ rebuild: false }); // called from inside a rebuild
       return;
@@ -3643,7 +3640,7 @@ export class EnsembleEditor extends withAttributes({
       player.activity =
         activity >= 0
           ? Math.min(1, activity)
-          : (tool.handle.api.recipe as { activity?: number }).activity ?? 1;
+          : ((tool.handle.api.recipe as { activity?: number }).activity ?? 1);
     }
     this._followEffectTool();
   }
@@ -3691,8 +3688,7 @@ export class EnsembleEditor extends withAttributes({
     const id = this._effectTool?.id;
     if (!id) return;
     const element = this._built?.pieces.get(id)?.handles.get("effect") as
-      | HTMLElement
-      | undefined;
+      HTMLElement | undefined;
     element?.remove();
   }
 
@@ -4096,8 +4092,7 @@ export class EnsembleEditor extends withAttributes({
     if (!this._handles) return;
     const camera = (this._scene as unknown as { scene?: SceneWithCamera }).scene
       ?.activeCamera as
-      | { position?: { x: number; y: number; z: number } }
-      | undefined;
+      { position?: { x: number; y: number; z: number } } | undefined;
     const eye = camera?.position;
     const built = this.selection
       ? this._built?.pieces.get(this.selection.id)
@@ -4618,8 +4613,7 @@ export class EnsembleEditor extends withAttributes({
   private _isLogScaled(feature: string, key: string): boolean {
     const spec = (
       featureRegistration(feature)?.schema as
-        | { properties?: Record<string, { "x-scale"?: string }> }
-        | undefined
+        { properties?: Record<string, { "x-scale"?: string }> } | undefined
     )?.properties?.[key];
     return spec?.["x-scale"] === "log" || spec?.["x-scale"] === "log2";
   }
@@ -4627,8 +4621,7 @@ export class EnsembleEditor extends withAttributes({
   private _precisionFor(feature: string, key: string): number {
     const spec = (
       featureRegistration(feature)?.schema as
-        | { properties?: Record<string, { "x-precision"?: number }> }
-        | undefined
+        { properties?: Record<string, { "x-precision"?: number }> } | undefined
     )?.properties?.[key];
     return typeof spec?.["x-precision"] === "number"
       ? spec["x-precision"]
@@ -5713,9 +5706,9 @@ export class EnsembleEditor extends withAttributes({
     const armedMesh = armed.mesh as string | undefined;
     // The armed mesh's own kit: the palette's `library` follows its picker.
     const armedEntry = armedMesh
-      ? catalog.find(
+      ? (catalog.find(
           (e) => e.mesh === armedMesh && e.library === armed.library
-        ) ?? catalog.find((e) => e.mesh === armedMesh)
+        ) ?? catalog.find((e) => e.mesh === armedMesh))
       : undefined;
     if (armedFeature)
       items.push({
@@ -6130,7 +6123,7 @@ export class EnsembleEditor extends withAttributes({
       const built = this._built?.pieces.get(piece.id);
       wanted.push({
         id: piece.id,
-        at: built ? this._liveOrigin(built) : piece.at ?? [0, 0, 0],
+        at: built ? this._liveOrigin(built) : (piece.at ?? [0, 0, 0]),
       });
     }
     if (!wanted.length && !this._beacons) return;

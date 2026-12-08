@@ -110,8 +110,8 @@ test("drill into a nested rig, edit it, save it, pop out and see it in both plac
         src.endsWith("/nest-edit/kit/rig.json")
           ? "store/rig.json"
           : src.endsWith("/nest-edit/level.json")
-          ? "store/level.json"
-          : null,
+            ? "store/level.json"
+            : null,
     };
     await ed.load("/nest-edit/level.json");
   });

@@ -10,7 +10,7 @@ import type { Ensemble } from "../format/types.js";
   live, is testable without a browser or Babylon.
 */
 const fakeScene = () =>
-  ({ appendChild: () => {}, remove: () => {} } as unknown as SceneElement);
+  ({ appendChild: () => {}, remove: () => {} }) as unknown as SceneElement;
 
 /*
   Features are stated EXPLICITLY here rather than via roles, because the format
@@ -284,7 +284,7 @@ describe("buildEnsemble", () => {
         ({
           appendChild: () => {},
           remove: () => {},
-        } as unknown as SceneElement),
+        }) as unknown as SceneElement,
     });
     const built = buildEnsemble(two, {
       scene: fakeScene(),
@@ -418,7 +418,7 @@ describe("a piece that ends with no body is reported", () => {
         { id: "tower", mesh: "Control Tower", at: [0, 0, 0] },
         { id: "dome", mesh: "Dome", at: [2, 0, 0] },
       ],
-    } as Ensemble);
+    }) as Ensemble;
 
   it("says so ONCE when no placer was supplied, and names the fix", () => {
     const built = buildEnsemble(meshed(), { scene: fakeScene() });
@@ -485,7 +485,7 @@ describe("an unchecked mesh set says so", () => {
     ({
       name: "meshed",
       pieces: [{ id: "tower", mesh: "Control Tower", at: [0, 0, 0] }],
-    } as Ensemble);
+    }) as Ensemble;
 
   it("warns when nothing could verify the names", () => {
     const built = buildEnsemble(meshed(), {

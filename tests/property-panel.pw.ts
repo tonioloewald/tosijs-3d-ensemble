@@ -48,8 +48,7 @@ test("editing a SET string property reaches the document", async ({ page }) => {
     () =>
       !!(
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { shadowRoot: ShadowRoot })
-          | null
+          (Element & { shadowRoot: ShadowRoot }) | null
       )?.shadowRoot?.querySelector("tosi-b3d"),
     { timeout: 60_000 }
   );

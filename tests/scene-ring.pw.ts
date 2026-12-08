@@ -219,8 +219,7 @@ const clip = (page: Page, ms = 900) =>
     const ed = document.querySelector("tosi-ensemble-editor") as Ed;
     const g = (
       ed._built.pieces.get("reactor")?.element?.mesh as
-        | { metadata?: { animationGroups?: Group[] } }
-        | undefined
+        { metadata?: { animationGroups?: Group[] } } | undefined
     )?.metadata?.animationGroups?.[0];
     if (!g) return null;
     const frame = () => g.animatables[0]?.masterFrame ?? g.from;

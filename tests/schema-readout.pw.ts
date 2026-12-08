@@ -50,8 +50,7 @@ test("a frequency slider shows its unit and its wavelength", async ({
     () =>
       !!(
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { shadowRoot: ShadowRoot })
-          | null
+          (Element & { shadowRoot: ShadowRoot }) | null
       )?.shadowRoot?.querySelector("tosi-b3d"),
     { timeout: 60_000 }
   );

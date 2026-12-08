@@ -43,8 +43,7 @@ test("a wind piece blows a drifting storm across the scene", async ({
     const cellX = () =>
       (
         b3d.querySelector("tosi-b3d-weather-cell") as
-          | (Element & { x: number })
-          | null
+          (Element & { x: number }) | null
       )?.x ?? NaN;
     const calm = b3d.windSpeed;
 

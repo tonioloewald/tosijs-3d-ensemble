@@ -38,8 +38,7 @@ test.describe("a load is not overtaken by the page's own src", () => {
       () =>
         !!(
           document.querySelector("tosi-ensemble-editor") as
-            | (Element & { shadowRoot: ShadowRoot })
-            | null
+            (Element & { shadowRoot: ShadowRoot }) | null
         )?.shadowRoot?.querySelector("tosi-b3d"),
       { timeout: 60_000 }
     );

@@ -87,7 +87,7 @@ export function roleFeatures(name: Role): Features | undefined {
  * rest of the feature they did not mention.
  */
 export function featuresOf(piece: Piece): Features {
-  const base = piece.role ? roleFeatures(piece.role) ?? {} : {};
+  const base = piece.role ? (roleFeatures(piece.role) ?? {}) : {};
   const out: Features = { ...base };
   for (const [name, cfg] of Object.entries(piece.features ?? {})) {
     out[name] = { ...(base[name] ?? {}), ...cfg };

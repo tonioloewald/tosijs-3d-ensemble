@@ -257,10 +257,10 @@ const sig = (v: number): string => {
     a >= 100
       ? 0
       : a >= 10
-      ? 1
-      : a >= 1
-      ? 2
-      : Math.min(8, 3 - Math.floor(Math.log10(a)));
+        ? 1
+        : a >= 1
+          ? 2
+          : Math.min(8, 3 - Math.floor(Math.log10(a)));
   return String(Number(v.toFixed(decimals)));
 };
 

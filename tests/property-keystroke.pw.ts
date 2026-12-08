@@ -47,8 +47,7 @@ test("typing into a SET string property edits it, and moves nothing", async ({
     () =>
       !!(
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { shadowRoot: ShadowRoot })
-          | null
+          (Element & { shadowRoot: ShadowRoot }) | null
       )?.shadowRoot?.querySelector("tosi-b3d"),
     { timeout: 60_000 }
   );

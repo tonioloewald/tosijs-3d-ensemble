@@ -55,8 +55,7 @@ test("the land-and-sky sample builds its world and its galaxy", async ({
     () =>
       !!(
         document.querySelector("tosi-ensemble-editor") as
-          | (Element & { shadowRoot: ShadowRoot })
-          | null
+          (Element & { shadowRoot: ShadowRoot }) | null
       )?.shadowRoot?.querySelector("tosi-b3d"),
     { timeout: 60_000 }
   );
@@ -72,8 +71,7 @@ test("the land-and-sky sample builds its world and its galaxy", async ({
     await new Promise((r) => setTimeout(r, 6000));
     const root = ed.shadowRoot;
     const skybox = root.querySelector("tosi-b3d-skybox") as
-      | (Element & { timeOfDay: number })
-      | null;
+      (Element & { timeOfDay: number }) | null;
     // Noon-ish, so "is the sky alive" has an unambiguous answer.
     if (skybox) skybox.timeOfDay = 14;
     await new Promise((r) => setTimeout(r, 2500));

@@ -129,9 +129,12 @@ test("a volcano piece raises a cone where it stands, smokes, and moves", async (
       };
     }, points);
 
-  await page.evaluate((d) => {
-    (document.querySelector("tosi-ensemble-editor") as Ed).ensemble = d;
-  }, doc([300, 0, -200]));
+  await page.evaluate(
+    (d) => {
+      (document.querySelector("tosi-ensemble-editor") as Ed).ensemble = d;
+    },
+    doc([300, 0, -200])
+  );
 
   // Flank (inside the cone, outside the crater) vs. far plain ground.
   const flank: [number, number] = [300 + 150, -200];

@@ -25,7 +25,7 @@ const scene = () =>
     remove: () => {},
     ownerDocument: null,
     scene: { activeCamera: { position: { x: 0, y: 0, z: 0 } } },
-  } as unknown as SceneElement);
+  }) as unknown as SceneElement;
 
 const withFeatures = (
   features: Record<string, Record<string, unknown>>

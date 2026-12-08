@@ -3,7 +3,7 @@ import { migrate, slugify } from "./migrate.js";
 import type { Ensemble } from "./types.js";
 
 const doc = (pieces: unknown[]): Ensemble =>
-  ({ name: "legacy", pieces } as Ensemble);
+  ({ name: "legacy", pieces }) as Ensemble;
 
 describe("slugify", () => {
   it("makes a legible id from a mesh name", () => {

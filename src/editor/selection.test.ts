@@ -21,7 +21,7 @@ const built = (pieces: Record<string, { element?: object; node?: object }>) =>
         },
       ])
     ),
-  } as unknown as BuiltEnsemble);
+  }) as unknown as BuiltEnsemble;
 
 describe("selection", () => {
   it("indexes element bodies by their mesh and node bodies by themselves", () => {

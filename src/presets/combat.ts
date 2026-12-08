@@ -298,11 +298,9 @@ export function registerCombatPreset(): () => void {
       const sourceId = cfg.source as string | undefined;
       if (!sourceId) return;
       const source = ctx.handle(sourceId) as
-        | (SceneElement & { combatId?: string })
-        | undefined;
+        (SceneElement & { combatId?: string }) | undefined;
       const target = ctx.element as
-        | (SceneElement & { combatId?: string })
-        | null;
+        (SceneElement & { combatId?: string }) | null;
       const combat = (
         ctx.scene as unknown as {
           combat?: Map<string, Record<string, unknown>>;

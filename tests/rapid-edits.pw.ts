@@ -59,15 +59,13 @@ test("a burst of edits settles at the same scene, and goes quiet", async ({
         ensemble?: { pieces?: unknown[] };
       };
       const ed = document.querySelector("tosi-ensemble-editor") as
-        | (Element & View)
-        | null;
+        (Element & View) | null;
       let last = -1;
       let stable = 0;
       for (let i = 0; i < 200 && stable < 6; i++) {
         await new Promise((r) => setTimeout(r, 250));
         const b3d = ed?.shadowRoot?.querySelector("tosi-b3d") as
-          | (Element & { scene?: { meshes?: unknown[] } })
-          | null;
+          (Element & { scene?: { meshes?: unknown[] } }) | null;
         const n = b3d?.scene?.meshes?.length ?? 0;
         const ready =
           (ed?._built?.pieces?.size ?? 0) >=

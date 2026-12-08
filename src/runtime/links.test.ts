@@ -17,7 +17,7 @@ import type { Ensemble } from "../format/types.js";
   it, which is the only reason to trust the fix.
 */
 const fakeScene = () =>
-  ({ appendChild: () => {}, remove: () => {} } as unknown as SceneElement);
+  ({ appendChild: () => {}, remove: () => {} }) as unknown as SceneElement;
 
 const registered: string[] = [];
 const register = (...args: Parameters<typeof registerLink>) => {
@@ -55,7 +55,7 @@ const twoPieces = (links: unknown[]): Ensemble =>
       { id: "field", mesh: "F", at: [0, 10, 0] },
     ],
     links,
-  } as Ensemble);
+  }) as Ensemble;
 
 describe("the link phase", () => {
   it("invokes a handler for a payload key", () => {

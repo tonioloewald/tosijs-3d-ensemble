@@ -45,7 +45,7 @@ const load = (f: string): Ensemble =>
   JSON.parse(readFileSync(`${DIR}/${f}`, "utf8"));
 
 const fakeScene = () =>
-  ({ appendChild: () => {}, remove: () => {} } as unknown as SceneElement);
+  ({ appendChild: () => {}, remove: () => {} }) as unknown as SceneElement;
 
 /*
   PUT IT BACK. Registries are global and the suite shares a process, so a file

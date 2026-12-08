@@ -59,8 +59,7 @@ test("a still sky comes up lit on every cold load", async ({ page }) => {
       () =>
         !!(
           document.querySelector("tosi-ensemble") as
-            | (Element & { built?: { pieces?: Map<string, unknown> } })
-            | null
+            (Element & { built?: { pieces?: Map<string, unknown> } }) | null
         )?.built?.pieces?.size,
       { timeout: 60_000 }
     );

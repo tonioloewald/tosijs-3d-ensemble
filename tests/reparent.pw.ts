@@ -121,8 +121,7 @@ test("the scene survives repeated SPA re-parenting", async ({ page }) => {
       let stable = 0;
       while (Date.now() < deadline) {
         const ed = document.querySelector("tosi-ensemble-editor") as
-          | (Element & { shadowRoot: ShadowRoot | null })
-          | null;
+          (Element & { shadowRoot: ShadowRoot | null }) | null;
         const b3d = ed?.shadowRoot?.querySelector("tosi-b3d") as
           | (Element & {
               scene?: {

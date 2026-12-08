@@ -72,8 +72,7 @@ const propertiesOf = (
   feature: string
 ): Record<string, Record<string, unknown>> => {
   const schema = featureRegistration(feature)?.schema as
-    | { properties?: Record<string, Record<string, unknown>> }
-    | undefined;
+    { properties?: Record<string, Record<string, unknown>> } | undefined;
   return schema?.properties ?? {};
 };
 

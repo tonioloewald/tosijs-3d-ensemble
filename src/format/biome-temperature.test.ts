@@ -18,7 +18,7 @@ const doc = (biomeTemperature: unknown) =>
         features: { terrain: { biome: true, biomeTemperature } },
       },
     ],
-  } as never);
+  }) as never;
 
 describe("terrainConfig", () => {
   it("reads -1 as tosijs-3d's default, not -50 °C", () => {

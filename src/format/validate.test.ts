@@ -251,7 +251,7 @@ describe("scale, uniform or per axis", () => {
     ({
       name: "e",
       pieces: [{ id: "a", mesh: "X", at: [0, 0, 0], scale }],
-    } as unknown as Ensemble);
+    }) as unknown as Ensemble;
 
   it("accepts both canonical spellings", () => {
     expect(codes(withScale(2))).not.toContain("bad-scale");
@@ -348,7 +348,7 @@ describe("an unchecked mesh set says so", () => {
         { id: "good", mesh: "Control Tower", at: [0, 0, 0] },
         { id: "bad", mesh: "Contorl Towr", at: [0, 0, 0] },
       ],
-    } as Ensemble);
+    }) as Ensemble;
 
   it("reports the typo when it CAN check", () => {
     expect(codes(typo(), { meshes: new Set(["Control Tower"]) })).toContain(

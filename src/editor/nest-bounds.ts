@@ -121,8 +121,8 @@ export class NestBounds {
         !list.some(pending) && bounds
           ? undefined
           : same
-          ? Math.min((prior.backoff ?? 1) * 2, MAX_BACKOFF)
-          : 1;
+            ? Math.min((prior.backoff ?? 1) * 2, MAX_BACKOFF)
+            : 1;
       this.cache = { key, id, bounds, at, wait: backoff, backoff };
     }
     const cache = this.cache!;

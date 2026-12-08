@@ -82,8 +82,7 @@ test("a level of nested rigs builds every lamp where its parents put it", async 
     () =>
       ((
         document.querySelector("tosi-ensemble") as
-          | (Element & { built?: { pieces: Map<string, unknown> } })
-          | null
+          (Element & { built?: { pieces: Map<string, unknown> } }) | null
       )?.built?.pieces.size ?? 0) > 0,
     null,
     { timeout: 60_000 }

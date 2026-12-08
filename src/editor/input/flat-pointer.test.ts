@@ -19,7 +19,7 @@ const scene = {
 const setup = () => {
   const canvas = document.createElement("canvas");
   canvas.getBoundingClientRect = () =>
-    ({ left: 0, top: 0, width: 100, height: 100 } as DOMRect);
+    ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
   document.body.append(canvas);
   const pointer = new FlatPointer(
     canvas as unknown as HTMLCanvasElement,

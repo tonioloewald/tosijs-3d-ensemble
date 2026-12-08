@@ -495,8 +495,8 @@ function acceptsProblem(schema: FeatureSchema | undefined): boolean {
   return accepts === "*"
     ? false
     : Array.isArray(accepts) && accepts.length
-    ? accepts.includes("*")
-    : !schema?.properties;
+      ? accepts.includes("*")
+      : !schema?.properties;
 }
 
 /** Look up one feature registration. */
@@ -536,8 +536,7 @@ export function acceptedKeys(
   registration: { schema?: FeatureSchema } | undefined
 ): Set<string> | null {
   const schema = registration?.schema as
-    | (FeatureSchema & { "x-accepts"?: string[] | "*" })
-    | undefined;
+    (FeatureSchema & { "x-accepts"?: string[] | "*" }) | undefined;
   /*
     `x-accepts` WINS, and the distinction cost a regression to learn.
 
@@ -573,8 +572,7 @@ export function fetchedKeys(
   registration: { schema?: FeatureSchema } | undefined
 ): Map<string, Set<string>> {
   const schema = registration?.schema as
-    | (FeatureSchema & { "x-fetched"?: Record<string, string[]> })
-    | undefined;
+    (FeatureSchema & { "x-fetched"?: Record<string, string[]> }) | undefined;
   const out = new Map<string, Set<string>>();
   for (const [key, keywords] of Object.entries(schema?.["x-fetched"] ?? {}))
     out.set(key, new Set(keywords));
@@ -629,8 +627,7 @@ export function dataProblems(
   value: unknown
 ): ReturnType<typeof deepFetchedProblems> {
   const schema = registration?.schema as
-    | (FeatureSchema & { "x-data"?: Record<string, unknown> })
-    | undefined;
+    (FeatureSchema & { "x-data"?: Record<string, unknown> }) | undefined;
   const spec = schema?.["x-data"]?.[key];
   return spec ? deepFetchedProblems(spec, value, schema) : [];
 }
@@ -888,7 +885,7 @@ export function insertPosition(feature: string, clicked: Vec3 | null): Vec3 {
     rule === "point"
       ? [at[0], at[1], at[2]]
       : rule === "height"
-      ? [0, at[1], 0]
-      : [rule[0], rule[1], rule[2]];
+        ? [0, at[1], 0]
+        : [rule[0], rule[1], rule[2]];
   return where;
 }

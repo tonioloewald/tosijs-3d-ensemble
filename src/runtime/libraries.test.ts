@@ -13,7 +13,7 @@ const scene = (libraries: Record<string, string[]>): SceneElement =>
   ({
     getLibrary: (type: string) =>
       libraries[type] ? { getNames: () => libraries[type]! } : null,
-  } as unknown as SceneElement);
+  }) as unknown as SceneElement;
 
 const ensemble = (names: string[]): Ensemble => ({
   name: "e",

@@ -35,7 +35,7 @@ const ctx = (options: Record<string, unknown>): ToolContext =>
     canUndo: () => false,
     canRedo: () => false,
     meshNames: () => [],
-  } as unknown as ToolContext);
+  }) as unknown as ToolContext;
 
 /** A click: the gesture starts and ends on the same ray. */
 const ray = { origin: [0, 5, 0] as Vec3, direction: [0, -1, 0] as Vec3 };

@@ -113,7 +113,7 @@ export class XrPointer implements EditorPointer {
   private component(id: string): number {
     const c = this.controller.motionController?.getComponent?.(id);
     if (!c) return 0;
-    return c.pressed ? 1 : c.value ?? 0;
+    return c.pressed ? 1 : (c.value ?? 0);
   }
 
   get active(): boolean {

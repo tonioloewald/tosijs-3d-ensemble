@@ -72,8 +72,7 @@ test("⌘Z in a scene field does not undo the scene", async ({ page }) => {
     page.evaluate(() => {
       const ed = document.querySelector("tosi-ensemble-editor") as Ed;
       const ground = ed.ensemble?.pieces?.find((p) => p.id === "ground") as
-        | { features?: { ground?: { texture?: string } } }
-        | undefined;
+        { features?: { ground?: { texture?: string } } } | undefined;
       return {
         texture: ground?.features?.ground?.texture,
         canUndo: ed.canUndo(),

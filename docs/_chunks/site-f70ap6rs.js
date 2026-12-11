@@ -1,0 +1,5 @@
+import{Qp,ai}from"./site-m9r7enxn.js";import{li,He}from"./site-gaychhwy.js";class ql extends ai{constructor(t){super(t);this.key=this.registerDataInput("key",li),this.keyCode=this.registerDataOutput("keyCode",li),this.keyValue=this.registerDataOutput("keyValue",li),this.shiftKey=this.registerDataOutput("shiftKey",He),this.ctrlKey=this.registerDataOutput("ctrlKey",He),this.altKey=this.registerDataOutput("altKey",He),this.metaKey=this.registerDataOutput("metaKey",He),this.commandOrCtrl=this.registerDataOutput("commandOrCtrl",He)}_executeEvent(t,a){let e=a.event,s=this.key.getValue(t);if(s&&s!==e.code)return!0;return this.keyCode.setValue(e.code,t),this.keyValue.setValue(e.key,t),this.shiftKey.setValue(e.shiftKey,t),this.ctrlKey.setValue(e.ctrlKey,t),this.altKey.setValue(e.altKey,t),this.metaKey.setValue(e.metaKey,t),this.commandOrCtrl.setValue(Qp?e.metaKey:e.ctrlKey,t),this._execute(t),!this.config?.stopPropagation}_preparePendingTasks(t){}_cancelPendingTasks(t){}}
+export{ql};
+
+//# debugId=6C4BB6FECAFBF33164756E2164756E21
+//# sourceMappingURL=site-f70ap6rs.js.map

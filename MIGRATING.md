@@ -353,7 +353,7 @@ places:
 
 ## Upgrading from 0.10.0
 
-- **Peer `tosijs-3d` is `^0.14.0`** (was `^0.13.1`). The editor asks its
+- **Peer `tosijs-3d` is `^0.14.2`** (was `^0.13.1`). The editor asks its
   `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
   field's instead of undoing the scene, and its `ringTookPress` and
   `uiHolds` (0.13.4), so a press a radial menu or a panel took selects
@@ -363,7 +363,10 @@ places:
   tosijs-3d 0.14.0 changes seven things under a game's own code (the
   terrain is solid, a character file fetches only from trusted sites, a
   scene element is disposed a microtask late, and more): read its
-  Migration.md if you use tosijs-3d directly.
+  Migration.md if you use tosijs-3d directly. 0.14.1 and 0.14.2 move
+  a few defaults more (a scene no longer pauses itself when its tab is
+  hidden, the flat system bar is centred at the top, a biped walks at
+  1.3 m/s); the same page lists them.
 - **The editor's Tools panel is gone.** Select, Insert and Pan are buttons
   on the scene's system bar, the current one lit, and Undo and Redo are
   beside them. Duplicate and Delete are on a piece's ring (a press and

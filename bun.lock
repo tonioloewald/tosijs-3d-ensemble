@@ -20,7 +20,7 @@
         "iwer": "^2.9.2",
         "prettier": "^3.10.2",
         "tosijs": "1.10.11",
-        "tosijs-3d": "0.14.0",
+        "tosijs-3d": "0.14.2",
         "tosijs-ui": "^1.20.6",
         "typescript": "^5.9.3",
       },
@@ -128,7 +128,7 @@
 
     "tosijs": ["tosijs@1.10.11", "", { "bin": { "tosijs": "dist/cli.mjs" } }, "sha512-QE37wwkdrX+166ApifDjFs574wYu4m1iaGNv10LX+rV6JDazYUWwcW6JPykaA0AQ8mJvhOHVyKSzwWdjHo0dbw=="],
 
-    "tosijs-3d": ["tosijs-3d@0.14.0", "", { "dependencies": { "fflate": "^0.8.3" }, "peerDependencies": { "@babylonjs/core": "^9.0.0", "@babylonjs/gui": "^9.0.0", "@babylonjs/loaders": "^9.0.0", "@babylonjs/materials": "^9.0.0", "iwer": "^2.5.0", "jolt-physics": "^1.1.0", "tosijs": "^1.9.2" }, "optionalPeers": ["@babylonjs/core", "@babylonjs/gui", "@babylonjs/loaders", "@babylonjs/materials", "iwer", "jolt-physics"] }, "sha512-gKwv8KFzbsW62otDVPbWiN3IRH557Q0aj26Dlp949IxG90T0hMFw37bI2Vh99CX0M6c97WBUhZVbfNWcdS7DLw=="],
+    "tosijs-3d": ["tosijs-3d@0.14.2", "", { "dependencies": { "fflate": "^0.8.3" }, "peerDependencies": { "@babylonjs/core": "^9.0.0", "@babylonjs/gui": "^9.0.0", "@babylonjs/loaders": "^9.0.0", "@babylonjs/materials": "^9.0.0", "iwer": "^2.5.0", "jolt-physics": "^1.1.0", "tosijs": "^1.9.2" }, "optionalPeers": ["@babylonjs/core", "@babylonjs/gui", "@babylonjs/loaders", "@babylonjs/materials", "iwer", "jolt-physics"] }, "sha512-6DmFHB5tFFR2HoptSTkwqEsLLwISsD8FndAkKz0VxPqgEXMKn8x35KrFn802OmGZ7mBcNnyVQ2nNs7zvP5O/ew=="],
 
     "tosijs-kilpi": ["tosijs-kilpi@1.0.1", "", {}, "sha512-WaYFCXNt63OJWo+ZXNuVM1S5YEytwHplLYq7Ez+dD0TmzJhHJnvpGigAN+CrupjJYRQSgcixrVK0o5IwuFX+FQ=="],
 

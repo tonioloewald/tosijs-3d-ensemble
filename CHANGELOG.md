@@ -7,7 +7,7 @@ All notable changes to this project are documented here, in
 
 ### ⚠️ Breaking
 
-- **Peer `tosijs-3d` is `^0.14.0`** (board #4411). See MIGRATING.md
+- **Peer `tosijs-3d` is `^0.14.2`** (board #4411). See MIGRATING.md
   "Upgrading from 0.10.0".
 - **The Tools panel is gone: the tools are on the system bar.** Select,
   Insert and Pan are bar buttons, the current one lit, flat and in a
@@ -78,6 +78,12 @@ All notable changes to this project are documented here, in
 
 ### Changed
 
+- **The system bar is centred at the top of the scene**, and the Time and
+  Ensemble menus drop from their own buttons, where they opened at one end
+  of the bar (tosijs-3d 0.14.2). The panels keep their columns at the
+  sides, under the bar. In a headset the bar sits at the top of your view,
+  and a panel folds to a tab only once more than half of it is out of view
+  (0.14.1); both are yours to set in the settings panel's Headset view.
 - **A ring keeps its slots** (tosijs-3d's guidelines: a ring is learned by
   the hand). The piece ring is Disable, Duplicate, Stop animating, Delete
   on every piece, Stop animating greyed on one with no clips (the piece

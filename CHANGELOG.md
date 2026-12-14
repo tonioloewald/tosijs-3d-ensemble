@@ -96,6 +96,11 @@ All notable changes to this project are documented here, in
   checklist, so with a list posted the bar and the system ring showed two
   identical buttons. The editor registers it (`EDITOR_ICONS`) under an
   `ensemble`-prefixed name, so it cannot replace one of the host's icons.
+- **Built with TypeScript 7** (dev; board #4146), with tosijs-ui 1.20.8.
+  The published declarations are the same as TypeScript 5.9's: compared
+  file for file, the one difference is a string literal type now in single
+  quotes. `tsconfig.build.json` names its `rootDir`, which TypeScript 7
+  requires. A consumer may compile against them with TypeScript 5.9 or 7.
 
 ### Fixed
 

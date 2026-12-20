@@ -950,6 +950,18 @@ export class EnsembleEditor extends withAttributes({
     // History does not cross documents: an undo that reached back into the
     // previous ensemble would restore pieces this one has never heard of.
     this._history.clear();
+    /*
+      AND THIS DOCUMENT IS THE OBSERVER'S BASELINE, rounded as it will be.
+      Assigning it wrote the store, and the store tells `_onDocumentWrite` on
+      the next frame, after the clear above. Its snapshot was still the
+      previous document (on a fresh page, the empty one), so it recorded that
+      as a step: the first Undo emptied the scene, and after Open file it
+      brought back the ensemble before (the owner, 2026-12-11 checklist).
+      Rounded here too, or the observer's own rounding is a step that changes
+      nothing you can see. `load-undo.test.ts`.
+    */
+    this._roundDocument();
+    this._markRecorded();
     this.rebuild();
   }
   /*
@@ -1051,6 +1063,17 @@ export class EnsembleEditor extends withAttributes({
 
   /** Coalescing key for the run in progress — the PATH being written. */
   private _lastWritePath: string | null = null;
+
+  /**
+   * Attach the one document observer (the mount calls this). Its own method
+   * so `load-undo.test.ts` drives the same wiring without a scene.
+   */
+  private _watchDocument(): void {
+    this._unobserve?.();
+    this._unobserve = this._store.tosi.observe((path) =>
+      this._onDocumentWrite(String(path))
+    );
+  }
 
   /** This document is now the baseline; nothing pending for the observer. */
   private _markRecorded(): void {
@@ -2555,10 +2578,7 @@ export class EnsembleEditor extends withAttributes({
       fires once per frame during a drag and not at all when a widget rewrites
       the value it already had.
     */
-    this._unobserve?.();
-    this._unobserve = this._store.tosi.observe((path) =>
-      this._onDocumentWrite(String(path))
-    );
+    this._watchDocument();
     this._unobserveTime?.();
     this._unobserveTime = this._time.tosi.observe((path) =>
       this._onTimeWrite(String(path))

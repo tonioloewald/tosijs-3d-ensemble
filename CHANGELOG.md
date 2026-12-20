@@ -104,6 +104,14 @@ All notable changes to this project are documented here, in
 
 ### Fixed
 
+- **Undo straight after a document opened emptied the scene** (the owner:
+  "Undo removes the scene which it probably shouldn't. Redo restores it
+  though."). After Open file or New it brought back the document before.
+  Opening a document cleared the history, but a frame later the editor
+  recorded the previous document (on a fresh page, the empty one) as an
+  undo step. An opened document now has nothing to undo, and neither does
+  the rounding of its values to their precision. In every release since
+  0.1.0.
 - **In a headset, with the test checklist open, a press on a piece or a
   handle did nothing** except close the checklist. Selecting took a long
   press, through the piece's ring, and handles could not be dragged (the

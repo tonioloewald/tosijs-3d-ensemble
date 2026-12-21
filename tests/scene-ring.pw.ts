@@ -413,11 +413,18 @@ test("a hold on the ground inserts from the library where it was held", async ({
     ocean-rig's own `sample` kit and the utilities.
   */
   await page.evaluate(() => {
-    (
-      document.querySelector("tosi-ensemble-editor") as Ed & {
-        libraries: string;
-      }
-    ).libraries = "";
+    const ed = document.querySelector("tosi-ensemble-editor") as Ed & {
+      libraries: string;
+      playAnimations(on: boolean): void;
+    };
+    ed.libraries = "";
+    /*
+      STILL, so the point stays scenery (board #5759). The reactor's clips
+      move it across the view: about one run in five, `pointOn` chose a
+      spot the reactor had just left, the reactor was back by the press,
+      and the hold opened ITS ring instead of the scene's.
+    */
+    ed.playAnimations(false);
   });
   const onScene = await pointOn(page, "scenery");
   expect(onScene, "no scenery on screen").not.toBeNull();

@@ -141,6 +141,15 @@ bun run build
 A working prototype lives in `../manta-recon`, where this grew inside a game
 before being extracted. `PLAN.md` §"Prior art" lists what to lift.
 
+## Licence
+
+Code is [Apache-2.0](LICENSE). Documentation, images, icons, models and other
+content, including the code samples in the docs, are [CC0 1.0](LICENSE-CONTENT):
+public domain, no attribution needed. The exception is the logo: it is
+[CC BY 4.0](LICENSE-LOGOS), so use it freely, but credit it. Third-party
+material, such as the model kits the demo scenes load, keeps its own licence.
+What you make with it is yours.
+
 Source: /
 
 ---

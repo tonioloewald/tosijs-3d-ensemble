@@ -5071,7 +5071,16 @@ export class EnsembleEditor extends withAttributes({
       where its pieces come from and the one an author reaches for first.
     */
     const own = (this._ensemble.libraries ?? [])[0]?.name;
+    /*
+      THE KIT ON SHOW IS `browse`, NOT `library` (board #4662).
+
+      `library` is the ARMED mesh's kit, the one a click writes beside
+      `mesh`. When the picker wrote it too, browsing another kit changed the
+      armed mesh's kit under it, and the next click placed a kit-A mesh
+      naming kit B, where that name may be another model or none.
+    */
     const currentLibrary =
+      (this._toolOptions.browse as string) ??
       (this._toolOptions.library as string) ??
       (own && libraries.includes(own) ? own : libraries[0]!);
     if (currentLibrary === EnsembleEditor.UTILITIES) {
@@ -5090,26 +5099,15 @@ export class EnsembleEditor extends withAttributes({
             label: "",
             value: currentLibrary,
             options: libraries,
-            handleChange: (value: string | number) => {
-              this.setToolOption("library", String(value));
-              this.setToolOption("family", undefined);
-            },
+            handleChange: (value: string | number) =>
+              this._browseKit(String(value)),
           }),
           list3d<{ label: string; name: string }>({
             items: utilities.map((utility) => ({
               label: `${utility.icon} ${utility.name}`,
               name: utility.name,
             })),
-            handleSelect: (item) => {
-              if (this._tool !== "insert") this.setTool("insert");
-              /*
-                Whichever of the two is set is what gets placed, so choosing a
-                utility must CLEAR the mesh — otherwise the last mesh you looked
-                at is still armed and the click places that instead.
-              */
-              this.setToolOption("mesh", undefined);
-              this.setToolOption("feature", item.name);
-            },
+            handleSelect: (item) => this._armUtility(item.name),
           })
         )
       );
@@ -5126,6 +5124,8 @@ export class EnsembleEditor extends withAttributes({
     const items = inLibrary.filter((entry) => entry.category === current);
     const chosen =
       this._tool === "insert" ? (this._toolOptions.mesh as string) : null;
+    // The armed one is marked in ITS kit only, not in another with that name.
+    const armedKit = this._toolOptions.library as string | undefined;
 
     this._addPanel(
       "left",
@@ -5153,11 +5153,8 @@ export class EnsembleEditor extends withAttributes({
                 label: "",
                 value: currentLibrary,
                 options: libraries,
-                handleChange: (value: string | number) => {
-                  this.setToolOption("library", String(value));
-                  // The old family belongs to the old library.
-                  this.setToolOption("family", undefined);
-                },
+                handleChange: (value: string | number) =>
+                  this._browseKit(String(value)),
               }),
             ]
           : []),
@@ -5180,20 +5177,43 @@ export class EnsembleEditor extends withAttributes({
             // Without the family prefix (`shortMeshName`); the armed one
             // marked.
             label:
-              entry.mesh === chosen
+              entry.mesh === chosen &&
+              (armedKit === undefined || entry.library === armedKit)
                 ? `▸ ${shortMeshName(entry)}`
                 : shortMeshName(entry),
             entry,
           })),
-          handleSelect: (item) => {
-            if (this._tool !== "insert") this.setTool("insert");
-            this.setToolOption("feature", undefined);
-            this.setToolOption("mesh", item.entry.mesh);
-            this.setToolOption("library", item.entry.library);
-          },
+          handleSelect: (item) => this._armMesh(item.entry),
         })
       )
     );
+  }
+
+  /** The palette's kit picker: show another kit, arming nothing. */
+  private _browseKit(kit: string): void {
+    this.setToolOption("browse", kit);
+    // The old family belongs to the old kit.
+    this.setToolOption("family", undefined);
+  }
+
+  /** The palette's list: arm a mesh, with the kit it came from. */
+  private _armMesh(entry: CatalogEntry): void {
+    if (this._tool !== "insert") this.setTool("insert");
+    this.setToolOption("feature", undefined);
+    this.setToolOption("mesh", entry.mesh);
+    this.setToolOption("library", entry.library);
+  }
+
+  /** The palette's utilities: arm a feature (sun, terrain, …). */
+  private _armUtility(name: string): void {
+    if (this._tool !== "insert") this.setTool("insert");
+    /*
+      Whichever of the two is set is what gets placed, so choosing a
+      utility must CLEAR the mesh — otherwise the last mesh you looked
+      at is still armed and the click places that instead.
+    */
+    this.setToolOption("mesh", undefined);
+    this.setToolOption("feature", name);
   }
 
   /*
@@ -5724,7 +5744,8 @@ export class EnsembleEditor extends withAttributes({
     const armed = this._toolSettings.get("insert") ?? {};
     const armedFeature = armed.feature as string | undefined;
     const armedMesh = armed.mesh as string | undefined;
-    // The armed mesh's own kit: the palette's `library` follows its picker.
+    // `library` is the armed mesh's own kit (board #4662); the bare name
+    // covers insert settings saved before it was.
     const armedEntry = armedMesh
       ? (catalog.find(
           (e) => e.mesh === armedMesh && e.library === armed.library
@@ -5791,7 +5812,9 @@ export class EnsembleEditor extends withAttributes({
       ...insert,
       mesh: what.mesh,
       feature: what.feature,
-      library: what.feature ? EnsembleEditor.UTILITIES : what.library,
+      // The armed mesh's kit, and the palette follows the ring to its kit.
+      library: what.library,
+      browse: what.feature ? EnsembleEditor.UTILITIES : what.library,
       family: what.feature ? undefined : family,
     });
     return insertAt(this._toolContext(), drop, what);

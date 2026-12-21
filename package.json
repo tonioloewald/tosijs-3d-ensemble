@@ -24,7 +24,9 @@
     "!dist/iife.js.map",
     "!dist/__fixtures__",
     "CHANGELOG.md",
-    "MIGRATING.md"
+    "MIGRATING.md",
+    "LICENSE-CONTENT",
+    "LICENSE-LOGOS"
   ],
   "homepage": "https://ensemble.tosijs.net",
   "repository": {
@@ -57,21 +59,21 @@
     "@babylonjs/core": "^9.0.0"
   },
   "devDependencies": {
-    "@babylonjs/core": "^9.38.1",
-    "@babylonjs/gui": "^9.38.1",
-    "@babylonjs/loaders": "^9.38.1",
-    "@babylonjs/materials": "^9.38.1",
+    "@babylonjs/core": "^9.40.0",
+    "@babylonjs/gui": "^9.40.0",
+    "@babylonjs/loaders": "^9.40.0",
+    "@babylonjs/materials": "^9.40.0",
     "@happy-dom/global-registrator": "^21.0.4",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "@types/bun": "latest",
     "chokidar": "^5.0.0",
     "happy-dom": "^21.0.4",
     "iwer": "^2.9.2",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "tosijs": "1.10.11",
     "tosijs-3d": "0.14.2",
-    "tosijs-ui": "^1.20.8",
-    "typescript": "^7.0.2"
+    "tosijs-ui": "^1.20.10",
+    "typescript": "^7.1.2"
   },
   "releaseDoctor": {
     "attestedLanes": [

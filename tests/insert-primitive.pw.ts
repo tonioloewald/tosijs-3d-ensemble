@@ -48,7 +48,8 @@ test("terrain and a cloud deck can be inserted into the default scene", async ({
     await page.evaluate((feature) => {
       const ed = document.querySelector("tosi-ensemble-editor") as Ed;
       ed.setTool("insert");
-      ed.setToolOption("library", "utilities");
+      // The palette shows the utilities shelf (`browse`, board #4662).
+      ed.setToolOption("browse", "utilities");
       ed.setToolOption("mesh", undefined);
       ed.setToolOption("feature", feature);
     }, feature);

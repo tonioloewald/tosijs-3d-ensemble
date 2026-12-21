@@ -101,6 +101,17 @@ All notable changes to this project are documented here, in
   file for file, the one difference is a string literal type now in single
   quotes. `tsconfig.build.json` names its `rootDir`, which TypeScript 7
   requires. A consumer may compile against them with TypeScript 5.9 or 7.
+- **Dependencies** (weekly maintenance #5679), all dev: tosijs-ui 1.20.10
+  (it closes two ways a web page could run code on, or drive, the machine
+  serving `bun start`), TypeScript 7.1, Babylon 9.40, Playwright 1.66,
+  Prettier 3.10.3. chokidar stays at 5 until tosijs-ui's peer admits it
+  (#5758); tosijs stays at the peer's floor, 1.10.11. The publish workflow
+  is the shared template's again: it refuses a commit CI failed on, and
+  tags a release on an older line `latest-<line>` instead of `latest`.
+- **The licence is stated in full**: `LICENSE-CONTENT` (CC0, for the docs
+  and other content), `LICENSE-LOGOS` (CC BY 4.0, for the project's icon)
+  and a Licence section in the README. The package ships both files. The
+  code stays Apache-2.0.
 
 ### Fixed
 
@@ -112,6 +123,13 @@ All notable changes to this project are documented here, in
   undo step. An opened document now has nothing to undo, and neither does
   the rounding of its values to their precision. In every release since
   0.1.0.
+- **Insert placed a mesh under the wrong kit after you browsed another**
+  (board #4662). Choosing a mesh in kit A and then switching the library
+  palette's picker to kit B left the mesh armed under kit B, so the next
+  click wrote `library: "kit-b"` beside kit A's mesh name: another model,
+  or nothing. Only an ensemble that declares several libraries writes a
+  `library`, so only those were affected. The picker now changes what the
+  palette shows, never what is armed. In every release since 0.1.0.
 - **In a headset, with the test checklist open, a press on a piece or a
   handle did nothing** except close the checklist. Selecting took a long
   press, through the piece's ring, and handles could not be dragged (the

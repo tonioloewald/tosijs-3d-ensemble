@@ -1,0 +1,4 @@
+import{be,Zo}from"./site-6a2b5k0m.js";import{R}from"./site-s4cb0bgv.js";import{ge}from"./site-mmp92cx0.js";import"./site-8c7vjb6c.js";class a extends be{constructor(e){super(e);this.config=e,this.input=this.registerDataInput("input",R),this.value=this.registerDataOutput("value",R,e.decode?new ge(-1):"")}_updateOutputs(e){let t=this.input.getValue(e);if(this.config.decode){let s=-1;if(t instanceof ge)s=t.value;else if(typeof t==="string"&&t.startsWith(Zo)){let r=t.substring(Zo.length);if(/^(0|[1-9]\d*)$/.test(r)){let i=Number(r);if(Number.isSafeInteger(i)&&i<=2147483647)s=i}}this.value.setValue(new ge(s),e)}else{let s=t instanceof ge?t.value:-1;this.value.setValue(s<0?"":Zo+s,e)}}getClassName(){return"FlowGraphDelayReferenceBlock"}}export{a as FlowGraphDelayReferenceBlock};
+
+//# debugId=4607AA9CBA764F3064756E2164756E21
+//# sourceMappingURL=flowGraphDelayReferenceBlock-8pz5jcpx.js.map

@@ -1,5 +1,0 @@
-import{jp,ci}from"./site-6a2b5k0m.js";import{ui,He}from"./site-s4cb0bgv.js";class ql extends ci{constructor(t){super(t);this.key=this.registerDataInput("key",ui),this.keyCode=this.registerDataOutput("keyCode",ui),this.keyValue=this.registerDataOutput("keyValue",ui),this.shiftKey=this.registerDataOutput("shiftKey",He),this.ctrlKey=this.registerDataOutput("ctrlKey",He),this.altKey=this.registerDataOutput("altKey",He),this.metaKey=this.registerDataOutput("metaKey",He),this.commandOrCtrl=this.registerDataOutput("commandOrCtrl",He)}_executeEvent(t,a){let e=a.event,s=this.key.getValue(t);if(s&&s!==e.code)return!0;return this.keyCode.setValue(e.code,t),this.keyValue.setValue(e.key,t),this.shiftKey.setValue(e.shiftKey,t),this.ctrlKey.setValue(e.ctrlKey,t),this.altKey.setValue(e.altKey,t),this.metaKey.setValue(e.metaKey,t),this.commandOrCtrl.setValue(jp?e.metaKey:e.ctrlKey,t),this._execute(t),!this.config?.stopPropagation}_preparePendingTasks(t){}_cancelPendingTasks(t){}}
-export{ql};
-
-//# debugId=E99A6C72E2E5C7BD64756E2164756E21
-//# sourceMappingURL=site-1phsmrxr.js.map

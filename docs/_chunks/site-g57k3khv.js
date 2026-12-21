@@ -1,5 +1,0 @@
-import{z}from"./site-4xa4s43a.js";import{j,H}from"./site-h6ww7rmg.js";var i="KHR_materials_diffuse_roughness";class j1{constructor(e){this.name=i,this.order=190,this._loader=e,this.enabled=this._loader.isExtensionUsed(i)}dispose(){this._loader=null}loadMaterialPropertiesAsync(e,s,t){return z.LoadExtensionAsync(e,s,this.name,async(o,n)=>{let r=[];return r.push(this._loader.loadMaterialPropertiesAsync(e,s,t)),r.push(this._loadDiffuseRoughnessPropertiesAsync(o,n,t)),await Promise.all(r).then(()=>{})})}_loadDiffuseRoughnessPropertiesAsync(e,s,t){let o=this._loader._getOrCreateMaterialAdapter(t),n=[];if(o.baseDiffuseRoughness=s.diffuseRoughnessFactor??0,s.diffuseRoughnessTexture)n.push(this._loader.loadTextureInfoAsync(`${e}/diffuseRoughnessTexture`,s.diffuseRoughnessTexture,(r)=>{r.name=`${t.name} (Diffuse Roughness)`,o.baseDiffuseRoughnessTexture=r}));return Promise.all(n).then(()=>{})}}var u=!1;function mS(){if(u)return;u=!0,H(i),j(i,!0,(e)=>new j1(e))}
-export{j1,mS};
-
-//# debugId=57B09BB71BF7F06264756E2164756E21
-//# sourceMappingURL=site-g57k3khv.js.map

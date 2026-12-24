@@ -562,6 +562,12 @@ bun run deploy      # by hand: a Firebase PREVIEW (tosijs-ensemble.web.app), pos
                     # The real site, ensemble.tosijs.net, is GitHub Pages from docs/ on every push.
 ```
 
+**A pre-commit hook runs the fast gates before every commit** (`.githooks/pre-commit`,
+from the practices template; `bun install` points git at it through `prepare`):
+`bun test`, `typecheck` and `format:check`, about 4 s. A red gate refuses the
+commit and prints what failed. **`--no-verify` is never the fix: fix what
+fails.** A commit of `reviews/` only skips it.
+
 ⚠️ **The browser lanes (`test:scene`, `test:reparent`) do not run in CI, on
 purpose.** Owner: _"running tests of user facing code in CI is a black hole."_
 They are attested at release instead: `release:attest` runs them on the release

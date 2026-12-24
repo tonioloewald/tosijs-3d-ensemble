@@ -35,6 +35,7 @@
   },
   "license": "Apache-2.0",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
     "start": "bun format && bun bin/site.ts",
     "build": "bun bin/site.ts --build && bun bin/sizes.ts",
     "test": "bun test",

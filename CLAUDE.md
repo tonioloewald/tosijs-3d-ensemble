@@ -47,6 +47,9 @@ Non-negotiables from that repo:
   **file an issue there, don't fix it** (`practices/cross-project.md`). The
   practices repo itself is the exception — writing lessons back into it needs no
   signoff.
+- **Name a virta card to a person as [#n](https://virta.tosijs.net/?n)**, the
+  link `virta show` prints, in chat, reports, review files and PR bodies (a bare
+  #n on GitHub links that repo's issue n). Commit subjects keep (board #n).
 - **Observant model, not reactive** — read `practices/observant-model.md` before
   building any UI. tosijs is not React and guessing costs time.
 - **`practices/model-priors.md`** — what you will get wrong about web

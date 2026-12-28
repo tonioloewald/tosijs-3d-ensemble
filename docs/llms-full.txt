@@ -25,6 +25,9 @@ instead of burying the two interesting lines in boilerplate.
 </tosi-b3d>
 ```
 
+(In a bundled app the tag needs your code to use `ensemble`, not just import
+the package: see "One package, tree-shakeable" below.)
+
 Hit points, turrets and shields are an **opt-in preset**, because most things in
 most scenes can never be shot — and terrain that quietly accumulates damage and
 disappears at 100 000 is a worse outcome than terrain that was never a
@@ -122,6 +125,16 @@ guaranteed by **a test that bundles the game's imports and fails if any editor
 module survives** (`src/tree-shaking.test.ts`), not by npm packaging. A stray
 import from the format layer into the editor is exactly how this rots, and
 nothing else would notice.
+
+**What that costs: importing the package registers nothing by itself.** The
+package is marked side-effect free (`"sideEffects": false`), which is what lets
+a bundler drop the editor from a game, and a bundler drops the
+`<tosi-ensemble>` and `<tosi-ensemble-editor>` registrations the same way
+unless your code uses them. So a page that writes either tag in its HTML must
+**use the creator in its code**: call it (`ensemble({ src })`) or export it.
+A bare `import "tosijs-3d-ensemble"`, an import you never use, or one you only
+mention (`void ensemble`) leaves a production build with an empty element and
+no error. The same test file checks both halves.
 
 The editor's UI is built on **tosijs-3d's SVG UI**, not DOM widgets, so it runs
 in a headset as well as a browser: editing a 3D arrangement is a spatial task.

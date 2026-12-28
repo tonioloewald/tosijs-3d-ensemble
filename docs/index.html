@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=c2e41ec2cb57" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=d2016b8eee44" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="README.md">
 <h1 id="tosijs-3d-ensemble">tosijs-3d-ensemble</h1>
 <!--{"pin":"top","order":1}--><p><strong>The tosijs-3d ensemble format, and a graphical editor for authoring it.</strong></p>
@@ -52,6 +52,8 @@ instead of burying the two interesting lines in boilerplate.</p>
   &lt;tosi-b3d-box size=&quot;1.5&quot; y=&quot;0.75&quot; color=&quot;#2f9e8f&quot;&gt;&lt;/tosi-b3d-box&gt;
 &lt;/tosi-b3d&gt;
 </code></pre>
+<p>(In a bundled app the tag needs your code to use <code>ensemble</code>, not just import
+the package: see &quot;One package, tree-shakeable&quot; below.)</p>
 <p>Hit points, turrets and shields are an <strong>opt-in preset</strong>, because most things in
 most scenes can never be shot — and terrain that quietly accumulates damage and
 disappears at 100 000 is a worse outcome than terrain that was never a
@@ -137,6 +139,15 @@ guaranteed by <strong>a test that bundles the game&#39;s imports and fails if an
 module survives</strong> (<code>src/tree-shaking.test.ts</code>), not by npm packaging. A stray
 import from the format layer into the editor is exactly how this rots, and
 nothing else would notice.</p>
+<p><strong>What that costs: importing the package registers nothing by itself.</strong> The
+package is marked side-effect free (<code>&quot;sideEffects&quot;: false</code>), which is what lets
+a bundler drop the editor from a game, and a bundler drops the
+<code>&lt;tosi-ensemble&gt;</code> and <code>&lt;tosi-ensemble-editor&gt;</code> registrations the same way
+unless your code uses them. So a page that writes either tag in its HTML must
+<strong>use the creator in its code</strong>: call it (<code>ensemble({ src })</code>) or export it.
+A bare <code>import &quot;tosijs-3d-ensemble&quot;</code>, an import you never use, or one you only
+mention (<code>void ensemble</code>) leaves a production build with an empty element and
+no error. The same test file checks both halves.</p>
 <p>The editor&#39;s UI is built on <strong>tosijs-3d&#39;s SVG UI</strong>, not DOM widgets, so it runs
 in a headset as well as a browser: editing a 3D arrangement is a spatial task.
 See <code>SPEC.md</code> open question 5 for the argument and its costs.</p>

@@ -112,6 +112,13 @@ All notable changes to this project are documented here, in
   and other content), `LICENSE-LOGOS` (CC BY 4.0, for the project's icon)
   and a Licence section in the README. The package ships both files. The
   code stays Apache-2.0.
+- **The README says that importing the package registers no element by
+  itself** (board #5996). `"sideEffects": false`, which keeps the editor out
+  of a game's bundle, also lets a bundler drop `<tosi-ensemble>`'s
+  registration from a page that only imports the package and writes the tag
+  in HTML: the element comes out empty, with no error. In every release so
+  far. A page must use the creator (`ensemble({ src })`); a test now checks
+  both halves.
 
 ### Fixed
 

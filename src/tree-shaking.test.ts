@@ -70,6 +70,34 @@ describe("tree-shaking", () => {
     expect(code).toContain("tosi-ensemble-editor");
   });
 
+  /*
+    WHAT THE SPLIT COSTS, PINNED (board #5996).
+
+    `"sideEffects": false` in package.json is what lets the bundler drop the
+    editor above: without it a game's bundle carries the whole editor
+    (measured 2026-12-28, the first test fails). It drops the element
+    registrations the same way, so a page that only imports the package, or
+    only mentions a creator (`void ensemble` is dropped too), gets an empty
+    `<tosi-ensemble>` with no error. README "One package, tree-shakeable"
+    tells a page to USE the creator; these two cases are that claim checked.
+    `elementCreator` is the registration call, and survives minifying as a
+    property name.
+
+    If the first one starts failing, a bare import registers now: say so in
+    the README rather than deleting the test.
+  */
+  it("a bare import registers no element (the README says why)", async () => {
+    const code = await bundle("./src/__fixtures__/bare-import.ts");
+    expect(code).not.toContain("elementCreator");
+  });
+
+  it("a page that uses the creator keeps its element's registration", async () => {
+    const code = await bundle("./src/__fixtures__/uses-creator.ts");
+    expect(code).toContain("elementCreator");
+    // …and still no editor: using the runtime element does not pull it in.
+    for (const marker of EDITOR_MARKERS) expect(code).not.toContain(marker);
+  });
+
   it("the format layer alone pulls in no engine binding", async () => {
     const code = await bundle("./src/format/validate.ts");
     expect(code).not.toContain("b3dDestroyable");

@@ -52,11 +52,11 @@
     "sizes": "bun bin/sizes.ts --write"
   },
   "dependencies": {
-    "tosijs-schema": "^1.14.0"
+    "tosijs-schema": "^1.17.0"
   },
   "peerDependencies": {
     "tosijs": "^1.10.11",
-    "tosijs-3d": "^0.14.2",
+    "tosijs-3d": "^0.15.0",
     "@babylonjs/core": "^9.0.0"
   },
   "devDependencies": {
@@ -69,11 +69,11 @@
     "@types/bun": "latest",
     "chokidar": "^5.0.0",
     "happy-dom": "^21.0.4",
-    "iwer": "^2.9.2",
+    "iwer": "^2.10.0",
     "prettier": "^3.10.3",
     "tosijs": "1.10.11",
-    "tosijs-3d": "0.14.2",
-    "tosijs-ui": "^1.20.10",
+    "tosijs-3d": "0.15.0",
+    "tosijs-ui": "^1.22.0",
     "typescript": "^7.1.2"
   },
   "releaseDoctor": {

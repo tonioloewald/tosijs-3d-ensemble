@@ -7,8 +7,11 @@ All notable changes to this project are documented here, in
 
 ### ⚠️ Breaking
 
-- **Peer `tosijs-3d` is `^0.14.2`** (board #4411). See MIGRATING.md
-  "Upgrading from 0.10.0".
+- **Peer `tosijs-3d` is `^0.15.0`** (board #4411,
+  [#6226](https://virta.tosijs.net/?6226)). See MIGRATING.md "Upgrading
+  from 0.10.0". 0.15.0 breaks nothing and fixes the flat system bar's
+  aim, a popup's size after its panel changes height, and a checklist
+  answer that failed to send.
 - **The Tools panel is gone: the tools are on the system bar.** Select,
   Insert and Pan are bar buttons, the current one lit, flat and in a
   headset, and slices of the system ring (both grips), ticked while
@@ -108,6 +111,13 @@ All notable changes to this project are documented here, in
   (#5758); tosijs stays at the peer's floor, 1.10.11. The publish workflow
   is the shared template's again: it refuses a commit CI failed on, and
   tags a release on an older line `latest-<line>` instead of `latest`.
+- **Dependencies** (weekly maintenance
+  [#6012](https://virta.tosijs.net/?6012)): `tosijs-schema` `^1.17.0`, the
+  one runtime dependency; dev: tosijs-ui 1.22, iwer 2.10, tosijs-3d 0.15.0
+  (the floor of the new peer range). chokidar still at 5
+  ([#5758](https://virta.tosijs.net/?5758)). The publish workflow's
+  consumer typecheck reports another package's broken types (Babylon 9.40's
+  WebGPU names) instead of failing on them.
 - **The licence is stated in full**: `LICENSE-CONTENT` (CC0, for the docs
   and other content), `LICENSE-LOGOS` (CC BY 4.0, for the project's icon)
   and a Licence section in the README. The package ships both files. The

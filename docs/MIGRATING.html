@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="doc-system.css?v=628e3d08d19f" data-tosi-doc-system />
+  <link rel="stylesheet" href="doc-system.css?v=0bf96f7c6406" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Migrating manta-recon onto tosijs-3d-ensemble</title>
   <meta name="description" content="Manta-recon is where this format came from — src/prefab.ts and src/prefab-runtime.ts are its ancestors, extracted for the reasons in SPEC.md." />
@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=d2016b8eee44" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=e27634788a69" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="MIGRATING.md">
 <h1 id="migrating-manta-recon-onto-tosijs-3d-ensemble">Migrating manta-recon onto <code>tosijs-3d-ensemble</code></h1>
 <p><code>manta-recon</code> is where this format came from — <code>src/prefab.ts</code> and
@@ -135,7 +135,7 @@ registerFeature({
   },
 });
 </code></pre>
-<h3 id="3-swap-the-imports">3. Swap the imports</h3>
+<script type="application/tosi-transpiled" data-dialect="ts">"const { registerFeature } = tosijs3densemble;\nregisterFeature({\n  name: \"radar\",\n  icon: \"\\uD83D\\uDCE1\",\n  schema: {\n    type: \"object\",\n    title: \"Radar\",\n    properties: {}\n  },\n  bind: (piece, cfg, ctx) => {}\n});\n"</script><h3 id="3-swap-the-imports">3. Swap the imports</h3>
 <pre><code class="language-ts">// was
 import { validatePrefab, type Prefab } from &quot;./prefab&quot;;
 import { buildPrefab } from &quot;./prefab-runtime&quot;;
@@ -424,7 +424,7 @@ keeps several open. Nothing in a document changes.</li>
 </ul>
 <h2 id="upgrading-from-0100">Upgrading from 0.10.0</h2>
 <ul>
-<li><strong>Peer <code>tosijs-3d</code> is <code>^0.14.2</code></strong> (was <code>^0.13.1</code>). The editor asks its
+<li><strong>Peer <code>tosijs-3d</code> is <code>^0.15.0</code></strong> (was <code>^0.13.1</code>). The editor asks its
 <code>isTyping</code> (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
 field&#39;s instead of undoing the scene, and its <code>ringTookPress</code> and
 <code>uiHolds</code> (0.13.4), so a press a radial menu or a panel took selects
@@ -437,7 +437,12 @@ scene element is disposed a microtask late, and more): read its
 Migration.md if you use tosijs-3d directly. 0.14.1 and 0.14.2 move
 a few defaults more (a scene no longer pauses itself when its tab is
 hidden, the flat system bar is centred at the top, a biped walks at
-1.3 m/s); the same page lists them.</li>
+1.3 m/s); the same page lists them. 0.15.0 breaks nothing (tosijs-3d&#39;s
+own words) and fixes things the editor&#39;s chrome stands on: the flat
+system bar&#39;s buttons stay under the pointer (clicks could land half a
+button off), a popup or picker keeps its size and place after its panel
+changes height, and the test checklist sends again an answer it failed
+to send.</li>
 <li><strong>The editor&#39;s Tools panel is gone.</strong> Select, Insert and Pan are buttons
 on the scene&#39;s system bar, the current one lit, and Undo and Redo are
 beside them. Duplicate and Delete are on a piece&#39;s ring (a press and
@@ -537,6 +542,6 @@ that version&#39;s notes.</li>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="hydrate-vq7mjqrf.js"></script>
+  <script type="module" src="hydrate-a65tenfz.js"></script>
 </body>
 </html>

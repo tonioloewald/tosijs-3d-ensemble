@@ -3,39 +3,47 @@
 All notable changes to this project are documented here, in
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
 
-## [Unreleased]
+## [0.11.0] — 2027-01-01
+
+The editor moves onto tosijs-3d's system bar and rings, in a browser and a
+headset, on tosijs-3d 0.15. What a game imports is byte-identical.
+
+Size, gzipped, against 0.10.0: a game's entry 16.20 kB (+0.00: the same
+16 589 bytes), the format kernel 4.55 kB (+0.00), everything with the editor
+47.05 kB (+3.85, +8.9%: the rings, the bar's menus, the headset's pointer,
+stopping one piece's clips), `dist/**/*.js` unminified 247.52 kB (+12.87).
 
 ### ⚠️ Breaking
 
-- **Peer `tosijs-3d` is `^0.15.0`** (board #4411,
+- **Peer `tosijs-3d` is `^0.15.0`** (board [#4411](https://virta.tosijs.net/?4411),
   [#6226](https://virta.tosijs.net/?6226)). See MIGRATING.md "Upgrading
-  from 0.10.0". 0.15.0 breaks nothing and fixes the flat system bar's
+  from 0.10 to 0.11". 0.15.0 breaks nothing and fixes the flat system bar's
   aim, a popup's size after its panel changes height, and a checklist
   answer that failed to send.
 - **The Tools panel is gone: the tools are on the system bar.** Select,
   Insert and Pan are bar buttons, the current one lit, flat and in a
   headset, and slices of the system ring (both grips), ticked while
-  current (the owner's ask; tosijs-3d 0.14.0's `barTools`, board #4673).
+  current (the owner's ask; tosijs-3d 0.14.0's `barTools`, board [#4673](https://virta.tosijs.net/?4673)).
   Undo and Redo are bar buttons beside them. Duplicate and Delete stay on
   a piece's ring and its row in the piece list. A bar button cannot be
   greyed yet, so Undo with nothing to undo does nothing (tosijs-3d board
-  #4970). The tool options panel is "Select options" (and so on), not
+  [#4970](https://virta.tosijs.net/?4970)). The tool options panel is "Select options" (and so on), not
   "Select", so no two bar buttons share a name.
 
 ### Added
 
 - **Panels open where you left them**, across reloads, on a screen and in
   a headset: tosijs-3d 0.14.0 keeps a moved system panel's spot under its
-  id (board #4672), and each editor panel has one now. Holding a panel's
+  id (board [#4672](https://virta.tosijs.net/?4672)), and each editor panel has one now. Holding a panel's
   bar button brings it home; holding the Time or Ensemble menu's button
-  brings its panel home and opens it (board #4689).
+  brings its panel home and opens it (board [#4689](https://virta.tosijs.net/?4689)).
 - **In a headset the panels are laid out as they are on a screen**: the
   left and right columns ahead of you, under the bar, instead of one
   overlapping pile on the left drawn in a different order in each eye
-  (tosijs-3d 0.14.0; board #4671, #4712, #4713). A panel can cover what
+  (tosijs-3d 0.14.0; board [#4671](https://virta.tosijs.net/?4671), [#4712](https://virta.tosijs.net/?4712), [#4713](https://virta.tosijs.net/?4713)). A panel can cover what
   is behind it there, and a press through it is the panel's.
 - **A press and hold on a piece opens its ring** (tosijs-3d's `meshMenu`;
-  board #4411): Disable or Enable, Duplicate and Delete, the actions its row
+  board [#4411](https://virta.tosijs.net/?4411)): Disable or Enable, Duplicate and Delete, the actions its row
   in the piece list has, on a ring drawn where the press landed. Delete is
   set apart and gated. By mouse, touch or a headset's trigger; a quick press
   still selects, a press that moves first still turns the view, and a press
@@ -46,7 +54,7 @@ All notable changes to this project are documented here, in
   Speed, Pause at (a point through every clip) and Sim speed, each a slice
   or a sub-ring of presets with the one in force marked. The selection
   survives it; a quick press there still clears it. In a headset the sky
-  opens it as well as the ground (tosijs-3d 0.14.0, board #4637).
+  opens it as well as the ground (tosijs-3d 0.14.0, board [#4637](https://virta.tosijs.net/?4637)).
 - **The Time and Ensemble buttons on the system bar are menus**, as the
   character builder's Animation button is (the owner's ask): each starts
   with its panel's toggle, then the commands the panel is reached for.
@@ -99,31 +107,32 @@ All notable changes to this project are documented here, in
   checklist, so with a list posted the bar and the system ring showed two
   identical buttons. The editor registers it (`EDITOR_ICONS`) under an
   `ensemble`-prefixed name, so it cannot replace one of the host's icons.
-- **Built with TypeScript 7** (dev; board #4146), with tosijs-ui 1.20.8.
+- **Built with TypeScript 7** (dev; board [#4146](https://virta.tosijs.net/?4146)), with tosijs-ui 1.20.8.
   The published declarations are the same as TypeScript 5.9's: compared
   file for file, the one difference is a string literal type now in single
   quotes. `tsconfig.build.json` names its `rootDir`, which TypeScript 7
   requires. A consumer may compile against them with TypeScript 5.9 or 7.
-- **Dependencies** (weekly maintenance #5679), all dev: tosijs-ui 1.20.10
-  (it closes two ways a web page could run code on, or drive, the machine
-  serving `bun start`), TypeScript 7.1, Babylon 9.40, Playwright 1.66,
-  Prettier 3.10.3. chokidar stays at 5 until tosijs-ui's peer admits it
-  (#5758); tosijs stays at the peer's floor, 1.10.11. The publish workflow
-  is the shared template's again: it refuses a commit CI failed on, and
-  tags a release on an older line `latest-<line>` instead of `latest`.
 - **Dependencies** (weekly maintenance
-  [#6012](https://virta.tosijs.net/?6012)): `tosijs-schema` `^1.17.0`, the
-  one runtime dependency; dev: tosijs-ui 1.22, iwer 2.10, tosijs-3d 0.15.0
-  (the floor of the new peer range). chokidar still at 5
-  ([#5758](https://virta.tosijs.net/?5758)). The publish workflow's
-  consumer typecheck reports another package's broken types (Babylon 9.40's
-  WebGPU names) instead of failing on them.
+  [#5679](https://virta.tosijs.net/?5679),
+  [#6012](https://virta.tosijs.net/?6012)), dev: tosijs-ui 1.22 (1.20.10
+  closed two ways a web page could run code on, or drive, the machine
+  serving `bun start`), TypeScript 7.1, Babylon 9.40, Playwright 1.66,
+  Prettier 3.10.3, iwer 2.10, and tosijs-3d 0.15.0, the floor of the new peer
+  range. `tosijs-schema` is `^1.17.0`: declared as a runtime dependency,
+  though no shipped module imports it yet
+  ([#4464](https://virta.tosijs.net/?4464)). chokidar stays at 5 until
+  tosijs-ui's peer admits it ([#5758](https://virta.tosijs.net/?5758));
+  tosijs stays at the peer's floor, 1.10.11. The publish workflow is the
+  shared template's: it refuses a commit CI failed on, tags a release on an
+  older line `latest-<line>` instead of `latest`, and its consumer typecheck
+  reports another package's broken types (Babylon 9.40's WebGPU names)
+  instead of failing on them.
 - **The licence is stated in full**: `LICENSE-CONTENT` (CC0, for the docs
   and other content), `LICENSE-LOGOS` (CC BY 4.0, for the project's icon)
   and a Licence section in the README. The package ships both files. The
   code stays Apache-2.0.
 - **The README says that importing the package registers no element by
-  itself** (board #5996). `"sideEffects": false`, which keeps the editor out
+  itself** (board [#5996](https://virta.tosijs.net/?5996)). `"sideEffects": false`, which keeps the editor out
   of a game's bundle, also lets a bundler drop `<tosi-ensemble>`'s
   registration from a page that only imports the package and writes the tag
   in HTML: the element comes out empty, with no error. In every release so
@@ -153,7 +162,7 @@ All notable changes to this project are documented here, in
   the rounding of its values to their precision. In every release since
   0.1.0.
 - **Insert placed a mesh under the wrong kit after you browsed another**
-  (board #4662). Choosing a mesh in kit A and then switching the library
+  (board [#4662](https://virta.tosijs.net/?4662)). Choosing a mesh in kit A and then switching the library
   palette's picker to kit B left the mesh armed under kit B, so the next
   click wrote `library: "kit-b"` beside kit A's mesh name: another model,
   or nothing. Only an ensemble that declares several libraries writes a
@@ -164,7 +173,7 @@ All notable changes to this project are documented here, in
   press, through the piece's ring, and handles could not be dragged (the
   owner, on a real headset). tosijs-3d makes the checklist panel exclusive,
   and in a headset a press on the scene closes exclusive panels and is
-  spent doing so (tosijs-3d #4717). tosijs-3d 0.14.0 makes that panel
+  spent doing so (tosijs-3d [#4717](https://virta.tosijs.net/?4717)). tosijs-3d 0.14.0 makes that panel
   non-exclusive, so the press is the scene's (the editor kept it open
   beside its own until then). Measured in the emulated headset with a list
   open: a quick press on a piece selects it and a handle drag moves it,
@@ -181,9 +190,9 @@ All notable changes to this project are documented here, in
   the origin, which removed the bug; `tests/piece-ring.pw.ts` now drags a
   real handle and checks the document.
 - **⌘Z typed into a property field undid the scene under it** (board
-  #4411). The shortcut stepped aside only for a DOM input; a field drawn in
+  [#4411](https://virta.tosijs.net/?4411)). The shortcut stepped aside only for a DOM input; a field drawn in
   the scene is not one. It now asks tosijs-3d's `isTyping`.
-- **In a headset the trigger did nothing to a piece** (board #4411). The XR
+- **In a headset the trigger did nothing to a piece** (board [#4411](https://virta.tosijs.net/?4411)). The XR
   pointer was written but nothing added it to the editor's pointer hub, while
   its page said it was wired. The editor now adds a pointer per controller on
   `<tosi-b3d>`'s `xrenter` and drops them on `xrexit`. A press tosijs-3d has

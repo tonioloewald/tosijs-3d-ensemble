@@ -351,7 +351,7 @@ places:
   `foldSections` default): opening one shuts the others. The piece list
   keeps several open. Nothing in a document changes.
 
-## Upgrading from 0.10.0
+## Upgrading from 0.10 to 0.11
 
 - **Peer `tosijs-3d` is `^0.15.0`** (was `^0.13.1`). The editor asks its
   `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the

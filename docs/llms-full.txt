@@ -2203,7 +2203,7 @@ places:
   `foldSections` default): opening one shuts the others. The piece list
   keeps several open. Nothing in a document changes.
 
-## Upgrading from 0.10.0
+## Upgrading from 0.10 to 0.11
 
 - **Peer `tosijs-3d` is `^0.15.0`** (was `^0.13.1`). The editor asks its
   `isTyping` (0.13.3), so ⌘Z typed into a field drawn in the scene stays the
@@ -4562,6 +4562,7 @@ older than its card; when they disagree, the card wins.
 | 82 | ✅ **RESOLVED (tosijs-3d@0.14.0)**: one rectangle, our `screenAnchor` pins as they are. ⚠️ A panel can now stand between the controller and what it aims at: in the emulated headset Properties covered a selected piece's handle, so `xr-checklist.pw.ts` closes the editor's panels. — **No layout space spans a screen and a headset**: the owner's proposal is one virtual rectangle that is the canvas flat and the safe frustum in a headset, the same solved layout mapped into both, which would settle #4671 and give #4672 one coordinate for a remembered spot. Our side waits as board #2635 | [board #4713](https://virta.tosijs.net/?4713) |
 | 83 | ✅ **RESOLVED (tosijs-3d@0.14.0), stopgap retired**: the checklist panel is non-exclusive; `keepChecklistBeside` is deleted, and `tests/xr-checklist.pw.ts` passes without it and fails with the panel made exclusive again. — **The scene's test checklist panel is exclusive**, and in a headset a press on the scene closes exclusive panels and is spent doing so: with the list open, a press on a piece or a handle only closed it (the owner: "it took a long click to select items in a scene and the manipulator wouldn't work"). It also opens centred, in front of what is being tested. Our stopgap is below | [board #4717](https://virta.tosijs.net/?4717) |
 | 84 | **A bar action cannot be greyed**: `barAction` and a `whenPressed` bar button take no `disabled`, so Undo with nothing to undo is a press that does nothing, flat, in a headset and as a system-ring slice. The Tools panel's icon grid greyed it. The ring already reads `b.disabled`; only the scene's own buttons ever set it | [board #4970](https://virta.tosijs.net/?4970) |
+| 85 | **`uiHolds(hand)` is decided in a frame observer**, so whether a host reads it before or after the decision depends on which observer was registered first (a real headset and the emulator disagree). Until it is decided first, or documented as "read it a frame later", a host waits a frame on every press (ours below; tosijs-3d's geo-anchors.ts does the same). From the 0.11.0 review | [board #6292](https://virta.tosijs.net/?6292) |
 
 ### Stopgaps we own, and what retires them
 
@@ -4599,6 +4600,7 @@ nobody declared. One has already been collected: see the struck-through row.
 | Deferring the piece rename past the keystroke — `renameLater` (tosijs-3d#94)
 | `foldDisposing` (`editor/schema-panel.ts`) — disposing the rows `foldSections` drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)
 | ~~`keepChecklistBeside` (`editor/checklist-panel.ts`)~~ — **gone in 0.14.0**: the checklist panel is non-exclusive upstream (board #4717)
+| XrPointer's one-poll wait before a press is the editor's (`src/editor/input/xr-pointer.ts`, "The UI is given a frame to claim the press"): a frame of latency on every controller press, because `uiHolds` may be read before it is decided | [board #6292](https://virta.tosijs.net/?6292) |
 
 ## tosijs
 

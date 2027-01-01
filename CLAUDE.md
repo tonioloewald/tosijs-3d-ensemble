@@ -564,7 +564,7 @@ bun run deploy      # by hand: a Firebase PREVIEW (tosijs-ensemble.web.app), pos
 
 **A pre-commit hook runs the fast gates before every commit** (`.githooks/pre-commit`,
 from the practices template; `bun install` points git at it through `prepare`):
-`bun test`, `typecheck` and `format:check`, about 4 s. A red gate refuses the
+`bun test`, `typecheck` and `format:check`, about 6 s. A red gate refuses the
 commit and prints what failed. **`--no-verify` is never the fix: fix what
 fails.** A commit of `reviews/` only skips it.
 

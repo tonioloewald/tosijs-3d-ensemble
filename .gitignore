@@ -51,7 +51,9 @@ dist/
 docs/*.map
 docs/_chunks/*.map
 docs.last-good/
-llms.txt
+# The build's copy at the repo root only. Unanchored, this also hid
+# docs/llms.txt, so the published site's /llms.txt was a 404 (0.11.0 review).
+/llms.txt
 
 # Asset collections live on the CDN, NOT in this repo.
 #

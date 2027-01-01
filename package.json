@@ -1,6 +1,6 @@
 {
   "name": "tosijs-3d-ensemble",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "The tosijs-3d ensemble format, its instantiator, and a graphical editor for authoring ensembles.",
   "main": "./dist/index.js",
   "exports": {
@@ -39,7 +39,7 @@
     "start": "bun format && bun bin/site.ts",
     "build": "bun bin/site.ts --build && bun bin/sizes.ts",
     "test": "bun test",
-    "test:scene": "bunx playwright test",
+    "test:scene": "bunx playwright test --project=chromium",
     "test:reparent": "bunx playwright test --project=reparent",
     "tests": "bun test && bunx playwright test --project=chromium && bunx playwright test --project=reparent",
     "typecheck": "bunx tsc -p tsconfig.json --noEmit",
@@ -80,6 +80,13 @@
     "attestedLanes": [
       "test:scene",
       "test:reparent"
+    ],
+    "instructionsBudget": 39214,
+    "securityEntries": [
+      "src/format/url-policy.ts",
+      "src/format/nest.ts",
+      "src/runtime/build.ts",
+      "src/editor/store.ts"
     ]
   }
 }

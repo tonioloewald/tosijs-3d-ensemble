@@ -170,6 +170,9 @@ describe("tree-shaking", () => {
     0.10.0: the url walker failing closed, `provides`, more registration
     warnings and the newer scene fields. 211 bytes (1.3%) under the
     ceiling, which is stated in DECIMAL bytes while this prints KiB.
+    Byte-identical at 0.11.0 (16 589 bytes): that release was the editor's.
+    ⚠️ So the next runtime feature over ~200 bytes gz (tosijs-pinball's
+    first, say) needs the ceiling raised on purpose, as above, not a squeeze.
     From 0.8.1 on, each release's sizes and delta are `bin/sizes.ts`'s, printed
     by the build against `dist-sizes.json`; this stays the alarm.
   */

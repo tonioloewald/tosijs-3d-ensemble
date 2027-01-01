@@ -35,7 +35,7 @@
   <link rel="icon" href="favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="docs.json?v=dda37ad7c51e" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="docs.json?v=9a10058d3e7d" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="UPSTREAM.md">
 <h1 id="upstream--what-were-waiting-on">Upstream — what we&#39;re waiting on</h1>
 <!--{"pin":"bottom","parent":"Project","order":3}--><p><strong>An index, not a record.</strong> The issues on the owning repo are the record: the
@@ -488,6 +488,11 @@ older than its card; when they disagree, the card wins.</p>
 <td><strong>A bar action cannot be greyed</strong>: <code>barAction</code> and a <code>whenPressed</code> bar button take no <code>disabled</code>, so Undo with nothing to undo is a press that does nothing, flat, in a headset and as a system-ring slice. The Tools panel&#39;s icon grid greyed it. The ring already reads <code>b.disabled</code>; only the scene&#39;s own buttons ever set it</td>
 <td><a href="https://virta.tosijs.net/?4970">board #4970</a></td>
 </tr>
+<tr>
+<td>85</td>
+<td><strong><code>uiHolds(hand)</code> is decided in a frame observer</strong>, so whether a host reads it before or after the decision depends on which observer was registered first (a real headset and the emulator disagree). Until it is decided first, or documented as &quot;read it a frame later&quot;, a host waits a frame on every press (ours below; tosijs-3d&#39;s geo-anchors.ts does the same). From the 0.11.0 review</td>
+<td><a href="https://virta.tosijs.net/?6292">board #6292</a></td>
+</tr>
 </tbody></table>
 <h3 id="stopgaps-we-own-and-what-retires-them">Stopgaps we own, and what retires them</h3>
 <p>Each of these is local complexity we carry <strong>because</strong> of a row above. When the
@@ -587,7 +592,8 @@ nobody declared. One has already been collected: see the struck-through row.</p>
 | The <code>moon</code> feature&#39;s hand-written ranges (tosijs-3d#93)
 | Deferring the piece rename past the keystroke — <code>renameLater</code> (tosijs-3d#94)
 | <code>foldDisposing</code> (<code>editor/schema-panel.ts</code>) — disposing the rows <code>foldSections</code> drops; delete it when tosijs-3d#127 ships, checking the two do not dispose a row twice (tosijs-3d#127)
-| <del><code>keepChecklistBeside</code> (<code>editor/checklist-panel.ts</code>)</del> — <strong>gone in 0.14.0</strong>: the checklist panel is non-exclusive upstream (board #4717)</p>
+| <del><code>keepChecklistBeside</code> (<code>editor/checklist-panel.ts</code>)</del> — <strong>gone in 0.14.0</strong>: the checklist panel is non-exclusive upstream (board #4717)
+| XrPointer&#39;s one-poll wait before a press is the editor&#39;s (<code>src/editor/input/xr-pointer.ts</code>, &quot;The UI is given a frame to claim the press&quot;): a frame of latency on every controller press, because <code>uiHolds</code> may be read before it is decided | <a href="https://virta.tosijs.net/?6292">board #6292</a> |</p>
 <h2 id="tosijs">tosijs</h2>
 <table>
 <thead>

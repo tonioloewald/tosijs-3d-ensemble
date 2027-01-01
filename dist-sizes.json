@@ -1,5 +1,5 @@
 {
-  "version": "0.10.0",
+  "version": "0.11.0",
   "sizes": {
     "game (scene + loader)": {
       "raw": 47435,
@@ -10,12 +10,12 @@
       "gz": 4663
     },
     "everything (with the editor)": {
-      "raw": 132174,
-      "gz": 44244
+      "raw": 144017,
+      "gz": 48184
     },
     "dist/**/*.js (unminified)": {
-      "raw": 694008,
-      "gz": 240278
+      "raw": 737645,
+      "gz": 253459
     }
   }
 }

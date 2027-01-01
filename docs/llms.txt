@@ -1,0 +1,101 @@
+# tosijs-3d-ensemble
+
+> The tosijs-3d ensemble format, its instantiator, and a graphical editor for authoring ensembles.
+
+Version 0.11.0.
+
+- Source: https://github.com/tonioloewald/tosijs-3d-ensemble
+- npm: https://www.npmjs.com/package/tosijs-3d-ensemble
+
+Each link below is the page's markdown. Drop `index.md` from it for the HTML page, where the examples run.
+
+Live examples run inline on the shared page by default (not sandboxed):
+each has its own `preview` element, but they share one tosijs module, so
+`tosi()` state singletons are shared across every example on a page. This is
+deliberate (it shows tosi isolation and lets you drive demos via the global
+singleton). Namespace example state with unique top-level keys so examples
+don't clobber each other; the `iframe` attribute isolates DOM/CSS, not state.
+
+## Docs
+
+- [tosijs-3d-ensemble](/index.md): The tosijs-3d ensemble format, and a graphical editor for authoring it.
+
+## Editor
+
+- [Editor](/editor/index.md): The whole page is the element. title above is what names it in the nav and the tab, so there is no # Editor heading eating a band of the viewport.
+- [Saving and loading ensembles](/storage/index.md): An ensemble is a small JSON document, so both halves of "keep this" are cheap: a named slot in localStorage for the thing you are working on, and a file…
+- [Where the editor opens and saves](/store/index.md): The component owns no persistence (SPEC): it hands documents to a host. A store is the host's answer to "where do ensembles live".
+
+## Editing
+
+- [Editing](/editing/index.md): The editor as a component, not an application — drop it on a page, give it a library and an ensemble, and it edits. Its chrome is built on tosijs-3d's SVG
+- [<tosi-ensemble-editor>](/ensemble-editor/index.md): The editor is a component, not an application. Drop it on a page, give it a library and an ensemble, and it edits — the doc site's /editor/ is one such…
+- [Tools and commands](/tool-registry/index.md): The editor's tools and commands are whatever is registered, not a hardcoded list — deliberately the same shape as The feature registry, so a
+- [Animation transport](/transport/index.md): The editor's play / pause / speed / scrub for the animation groups its pieces carry (board #3355). A view setting: it never touches the document.
+- [The built-in tools](/built-in/index.md): Registered by the editor on connect. A consumer adds its own with Tools and commands and they are buttons on the system bar beside these — the
+- [The select-and-transform tool](/transform/index.md): One tool. Press a piece to select it, press empty space to deselect, and drag a handle to move, turn or stretch what is selected.
+- [Undo](/history/index.md): A bounded two-stack history, kept pure so the part with the off-by-one in it can be tested without a browser.
+
+## Docs
+
+- [Features](/features/index.md): - Landforms
+
+## Format
+
+- [Format](/format/index.md): The format itself: what an ensemble IS, and the rules that hold whatever it describes. It has no domain — no hit points, no shields, no closed list of…
+- [The ensemble format](/types/index.md): An ensemble is a reusable, JSON-described arrangement of library meshes with declared capabilities and relationships — a rig, a dome facility, a fortress…
+- [Validation](/validate/index.md): Validate(ensemble, { meshes }) returns problems and never throws. The two consumers want different things from the same call: an editor shows everything
+- [The feature registry](/registry/index.md): A feature is a registration, not a case in a switch. That is what makes the format open: a consumer's feature is indistinguishable from a shipped one in…
+- [Roles](/roles/index.md): A role is a preset, not a category: it expands to a set of features that an explicit features block overrides key by key.
+- [What a consumer imports](/index/index.md): The ensemble format, its instantiator, and the editor that authors them — one package, so that the editor writes exactly what the runtime reads
+- [Scale, uniform or per axis](/scale/index.md): A piece's scale is number | [x, y, z]. Both spellings are canonical: a number is what a file says when the scale IS uniform, not sugar for a triple.
+- [Rounding what lands in the document](/round/index.md): A slider reports the position of a pointer, and a pointer lands wherever the hand let it. Dragging timeOfDay wrote 20.651162790697676 into the file —
+- [Migrating a legacy prefab](/migrate/index.md): Manta-recon's prefabs predate this format and are already ensembles in every way that matters — measured, not assumed: all four build every piece, and
+- [Nested ensembles](/nest/index.md): A piece can be a whole ensemble: "ensemble": "/assemblies/ocean-rig.json" in place of mesh. A level made of rigs, a fortress made of towers, a plaza with…
+
+## Internals
+
+- [Internals](/internals/index.md): Mechanics, kept here so the pages above stay about the thing rather than its plumbing. Most of it is pure — drag maths, a door state machine, snapping
+- [Editor pointers](/pointer/index.md): A tool is written once and driven by a mouse or by a hand. That is the whole point of this file: nothing downstream of it may name a mouse, a click, a…
+- [The flat pointer](/flat-pointer/index.md): Mouse, trackpad, pen and touch, adapted to Editor pointers. This file is an ADAPTER — it is allowed to know about DOM events precisely so that nothing
+- [The XR pointer](/xr-pointer/index.md): A WebXR controller adapted to Editor pointers. Like the flat pointer this is an adapter: it knows about controllers so that no tool has to.
+- [Manipulator geometry](/handles/index.md): The maths a manipulator needs, as pure functions. No scene, no engine, no pointer — so the part most likely to be subtly wrong is the part that can be…
+- [Manipulator handles](/handles-view/index.md): The visible part: a universal widget, in the sense Cheetah 3D means it. Every enabled affordance is on screen at once and the part you grab is what says
+- [Selecting a piece](/selection/index.md): Clicking a turret's barrel selects the turret, not the barrel. A library model is a tree — a hull with a barrel with a muzzle, or a glTF import split into…
+- [The selection marker](/selection-view/index.md): A box around the selected piece, shown whenever something is selected — including when no transform is enabled, which is the whole reason it exists.
+- [Beacons — a collision cube for anything abstract that has a position](/beacon-view/index.md): A lamp is a LIGHT. It has a position, it can be moved, it appears in the piece list — and there is nothing in the scene to click, because a Babylon light…
+- [Schema-driven panels](/schema-panel/index.md): The editor must not know what destroyable means — only how to render an editor for it from a description. Same for a tool's options. So there is one
+- [Writing a transform](/transform-write/index.md): An ensemble's pieces have two kinds of body and they are written to differently. Getting this wrong does not error — it silently does nothing, which is…
+- [Placing a piece's body](/place-mesh/index.md): The instantiator gives a piece its body; features then decorate it. This is the only module that knows how a mesh reaches a tosijs-3d scene, which is why…
+- [Mounting libraries](/libraries/index.md): An ensemble declares the libraries its meshes come from, so loading one anywhere is enough — the consumer does not have to be told out of band what…
+- [World behaviour rules](/world-logic/index.md): Doors, locks, lamps and spinners are mostly state over time, and state over time is where behaviour goes subtly wrong: a door that opens the long way…
+
+## Docs
+
+- [Migrating manta-recon onto tosijs-3d-ensemble](/MIGRATING/index.md): Manta-recon is where this format came from — src/prefab.ts and src/prefab-runtime.ts are its ancestors, extracted for the reasons in SPEC.md.
+
+## Presets
+
+- [Presets](/presets/index.md): Vocabularies a consumer opts into. Neither is re-exported from the package root: the format has no domain, so you name the one you want.
+- [The world preset](/world/index.md): Doors, locks, spinners and triggers — the vocabulary a place needs, as opposed to a battle. Opt in the way you opt into combat
+- [The combat preset](/combat/index.md): The fortification vocabulary — destroyable, turret, launcher, radar, protector, blip, launchpad, and the roles that compose them — as an opt-in import.
+
+## Project
+
+- [Project](/project/index.md): Why this is shaped the way it is. SPEC.md is the specification and the record of decisions — several of which were reached by correcting a wrong first…
+- [Ensemble Editor — specification](/SPEC/index.md): Status: proposal. Written after building a working prototype inside manta-recon (src/prefab.ts, src/bench-.ts, static/prefab.html) and discovering it does…
+- [tosijs-3d-ensemble — project plan](/PLAN/index.md): The tosijs-3d ensemble format, and a graphical editor for authoring it.
+- [Upstream — what we're waiting on](/UPSTREAM/index.md): An index, not a record. The issues on the owning repo are the record: the context, the workaround and the suggestion live there, self-contained for…
+
+## Runtime
+
+- [Runtime](/runtime/index.md): Turning authored JSON into live scene objects. The editor and a game call the same instantiator, which is what makes "what you author is what you get"…
+- [Building an ensemble](/build/index.md): BuildEnsemble turns authored JSON into live scene objects. The editor and the game call this same function — which is what makes "what you author is what…
+- [<tosi-ensemble>](/ensemble-element/index.md): Load an ensemble into a scene in one line, declaratively, as a child of <tosi-b3d>
+- [Scene features](/features-scene/index.md): The primitives a tosijs-3d scene is made of, registered as ensemble features so that a whole scene — sun, sky, shadows, ground, weather — is data you load
+- [Landforms](/features-landform/index.md): A landform is a shaped place on a terrain: a volcano, an impact crater, a flat construction pad, a gulley, a raised cover for a tunnel. Each is a piece
+- [Scene floorplan — visual regression without pixels](/scene-floorplan/index.md): A structural snapshot of what a scene actually draws: one record per mesh the camera can see, at its true world position and size. Comparing two of these
+- [Writing a transform to a node](/node-transform/index.md): Rotation and scale, written onto the Babylon node itself, in the RUNTIME layer because both the instantiator and the editor need them and the dependency…
+- [Scene recommendations](/recommendations/index.md): A document can say how it RECOMMENDS being drawn, never what a viewer must switch on. Render quality is the viewer's: whether ambient occlusion runs is…
+
+<!-- generated by tosijs-ui/site: every build rewrites this file. Remove this line to keep your own. -->

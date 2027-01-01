@@ -29,9 +29,12 @@ document.body.append(
 
 ## The chrome is tosijs-3d's system panels
 
-Every panel (the pieces, a piece's properties, the tools, the Ensemble
-file panel) is a tosijs-3d **system panel**: a button on the scene's system
-bar opens it, and its title bar moves it and closes it (×). They are drawn
+Every panel (the pieces, a piece's properties, the tool's options, the
+Ensemble file panel) is a tosijs-3d **system panel**: a button on the scene's
+system bar opens it, and its title bar moves it and closes it (×). The tools
+themselves are buttons on the bar, the current one lit, and so are Undo,
+Redo and any command a consumer registers ([[tool-registry|Tools and
+commands]]). They are drawn
 IN the scene, flat on a screen as in a headset, by one SVG UI implementation,
 so the same editor runs in a browser and in a headset. Editing a 3D
 arrangement is a spatial task performed at arm's length: judging whether a

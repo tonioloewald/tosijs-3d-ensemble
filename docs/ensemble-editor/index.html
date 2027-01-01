@@ -22,7 +22,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="../doc-system.css?v=0bf96f7c6406" data-tosi-doc-system />
+  <link rel="stylesheet" href="../doc-system.css?v=bbaecb6095c2" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>&lt;tosi-ensemble-editor&gt; — tosijs-3d-ensemble</title>
   <meta name="description" content="The editor is a component, not an application. Drop it on a page, give it a library and an ensemble, and it edits — the doc site&#39;s /editor/ is one such…" />
@@ -35,7 +35,7 @@
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=e27634788a69" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=dda37ad7c51e" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="ensemble-editor.ts">
 <h1><tosi-ensemble-editor></h1>
 <p>The editor is a <strong>component</strong>, not an application. Drop it on a page, give it a
@@ -61,9 +61,12 @@ document<span class="token punctuation">.</span>body<span class="token punctuati
 <span class="token punctuation">)</span>
 </code></pre>
 <h2 id="the-chrome-is-tosijs-3ds-system-panels">The chrome is tosijs-3d&#39;s system panels</h2>
-<p>Every panel (the pieces, a piece&#39;s properties, the tools, the Ensemble
-file panel) is a tosijs-3d <strong>system panel</strong>: a button on the scene&#39;s system
-bar opens it, and its title bar moves it and closes it (×). They are drawn
+<p>Every panel (the pieces, a piece&#39;s properties, the tool&#39;s options, the
+Ensemble file panel) is a tosijs-3d <strong>system panel</strong>: a button on the scene&#39;s
+system bar opens it, and its title bar moves it and closes it (×). The tools
+themselves are buttons on the bar, the current one lit, and so are Undo,
+Redo and any command a consumer registers (<a href="/tool-registry/" class="wikilink">Tools and
+commands</a>). They are drawn
 IN the scene, flat on a screen as in a headset, by one SVG UI implementation,
 so the same editor runs in a browser and in a headset. Editing a 3D
 arrangement is a spatial task performed at arm&#39;s length: judging whether a
@@ -259,6 +262,6 @@ these grips is an open comparison (board #2794).</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="../hydrate-a65tenfz.js"></script>
+  <script type="module" src="../hydrate-yctedq7c.js"></script>
 </body>
 </html>

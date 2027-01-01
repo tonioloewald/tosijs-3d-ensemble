@@ -22,35 +22,43 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="../doc-system.css?v=0bf96f7c6406" data-tosi-doc-system />
+  <link rel="stylesheet" href="../doc-system.css?v=bbaecb6095c2" data-tosi-doc-system />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:ital,wght@0,100..900;1,100..900&amp;family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&amp;display=swap" />
   <title>Tools and commands — tosijs-3d-ensemble</title>
-  <meta name="description" content="The editor&#39;s palette is whatever is registered, not a hardcoded list — deliberately the same shape as The feature registry, so a consumer can add a" />
+  <meta name="description" content="The editor&#39;s tools and commands are whatever is registered, not a hardcoded list — deliberately the same shape as The feature registry, so a" />
   <link rel="alternate" type="text/markdown" href="index.md" title="Tools and commands — tosijs-3d-ensemble (markdown)" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="tosijs-3d-ensemble" />
   <meta property="og:title" content="Tools and commands — tosijs-3d-ensemble" />
-  <meta property="og:description" content="The editor&#39;s palette is whatever is registered, not a hardcoded list — deliberately the same shape as The feature registry, so a consumer can add a" />
+  <meta property="og:description" content="The editor&#39;s tools and commands are whatever is registered, not a hardcoded list — deliberately the same shape as The feature registry, so a" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" href="../favicon.svg" />
 </head>
 <body>
-  <tosi-doc-system docs="../docs.json?v=e27634788a69" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
+  <tosi-doc-system docs="../docs.json?v=dda37ad7c51e" config="{&quot;projectName&quot;:&quot;tosijs-3d-ensemble&quot;,&quot;projectLinks&quot;:{&quot;tosijs&quot;:&quot;https://tosijs.net&quot;,&quot;github&quot;:&quot;https://github.com/tonioloewald/tosijs-3d-ensemble&quot;},&quot;logo&quot;:&quot;/favicon.svg&quot;,&quot;ebooks&quot;:[]}">
   <article class="doc-content" data-doc="tool-registry.ts">
 <h1 id="tools-and-commands">Tools and commands</h1>
-<p>The editor&#39;s palette is <strong>whatever is registered</strong>, not a hardcoded list —
-deliberately the same shape as <a href="/registry/" class="wikilink">The feature registry</a>, so a consumer can add a
-tool to the editor exactly the way it adds a feature to the format.</p>
-<p>Two kinds of thing live in the palette, because two kinds of thing belong there:</p>
+<p>The editor&#39;s tools and commands are <strong>whatever is registered</strong>, not a
+hardcoded list — deliberately the same shape as <a href="/registry/" class="wikilink">The feature registry</a>, so a
+consumer can add a tool to the editor exactly the way it adds a feature to the format.</p>
+<p>Two kinds of thing are registered, because two kinds of thing belong there:</p>
 <ul>
 <li>a <strong>tool</strong> is modal. Picking it changes what a gesture means, and it owns the
-options panel while it is current.</li>
-<li>a <strong>command</strong> runs once and returns you to what you were doing. Duplicate and
-delete are commands; making them modes would be a lie about how they behave.</li>
+options panel while it is current. Every tool is a button on the scene&#39;s
+<strong>system bar</strong>, lit while it is current (and a slice of the system ring in a
+headset).</li>
+<li>a <strong>command</strong> runs once and returns you to what you were doing. Every command
+is a button on the system bar beside the tools, as Undo and Redo are, except
+Duplicate and Delete: they act on one piece, so they are on its ring (a press
+and hold) and its row in the piece list. Making them modes would be a lie
+about how they behave.</li>
 </ul>
+<p>Register before the editor mounts, or the bar takes the new button at its next
+render.</p>
 <pre><code class="language-typescript" data-highlighted><span class="token function">registerTool</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
   name<span class="token operator">:</span> <span class="token string">'paint'</span><span class="token punctuation">,</span>
   label<span class="token operator">:</span> <span class="token string">'Paint'</span><span class="token punctuation">,</span>
+  icon<span class="token operator">:</span> <span class="token string">'colorPicker'</span><span class="token punctuation">,</span>
   optionsSchema<span class="token operator">:</span> <span class="token punctuation">{</span>
     type<span class="token operator">:</span> <span class="token string">'object'</span><span class="token punctuation">,</span>
     properties<span class="token operator">:</span> <span class="token punctuation">{</span>
@@ -58,7 +66,21 @@ delete are commands; making them modes would be a lie about how they behave.</li
       radius<span class="token operator">:</span> <span class="token punctuation">{</span> type<span class="token operator">:</span> <span class="token string">'number'</span><span class="token punctuation">,</span> <span class="token keyword">default</span><span class="token operator">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string-property property">'x-unit'</span><span class="token operator">:</span> <span class="token string">'m'</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">}</span><span class="token punctuation">,</span>
   <span class="token punctuation">}</span><span class="token punctuation">,</span>
-  <span class="token function">onGesture</span><span class="token punctuation">(</span>gesture<span class="token punctuation">,</span> ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+  onGesture<span class="token operator">:</span> <span class="token punctuation">{</span>
+    <span class="token function">start</span><span class="token punctuation">(</span>gesture<span class="token punctuation">,</span> ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">move</span><span class="token punctuation">(</span>gesture<span class="token punctuation">,</span> ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">end</span><span class="token punctuation">(</span>gesture<span class="token punctuation">,</span> ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token function">cancel</span><span class="token punctuation">(</span>gesture<span class="token punctuation">,</span> ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token comment">// the press was taken: put back what move changed</span>
+  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span><span class="token punctuation">)</span>
+
+<span class="token function">registerCommand</span><span class="token punctuation">(</span><span class="token punctuation">{</span>
+  name<span class="token operator">:</span> <span class="token string">'frame-all'</span><span class="token punctuation">,</span>
+  label<span class="token operator">:</span> <span class="token string">'Frame all'</span><span class="token punctuation">,</span>
+  icon<span class="token operator">:</span> <span class="token string">'maximize'</span><span class="token punctuation">,</span>
+  <span class="token comment">// Asked when the button is pressed: a bar button can't be greyed yet.</span>
+  <span class="token function-variable function">enabled</span><span class="token operator">:</span> <span class="token punctuation">(</span>ctx<span class="token punctuation">)</span> <span class="token operator">=></span> ctx<span class="token punctuation">.</span>ensemble<span class="token punctuation">.</span>pieces<span class="token punctuation">.</span>length <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">,</span>
+  <span class="token function">run</span><span class="token punctuation">(</span>ctx<span class="token punctuation">)</span> <span class="token punctuation">{</span> <span class="token operator">...</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
 <span class="token punctuation">}</span><span class="token punctuation">)</span>
 </code></pre>
 <p>The options are <strong>JSON Schema</strong>, so the panel that edits them is generated, not
@@ -142,6 +164,6 @@ bespoke panel would drift from the rest of the editor within a week.</p>
     <li><a href="https://github.com/tonioloewald/tosijs-3d-ensemble" data-icon="github">github</a></li>
   </ul>
   </tosi-doc-system>
-  <script type="module" src="../hydrate-a65tenfz.js"></script>
+  <script type="module" src="../hydrate-yctedq7c.js"></script>
 </body>
 </html>

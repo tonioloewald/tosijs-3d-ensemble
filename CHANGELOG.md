@@ -132,6 +132,18 @@ All notable changes to this project are documented here, in
 
 ### Fixed
 
+- **A command a consumer registers is a button on the system bar again**
+  ([#6252](https://virta.tosijs.net/?6252), the 0.11.0 review). When the
+  Tools panel went, only Undo and Redo reached the bar: a `registerCommand`
+  under any other name was stored and never shown or run, with nothing
+  reported, while the docs still said it appeared "in the palette". Every
+  registered command but Duplicate and Delete (a piece's ring has those) is
+  now a bar button beside Undo and Redo, in the order registered, and one
+  registered after the editor mounted joins the bar at its next render. A
+  bar button can't be greyed yet, so `enabled` is asked when it is pressed.
+  The "Tools and commands" page says so, and its example gives `onGesture`
+  as `{ start, move, end, cancel }`, where it showed a method no tool
+  receives.
 - **Undo straight after a document opened emptied the scene** (the owner:
   "Undo removes the scene which it probably shouldn't. Redo restores it
   though."). After Open file or New it brought back the document before.

@@ -3,7 +3,7 @@ import { iconData, iconExists, isRegisteredIcon } from "tosijs-3d";
 import { registerEditorTools } from "./tools/built-in.js";
 import { registeredCommands, registeredTools } from "./tools/tool-registry.js";
 import {
-  BAR_COMMANDS,
+  barCommands,
   EDITOR_ICONS,
   MENU_ICONS,
   PANEL_ICONS,
@@ -100,9 +100,7 @@ describe("icon names", () => {
     // Redo, then the panels.
     const icons = [
       ...registeredTools().map((t) => t.icon ?? ""),
-      ...BAR_COMMANDS.map(
-        (name) => registeredCommands().find((c) => c.name === name)?.icon ?? ""
-      ),
+      ...barCommands().map((command) => command.icon ?? ""),
       ...Object.values(PANEL_ICONS),
     ];
     expect(icons).not.toContain("");

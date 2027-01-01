@@ -30,9 +30,12 @@ document.body.append(
 
 ## The chrome is tosijs-3d's system panels
 
-Every panel (the pieces, a piece's properties, the tools, the Ensemble
-file panel) is a tosijs-3d **system panel**: a button on the scene's system
-bar opens it, and its title bar moves it and closes it (×). They are drawn
+Every panel (the pieces, a piece's properties, the tool's options, the
+Ensemble file panel) is a tosijs-3d **system panel**: a button on the scene's
+system bar opens it, and its title bar moves it and closes it (×). The tools
+themselves are buttons on the bar, the current one lit, and so are Undo,
+Redo and any command a consumer registers ([[tool-registry|Tools and
+commands]]). They are drawn
 IN the scene, flat on a screen as in a headset, by one SVG UI implementation,
 so the same editor runs in a browser and in a headset. Editing a 3D
 arrangement is a spatial task performed at arm's length: judging whether a
@@ -274,7 +277,11 @@ import {
   registeredFeatures,
 } from "../format/registry.js";
 import type { EditorRay } from "./input/pointer.js";
-import type { CatalogEntry, ToolContext } from "./tools/tool-registry.js";
+import type {
+  CatalogEntry,
+  CommandRegistration,
+  ToolContext,
+} from "./tools/tool-registry.js";
 import { placeMesh } from "../runtime/place-mesh.js";
 import { registerSceneFeatures } from "../runtime/features-scene.js";
 import { validate } from "../format/validate.js";
@@ -751,8 +758,24 @@ export const PANEL_ICONS = {
   time: "clock",
 } as const;
 
-/** The commands with a button on the system bar (`_syncBarTools`). */
-export const BAR_COMMANDS = ["undo", "redo"] as const;
+/**
+ * The commands a piece's ring owns (`_pieceRing`): they act on that piece,
+ * so they are on its ring and its row in the piece list, not the bar.
+ */
+export const RING_COMMANDS = ["duplicate", "delete"] as const;
+
+/**
+ * The commands with a button on the system bar (`_syncBarTools`): every
+ * registered command but the piece ring's, in the order registered, so a
+ * consumer's `registerCommand` is a bar button exactly as Undo and Redo
+ * are. Through 0.10.0 the Tools panel listed every command; when it went,
+ * only a fixed Undo and Redo reached the bar, and any other command was
+ * stored and never shown (0.11.0 review, board #6252).
+ */
+export function barCommands(): CommandRegistration[] {
+  const ring: readonly string[] = RING_COMMANDS;
+  return registeredCommands().filter((command) => !ring.includes(command.name));
+}
 
 /** Which system panel a chrome panel is: its key, button and title. */
 interface PanelSlot {
@@ -4777,7 +4800,14 @@ export class EnsembleEditor extends withAttributes({
     const scene = this._scene as unknown as HTMLElement | null;
     if (!scene) return;
     const tools = registeredTools();
-    const names = tools.map((tool) => tool.name).join("\n");
+    const commands = barCommands();
+    // A tool OR a command registered after the editor mounted makes the
+    // bar again at the next render.
+    const names = [
+      ...tools.map((tool) => tool.name),
+      "|",
+      ...commands.map((command) => command.name),
+    ].join("\n");
     if (this._barTools && this._barToolNames !== names) this._removeBarTools();
     if (!this._barTools) {
       this._barToolNames = names;
@@ -4790,21 +4820,21 @@ export class EnsembleEditor extends withAttributes({
         value: this._tool,
         handleChange: (name) => this.setTool(name),
       });
-      // The commands' own icons and names, run as their buttons ran them.
-      this._barActions = BAR_COMMANDS.flatMap((name) => {
-        const command = registeredCommands().find((c) => c.name === name);
-        if (!command) return [];
-        return [
-          barAction({
-            icon: command.icon ?? "square",
-            title: command.label,
-            handleClick: () => {
-              const ctx = this._toolContext();
-              if (command.enabled?.(ctx) !== false) command.run(ctx);
-            },
-          }),
-        ];
-      });
+      /*
+        The commands' own icons and names. A bar action can't be greyed
+        yet (tosijs-3d board #4970, our #5755), so `enabled` is asked when
+        it is pressed, and a command that can't run does nothing.
+      */
+      this._barActions = commands.map((command) =>
+        barAction({
+          icon: command.icon ?? "square",
+          title: command.label,
+          handleClick: () => {
+            const ctx = this._toolContext();
+            if (command.enabled?.(ctx) !== false) command.run(ctx);
+          },
+        })
+      );
       const first = Array.from(scene.children).find(
         (child) => child.tagName === "TOSI-B3D-PANEL"
       );
@@ -4825,7 +4855,7 @@ export class EnsembleEditor extends withAttributes({
 
   /** The tool buttons on the system bar (`_syncBarTools`). */
   private _barTools: BarTools | null = null;
-  /** Undo and Redo on the system bar. */
+  /** The commands' buttons on the system bar (`barCommands`). */
   private _barActions: B3dPanel[] = [];
   /** Which tools the buttons were made for, to make them again on a change. */
   private _barToolNames = "";

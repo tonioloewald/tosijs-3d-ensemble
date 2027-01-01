@@ -1,20 +1,29 @@
 # Tools and commands
 
-The editor's palette is **whatever is registered**, not a hardcoded list —
-deliberately the same shape as [[registry|The feature registry]], so a consumer can add a
-tool to the editor exactly the way it adds a feature to the format.
+The editor's tools and commands are **whatever is registered**, not a
+hardcoded list — deliberately the same shape as [[registry|The feature registry]], so a
+consumer can add a tool to the editor exactly the way it adds a feature to the format.
 
-Two kinds of thing live in the palette, because two kinds of thing belong there:
+Two kinds of thing are registered, because two kinds of thing belong there:
 
 - a **tool** is modal. Picking it changes what a gesture means, and it owns the
-  options panel while it is current.
-- a **command** runs once and returns you to what you were doing. Duplicate and
-  delete are commands; making them modes would be a lie about how they behave.
+  options panel while it is current. Every tool is a button on the scene's
+  **system bar**, lit while it is current (and a slice of the system ring in a
+  headset).
+- a **command** runs once and returns you to what you were doing. Every command
+  is a button on the system bar beside the tools, as Undo and Redo are, except
+  Duplicate and Delete: they act on one piece, so they are on its ring (a press
+  and hold) and its row in the piece list. Making them modes would be a lie
+  about how they behave.
+
+Register before the editor mounts, or the bar takes the new button at its next
+render.
 
 ```typescript
 registerTool({
   name: 'paint',
   label: 'Paint',
+  icon: 'colorPicker',
   optionsSchema: {
     type: 'object',
     properties: {
@@ -22,7 +31,21 @@ registerTool({
       radius: { type: 'number', default: 1, 'x-unit': 'm' },
     },
   },
-  onGesture(gesture, ctx) { ... },
+  onGesture: {
+    start(gesture, ctx) { ... },
+    move(gesture, ctx) { ... },
+    end(gesture, ctx) { ... },
+    cancel(gesture, ctx) { ... }, // the press was taken: put back what move changed
+  },
+})
+
+registerCommand({
+  name: 'frame-all',
+  label: 'Frame all',
+  icon: 'maximize',
+  // Asked when the button is pressed: a bar button can't be greyed yet.
+  enabled: (ctx) => ctx.ensemble.pieces.length > 0,
+  run(ctx) { ... },
 })
 ```
 

@@ -2,8 +2,8 @@
 # The built-in tools
 
 Registered by the editor on connect. A consumer adds its own with
-[[tool-registry|Tools and commands]] and they appear in the palette beside these — the same
-open-for-extension property the feature registry has.
+[[tool-registry|Tools and commands]] and they are buttons on the system bar beside these — the
+same open-for-extension property the feature registry has.
 
 Selecting is NOT here. It fused with the manipulator — see
 [[transform|The select-and-transform tool]] — because selecting and transforming are one
